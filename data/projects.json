@@ -350,5 +350,38 @@
     "source": "manual",
     "stars": 0,
     "updatedAt": "2024-06-23"
+  },
+  {
+    "id": "scholargraph",
+    "title": "ScholarGraph",
+    "stack": [
+      "Python",
+      "JavaScript",
+      "Docker",
+      "PostgreSQL",
+      "Gemini",
+      "Knowledge Graph"
+    ],
+    "description": "A deep research harness that transforms academic papers into a cited, typed semantic graph. It employs specialist AI agents for tasks like literature review, math auditing, novelty detection, and peer review.",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/ShaikNagurShareef/ScholarGraph"
+      },
+      {
+        "label": "Demo",
+        "url": "https://scholargraph-gamma.vercel.app"
+      }
+    ],
+    "date": "2026-11",
+    "featured": false,
+    "tags": [
+      "agents",
+      "llm",
+      "data"
+    ],
+    "source": "github",
+    "stars": 0,
+    "updatedAt": "2026-11-29"
   }
 ]
