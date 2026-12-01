@@ -13,7 +13,8 @@ const me = (await getEntry("profile", "me"))!.data;
 const research = (await getEntry("research", "research"))!.data;
 const pubs = (await getCollection("publications")).sort(byRecency);
 const featuredPubs = pubs.filter((p) => p.data.status === "published" && p.data.presentation === "oral").slice(0, 4);
-const projects = (await getCollection("projects")).filter((p) => p.data.featured).slice(0, 3);
+// Featured projects, newest first.
+const projects = (await getCollection("projects")).filter((p) => p.data.featured).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 // Year-only dates ("2026") sort after dated months of the same year.
 const sortKey = (d: string) => (d.length === 4 ? `${d}-00` : d);
 const news = (await getCollection("news")).sort((a, b) => sortKey(b.data.date).localeCompare(sortKey(a.data.date))).slice(0, 5);

@@ -419,6 +419,22 @@ Achievements with public evidence:
 Ph.D. dissertation: "From Perception to Clinical Reasoning: Disentangled, Evidence-Grounded Multimodal Learning for Robust Medical Image Analysis and Reporting". Advisor: Dong Hye Ye. Status: Defended November 16, 2026 · Ph.D. conferral December 2026. Full text: https://shaiknagurshareef.github.io/data/dissertation/NagurShareefShaik_PhD_Dissertation.pdf GSU ScholarWorks: https://hdl.handle.net/20.500.14694/16775
 Reading a medical image involves five judgments: locating a finding, grading it, weighing it against clinical context, comparing it with earlier studies, and committing to a claim. This dissertation builds methods for each stage on two ideas: every stage carries a distribution rather than a point estimate, and evidence from different sources is represented separately so that losing one source does not corrupt the others. It is evaluated across endoscopy, whole-slide histology, retinal photography, brain MRI with genomics, and chest radiography.
 
+## PROJECTS
+All projects: https://shaiknagurshareef.github.io/projects/
+- ScholarGraph (2026-11; Python, FastAPI, Next.js, Postgres + pgvector, Gemini, Cytoscape.js): Deep-research harness that turns papers (arXiv, DOI, OpenReview or PDF) into a cited, typed knowledge graph and runs specialist agents on it: literature review, math audit with SymPy, novelty against prior art, venue-style peer review and repository scouting. Every extracted claim carries a verbatim quote checked against the source, and answers may cite only chunks retrieved in the session. GitHub: https://github.com/ShaikNagurShareef/ScholarGraph; Demo: https://scholargraph-gamma.vercel.app; Walkthrough video: https://github.com/ShaikNagurShareef/ScholarGraph/releases/download/v0.2.0/ScholarGraph-demo.mp4
+- PathPro (2026-09; Python, FastAPI, React, LightGBM, MapLibre): Explainable pedestrian traffic-risk forecaster for Atlanta (Poisson GLM + LightGBM, Empirical Bayes, weather-aware scoring) with risk-aware routing and citywide maps. Reaches 0.869 ROC-AUC on the 2023 temporal holdout, with exact risk-factor decomposition and validated AI explanations. GitHub: https://github.com/ShaikNagurShareef/PathPro; Demo: https://pathpro.tech
+- InTune (2026-09; Next.js, TypeScript, LangGraph.js, Gemini, LiveKit): Communication-support community for text, audio and video. LangGraph.js and Gemini handle clarification, meaning-preserving rewrites and private reading aids; exact text-and-audience approval, critical-slot checks and idempotent publishing keep it safe, and LiveKit powers calls with private AI interpretation. GitHub: https://github.com/ShaikNagurShareef/InTune; Demo: https://intune-eta.vercel.app
+- InsightRx (2026-09; DINOv2-L, LoRA, FastAPI, ONNX): Retinal screening and HCP collaboration workspace on a DINOv2-L/LoRA ensemble (0.980 patient-level AUROC for referable DR on 247 held-out mBRSET patients), with quality-gated two-eye assessment, attention maps, clinician-signed referrals, and traceable links to guideline therapy, protein targets and drug evidence. GitHub: https://github.com/ShaikNagurShareef/InsightRx; Demo: https://insightrx-hcp.vercel.app
+- AxisSQL (2026-08; Python, LLMs, Text-to-SQL, BIRD, Inference-time scaling): Controlled study of inference-time scaling for Text-to-SQL: varies five scaling knobs of a multi-stage pipeline and measures where extra compute turns into execution accuracy. Developed in a research collaboration with Professor Tatsunori Hashimoto's group at Stanford; listed on the official BIRD-SQL leaderboard at 76.86% test execution accuracy. GitHub: https://github.com/ShaikNagurShareef/AxisSQL; BIRD leaderboard: https://bird-bench.github.io/
+- AURA (2026-02; Python, FastAPI, React/TypeScript, Vision Transformers, Gemini, ChromaDB): Multi-agent healthcare ecosystem where a master intent router hands off to specialist agents (diagnosis, CBT wellbeing, triage, nutrition, visualization), including IRIS, a Vision Transformer that predicts systemic risk from a mobile retinal image, and COMPASS, an Agentic RAG insurance guide. Benchmarked on mBRSET, MIMIC-CXR, DeepEyeNet and ROCO. GitHub: https://github.com/ShaikNagurShareef/AURA
+- PRISM (2025-10; Python, FastAPI, React, LangGraph, LLMs, Vector DB): AI-powered data-intelligence platform that combines NL2SQL, automated ETL, one-click ML pipelines, no-code RAG and auditable agentic workflows. GitHub: https://github.com/ShaikNagurShareef/PRISM/
+- NL2Dash (2025-09; Python, NL2SQL, LLMs, FastAPI, React): Self-serve analytics tool that turns plain-English questions into governed SQL (NL2SQL) and person-specific dashboards, so ad-hoc reporting no longer waits on the BI team. GitHub: https://github.com/ShaikNagurShareef/Hacklanta
+- AgentKit (2025-08; Python, LangGraph, Agentic Frameworks, Observability): Agent-orchestration library that adds a production harness, pluggable memory, observability and evaluation to open-source agentic frameworks, shortening time-to-production across teams. GitHub: https://github.com/ShaikNagurShareef/agentkit
+- InsuCompass (2025-05; Python, LangGraph, Streamlit, Groq, Gemini, ChromaDB): Agentic RAG health-insurance advisor whose self-learning Search Agent retrieves, verifies and ingests new knowledge (CMS.gov, VA.gov); orchestrated in LangGraph on Llama 3 and Gemini. GitHub: https://github.com/ShaikNagurShareef/InsuCompass-AI; Demo: https://huggingface.co/spaces/nagur-shareef-shaik/InsuCompass
+- ScholarPulse (2025-04; Python, LangChain, Streamlit, ChromaDB, SentenceTransformers): Advanced RAG research assistant (LangChain, Llama-4 Maverick, Qwen-2.5) for paper Q&A, summarization and code generation, cutting research comprehension time by 50%. GitHub: https://github.com/ShaikNagurShareef/ScholarPulse; Demo: https://huggingface.co/spaces/nagur-shareef-shaik/ScholarPulse
+- Retinal Health Diagnostics (2024-05; Python, TensorFlow, FastAPI, Streamlit): Novel attention mechanism that uses global context to learn localized, lesion-specific features: 97.5% (cataract), 85.6% (diabetic retinopathy) and 94.6% (macular edema) accuracy. GitHub: https://github.com/RetinalHealthDiagnostics/RHD; Demo: https://huggingface.co/spaces/nagur-shareef-shaik/RHD
+- Birthday Greetings App (2018-09; Java, Spring Boot, JSP, MySQL, HTML, CSS, JS): Web application that sends customized greeting cards straight to friends' inboxes. GitHub: https://github.com/ShaikNagurShareef/BirthdayGreetingsApp
+
 ## WEBSITE SECTIONS
 ### ABOUT
 Nagur Shareef
@@ -512,53 +528,6 @@ Cloud & Deployment
 Azure DevOps, AWS Services, Azure ML Studio, MLFlow, CI/CD, Docker, Jenkins, Kubernetes
 Developer Tools
 VS Code, Anaconda, Jupyter Notebook, Eclipse, MS Office, Tableau
-
-### PROJECTS
-Projects
-PathPro - Pedestrian Traffic-Risk Forecaster
-Python, FastAPI, React, LightGBM, MapLibre
-Built an explainable pedestrian traffic-risk forecaster for Atlanta (Poisson GLM + LightGBM, Empirical Bayes, weather-aware scoring) with risk-aware routing and citywide maps. Reaches 0.869 ROC-AUC on the 2023 temporal holdout, with exact risk-factor decomposition and validated AI explanations. [GitHub] (https://github.com/ShaikNagurShareef/PathPro) [Demo] (https://pathpro.tech)
-Sep 2026
-InTune - Communication-Support Community
-Next.js, TypeScript, LangGraph.js, Gemini, LiveKit
-Built a communication-support community for text, audio, and video. LangGraph.js and Gemini handle clarification, meaning-preserving rewrites, and private reading aids; exact text-and-audience approval, critical-slot checks, and idempotent publishing keep it safe, and LiveKit powers calls with private AI interpretation. [GitHub] (https://github.com/ShaikNagurShareef/InTune) [Demo] (https://intune-eta.vercel.app)
-Sep 2026
-InsightRx - Retinal Screening & HCP Collaboration
-DINOv2-L, LoRA, FastAPI, ONNX
-Built a retinal screening and HCP collaboration workspace on a DINOv2-L/LoRA ensemble (0.980 patient-level AUROC for referable DR on 247 held-out mBRSET patients), with quality-gated two-eye assessment, attention maps, clinician-signed referrals, and traceable links to guideline therapy, protein targets, and drug evidence. [GitHub] (https://github.com/ShaikNagurShareef/InsightRx) [Demo] (https://insightrx-hcp.vercel.app)
-Sep 2026
-AURA - Multi-Agent Healthcare Ecosystem
-Python, FastAPI, React/TypeScript, Vision Transformers, Gemini, ChromaDB
-Built a multi-agent healthcare ecosystem where a master intent router hands off to specialist agents (diagnosis, CBT wellbeing, triage, nutrition, visualization), including IRIS, a Vision Transformer that predicts systemic risk from a mobile retinal image, and COMPASS, an Agentic RAG insurance guide. Benchmarked on mBRSET, MIMIC-CXR, DeepEyeNet, and ROCO. [GitHub] (https://github.com/ShaikNagurShareef/AURA)
-Feb 2026
-PRISM - Data-Intelligence Platform
-Python, FastAPI, React, LangGraph, LLMs, Vector DB
-Built an AI-powered data-intelligence platform that combines NL2SQL, automated ETL, one-click ML pipelines, no-code RAG, and auditable agentic workflows. [GitHub] (https://github.com/ShaikNagurShareef/PRISM/)
-Oct 2025
-NL2Dash - Self-Serve Analytics
-Python, NL2SQL, LLMs, FastAPI, React
-Built a self-serve analytics tool that turns plain-English questions into governed SQL (NL2SQL) and person-specific dashboards, so ad-hoc reporting no longer waits on the BI team. [GitHub] (https://github.com/ShaikNagurShareef/Hacklanta)
-Sep 2025
-AgentKit - Agent-Orchestration Library
-Python, LangGraph, Agentic Frameworks, Observability
-Built an agent-orchestration library that adds a production harness, pluggable memory, observability, and evaluation to open-source agentic frameworks, shortening time-to-production across teams. [GitHub] (https://github.com/ShaikNagurShareef/agentkit)
-Aug 2025
-InsuCompass - AI Assistant to U.S. Health Insurance
-Python, LangGraph, Streamlit, Groq, Gemini, ChromaDB
-Built an Agentic RAG health-insurance advisor whose self-learning Search Agent retrieves, verifies, and ingests new knowledge (CMS.gov, VA.gov); orchestrated in LangGraph on Llama 3 and Gemini. [GitHub] (https://github.com/ShaikNagurShareef/InsuCompass) [Demo] (https://huggingface.co/spaces/nagur-shareef-shaik/InsuCompass)
-May 2025
-ScholarPulse - AI Research Assistant
-Python, LangChain, Streamlit, ChromaDB, SentenceTransformers
-Built an Advanced RAG research assistant (LangChain, Llama-4 Maverick, Qwen-2.5) for paper Q&A, summarization, and code generation, cutting research comprehension time by 50%. [GitHub] (https://github.com/ShaikNagurShareef/ScholarPulse) [Demo] (https://huggingface.co/spaces/nagur-shareef-shaik/ScholarPulse)
-Apr 2025
-Retinal Health Diagnostics - Intelligent CAD System
-Python, TensorFlow, FastAPI, Streamlit
-Developed a novel attention mechanism that uses global context to learn localized, lesion-specific features: 97.5% (cataract), 85.6% (diabetic retinopathy), and 94.6% (macular edema) accuracy. [GitHub] (https://github.com/RetinalHealthDiagnostics/RHD) [Demo] (https://huggingface.co/spaces/nagur-shareef-shaik/RHD)
-May 2024
-Birthday Greetings App
-Java, Spring Boot, JSP, MySQL, HTML, CSS, JS
-Developed an innovative web application that transforms birthday wishes into memorable experiences by enabling users to send customized greeting cards straight to their friends' inboxes, ensuring each celebration is both unique and delightful. [GitHub] (https://github.com/ShaikNagurShareef/BirthdayGreetingsApp)
-July 2018 - September 2018
 
 ### CERTIFICATIONS
 Certifications

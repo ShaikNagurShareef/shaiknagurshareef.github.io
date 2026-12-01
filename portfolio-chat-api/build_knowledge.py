@@ -38,7 +38,7 @@ PUB_FILES = [
     ("Under review", "under-review.json"),
 ]
 SECTIONS = [
-    "about", "education", "experience", "skills", "projects", "certifications",
+    "about", "education", "experience", "skills", "certifications",
     "interests", "participations", "team",
 ]
 
@@ -249,6 +249,16 @@ def citations() -> str:
     return "\n".join(lines)
 
 
+def projects() -> str:
+    """Projects from data/projects.json (the Projects page), newest first, with their links."""
+    items = sorted(json.loads((ROOT / "data/projects.json").read_text()), key=lambda x: x["date"], reverse=True)
+    lines = [f"All projects: {SITE}/projects/"]
+    for x in items:
+        links = "; ".join(f"{l['label']}: {l['url']}" for l in x["links"])
+        lines.append(f"- {x['title']} ({x['date']}; {', '.join(x['stack'])}): {x['description']} {links}")
+    return "\n".join(lines)
+
+
 def main() -> int:
     blocks = ["# Knowledge base: Nagur Shareef Shaik", ""]
     blocks += ["## CURRENT PROFILE", current_profile(), ""]
@@ -265,6 +275,7 @@ def main() -> int:
     blocks += ["## RECOGNITION AND MEDIA", recognition(), ""]
     blocks += ["## EVENTS AND HACKATHONS", events(), ""]
     blocks += ["## DISSERTATION", dissertation(), ""]
+    blocks += ["## PROJECTS", projects(), ""]
 
     html = (ROOT / "index.html").read_text()
     # Ignore commented-out markup so stale content never leaks into the knowledge base.
