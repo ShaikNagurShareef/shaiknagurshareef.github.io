@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-07",
+    "changes": [
+      "OpenAlex: 1306 citations from 989 citing papers (was 1295), h-index 14",
+      "Added the DOI 10.1109/mlsp68619.2026.11772568 to \"Disentangling Co-Occurring Retinal Pathologies with Saliency-Guided Sparse Expert Routing\""
+    ]
+  },
+  {
     "date": "2026-11-30",
     "changes": [
       "OpenAlex: 1295 citations from 978 citing papers (was 1291), h-index 14",
