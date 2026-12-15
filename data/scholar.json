@@ -1,10 +1,10 @@
 {
   "source": "Google Scholar",
   "source_url": "https://scholar.google.com/citations?user=rkfPEjUAAAAJ&hl=en",
-  "as_of": "2026-11-23",
+  "as_of": "2026-12-15",
   "totals": {
-    "citations": 1417,
-    "citations_recent": 1400,
+    "citations": 1428,
+    "citations_recent": 1411,
     "h_index": 14,
     "h_recent": 14,
     "i10_index": 17,
@@ -45,7 +45,7 @@
       "authors": "NS Shaik, TK Cherukuri, A Masood, DH Ye",
       "venue": "Proceedings of the AAAI Conference on Artificial Intelligence 40 (11), 8814-8823",
       "year": 2026,
-      "cited_by": 3
+      "cited_by": 5
     },
     {
       "title": "Ordinal Label-Distribution Learning with Constrained Asymmetric Priors for Imbalanced Retinal Grading",
@@ -136,7 +136,7 @@
       "authors": "NS Shaik, TK Cherukuri",
       "venue": "Signal, Image and Video Processing 16 (3), 817-824",
       "year": 2022,
-      "cited_by": 176
+      "cited_by": 178
     },
     {
       "title": "Transfer learning based novel ensemble classifier for COVID-19 detection from chest CT-scans",
@@ -157,7 +157,7 @@
       "authors": "JD Bodapati, NS Shaik, V Naralasetti",
       "venue": "Journal of Ambient Intelligence and Humanized Computing 12 (10), 9825-9839",
       "year": 2021,
-      "cited_by": 234
+      "cited_by": 237
     },
     {
       "title": "Deep convolution feature aggregation: an application to diabetic retinopathy severity level prediction",
@@ -171,7 +171,7 @@
       "authors": "JD Bodapati, SN Shareef, V Naralasetti, NB Mundukur",
       "venue": "International Journal of Pattern Recognition and Artificial Intelligence 35�…",
       "year": 2021,
-      "cited_by": 46
+      "cited_by": 47
     },
     {
       "title": "Joint training of two-channel deep neural network for brain tumor classification",
@@ -185,14 +185,14 @@
       "authors": "V Dondeti, JD Bodapati, NS Shaik, V Naralasetti",
       "venue": "Rev. d'Intelligence Artif. 34 (3), 307-313",
       "year": 2020,
-      "cited_by": 79
+      "cited_by": 81
     },
     {
       "title": "Blended multi-modal deep convnet features for diabetic retinopathy severity prediction",
       "authors": "JD Bodapati, V Naralasetti, SN Shareef, S Hakak, M Bilal, ...",
       "venue": "Electronics 9 (6), 914",
       "year": 2020,
-      "cited_by": 217
+      "cited_by": 218
     },
     {
       "title": "Sentiment Analysis from Movie Reviews Using LSTMs.",
