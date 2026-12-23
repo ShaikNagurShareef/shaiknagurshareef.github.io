@@ -1,0 +1,254 @@
+{
+  "duration": 3300.1,
+  "chapters": [
+    {
+      "t": 0.35,
+      "title": "Welcome",
+      "part": false
+    },
+    {
+      "t": 124.98,
+      "title": "Part 1: Feeding the Model",
+      "part": true
+    },
+    {
+      "t": 138.45,
+      "title": "1. The Basic RAG Pipeline",
+      "part": false
+    },
+    {
+      "t": 334.05,
+      "title": "2. Asking a Better Question",
+      "part": false
+    },
+    {
+      "t": 540.38,
+      "title": "3. Sending It to the Right Place",
+      "part": false
+    },
+    {
+      "t": 684.42,
+      "title": "4. Building a Better Index",
+      "part": false
+    },
+    {
+      "t": 831.58,
+      "title": "5. Ranking, Checking and Correcting",
+      "part": false
+    },
+    {
+      "t": 1000.25,
+      "title": "6. Words, Graphs and Pages",
+      "part": false
+    },
+    {
+      "t": 1146.62,
+      "title": "7. Agentic Search, and Scoring Retrieval",
+      "part": false
+    },
+    {
+      "t": 1263.45,
+      "title": "Part 2: Putting Agents to Work",
+      "part": true
+    },
+    {
+      "t": 1278.92,
+      "title": "8. One Agent and Four Workflows",
+      "part": false
+    },
+    {
+      "t": 1457.72,
+      "title": "9. Tools, Plans and Teams",
+      "part": false
+    },
+    {
+      "t": 1686.88,
+      "title": "10. Context and Memory",
+      "part": false
+    },
+    {
+      "t": 1826.88,
+      "title": "11. When More Agents Help",
+      "part": false
+    },
+    {
+      "t": 2035.92,
+      "title": "12. Knowing Whether It Works",
+      "part": false
+    },
+    {
+      "t": 2239.25,
+      "title": "13. Keeping Agents Safe",
+      "part": false
+    },
+    {
+      "t": 2421.72,
+      "title": "14. Running It for Real",
+      "part": false
+    },
+    {
+      "t": 2605.85,
+      "title": "Part 3: Plugging It In",
+      "part": true
+    },
+    {
+      "t": 2617.02,
+      "title": "15. The Model Context Protocol",
+      "part": false
+    },
+    {
+      "t": 2823.75,
+      "title": "16. Building an MCP Server",
+      "part": false
+    },
+    {
+      "t": 2965.72,
+      "title": "Part 4: Cooking for Guests",
+      "part": true
+    },
+    {
+      "t": 2975.02,
+      "title": "17. Project 1: A Policy Desk",
+      "part": false
+    },
+    {
+      "t": 3021.92,
+      "title": "18. Project 2: A Sales Analyst",
+      "part": false
+    },
+    {
+      "t": 3071.35,
+      "title": "19. Project 3: A Research Assistant",
+      "part": false
+    },
+    {
+      "t": 3117.62,
+      "title": "20. Project 4: An Invoice Clerk",
+      "part": false
+    },
+    {
+      "t": 3157.02,
+      "title": "21. Assignments and a Capstone",
+      "part": false
+    },
+    {
+      "t": 3245.72,
+      "title": "Closing: one good cook",
+      "part": false
+    }
+  ],
+  "questions": [
+    {
+      "t": 322.93,
+      "resume": 328.01,
+      "q": "If the right chunk was retrieved, and the answer is still wrong, which stage failed?",
+      "a": "Generation.",
+      "detail": "Look at the prompt, the distracting context, and the model."
+    },
+    {
+      "t": 528.76,
+      "resume": 533.84,
+      "q": "Why is it acceptable for the HyDE passage to be wrong?",
+      "a": "It only chooses where to search.",
+      "detail": "The answer comes from the real documents found there."
+    },
+    {
+      "t": 673.8,
+      "resume": 678.88,
+      "q": "What is the most dependable way to stop generated SQL from changing data?",
+      "a": "An account that can only read.",
+      "detail": "Permissions, not pattern matching."
+    },
+    {
+      "t": 820.58,
+      "resume": 825.66,
+      "q": "What does the RAPTOR phrase, collapsed tree, mean?",
+      "a": "All levels share one index.",
+      "detail": "Leaves and summaries are searched together."
+    },
+    {
+      "t": 987.48,
+      "resume": 992.56,
+      "q": "Recall in the top twenty is sixty percent. Can a re-ranker bring the final answer to ninety percent correct?",
+      "a": "Very unlikely.",
+      "detail": "It only reorders what was found. Forty percent of the evidence is already missing."
+    },
+    {
+      "t": 1133.05,
+      "resume": 1138.13,
+      "q": "Why should a graph usually not be your first upgrade?",
+      "a": "It is costly to build and maintain.",
+      "detail": "And it often does no better than plain RAG on ordinary questions."
+    },
+    {
+      "t": 1252.65,
+      "resume": 1257.73,
+      "q": "Recall at five is high, but the first good result sits too low. What would you try?",
+      "a": "Re-ranking.",
+      "detail": "The evidence is found. It is just in the wrong order."
+    },
+    {
+      "t": 1447.13,
+      "resume": 1452.21,
+      "q": "Three parallel branches take two, three and seven seconds. The final step takes two. How long does the user wait?",
+      "a": "About nine seconds.",
+      "detail": "The slowest branch, plus the final step."
+    },
+    {
+      "t": 1675.9,
+      "resume": 1680.98,
+      "q": "Who runs a tool, the model or your code?",
+      "a": "Your code.",
+      "detail": "The model only makes a request, and your code may refuse it."
+    },
+    {
+      "t": 1815.87,
+      "resume": 1820.95,
+      "q": "Why clear old tool results before you summarize?",
+      "a": "Cleared results can be fetched again.",
+      "detail": "A summary loses detail for good."
+    },
+    {
+      "t": 2025.85,
+      "resume": 2030.93,
+      "q": "Which property of a task best predicts whether a team will help?",
+      "a": "Whether it can be divided.",
+      "detail": "Into parts that stand alone."
+    },
+    {
+      "t": 2227.46,
+      "resume": 2232.54,
+      "q": "An agent passed twenty-four of thirty-two runs. May you say it works seventy-five percent of the time?",
+      "a": "Not with confidence.",
+      "detail": "The honest range is about fifty-eight to eighty-seven percent."
+    },
+    {
+      "t": 2409.91,
+      "resume": 2414.99,
+      "q": "What may pass through the wall between the reader and the planner?",
+      "a": "Only fixed, typed fields.",
+      "detail": "A choice from a list, a number, a date. No free text."
+    },
+    {
+      "t": 2593.31,
+      "resume": 2598.39,
+      "q": "What does it mean for a step to be idempotent?",
+      "a": "Doing it twice has the same effect as doing it once.",
+      "detail": "So a retry can never charge the card again."
+    },
+    {
+      "t": 2812.44,
+      "resume": 2817.52,
+      "q": "Five applications need to reach eight systems. How many integrations without MCP, and how many with it?",
+      "a": "Forty without. Thirteen with.",
+      "detail": "Five times eight, against five plus eight."
+    },
+    {
+      "t": 2954.66,
+      "resume": 2959.74,
+      "q": "Why check the fingerprint of a tool you approved last month?",
+      "a": "The server can change it at any time.",
+      "detail": "And your model will read the new version."
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+---
+/**
+ * A book's own page (data/books.json): the recorded lecture with chapters, captions and review
+ * questions that pause the video, the slides, and the book's details with BibTeX.
+ * The lecture video is streamed from a Hugging Face dataset (too large for this repository);
+ * captions and the chapter/question data are served from /data/books/<id>/.
+ */
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Section from "../../components/Section.astro";
+import Icon from "../../components/Icon.astro";
+import { getCollection } from "astro:content";
+import { bookBibtex } from "../../lib/bibtex";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+export async function getStaticPaths() {
+  return (await getCollection("books")).map((b) => ({ params: { book: b.id }, props: { b } }));
+}
+const { b } = Astro.props;
+const x = b.data;
+type Lecture = { duration: number; chapters: { t: number; title: string; part: boolean }[]; questions: { t: number; resume: number; q: string; a: string; detail: string }[] };
+const lecture = x.lecture ? (JSON.parse(readFileSync(join(process.cwd(), x.lecture.data), "utf8")) as Lecture) : null;
+const clock = (t: number) => { const s = Math.floor(t); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(r).padStart(2, "0")}`; };
+const monthYear = new Date(`${x.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const site = Astro.site!.toString().replace(/\/$/, "");
+const jsonLd = [
+  {
+    "@context": "https://schema.org", "@type": "Book", name: `${x.title}: ${x.subtitle}`, author: { "@type": "Person", name: "Nagur Shareef Shaik" },
+    datePublished: x.date, bookEdition: x.edition, numberOfPages: x.pages, publisher: { "@type": "Organization", name: x.publisher },
+    url: `${site}/publications/${b.id}/`, sameAs: [x.url, `https://doi.org/${x.doi}`], image: `${site}${x.cover}`, keywords: x.keywords.join(", "),
+  },
+  ...(x.lecture && lecture ? [{
+    "@context": "https://schema.org", "@type": "VideoObject", name: `${x.title}: the complete lecture`,
+    description: `A ${x.lecture.minutes}-minute lecture covering the book chapter by chapter, with captions and review questions.`,
+    thumbnailUrl: `${site}${x.lecture.poster}`, uploadDate: x.date, duration: `PT${Math.floor(lecture.duration / 60)}M${Math.round(lecture.duration % 60)}S`,
+    contentUrl: x.lecture.video, embedUrl: `${site}/publications/${b.id}/#lecture-h`,
+    hasPart: lecture.chapters.map((c, i) => ({ "@type": "Clip", name: c.title, startOffset: Math.floor(c.t), endOffset: Math.floor(lecture.chapters[i + 1]?.t ?? lecture.duration), url: `${site}/publications/${b.id}/?t=${Math.floor(c.t)}#lecture-h` })),
+  }] : []),
+];
+---
+<Base title={x.title} description={`${x.title}: ${x.subtitle}. ${x.edition}, ${x.publisher}, ${x.date.slice(0, 4)}.${x.lecture ? ` With a ${x.lecture.minutes}-minute lecture and slides.` : ""}`} jsonLd={jsonLd}>
+  <PageHeader title={x.title} lead={x.subtitle}>
+    {x.pdf && <a href={x.pdf} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="file-text" size={15} />Read the book (PDF)</a>}
+    {x.lecture && <a href="#lecture-h" class="btn"><Icon name="play" size={15} />Watch the lecture</a>}
+    {x.slides && <a href={x.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="presentation" size={15} />Slides (PDF)</a>}
+    <a href={x.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>
+    <a href="/publications/#books-h" class="btn">All publications</a>
+    <Fragment slot="meta">
+      <p class="mt-4 text-sm text-muted">Nagur Shareef Shaik · {x.edition} · {x.publisher}, {monthYear} · {x.pages} pages · <a href={`https://doi.org/${x.doi}`} target="_blank" rel="noopener" class="link-quiet">DOI {x.doi}</a></p>
+    </Fragment>
+  </PageHeader>
+
+  {x.lecture && lecture && (
+    <Section id="lecture-h" title="The complete lecture" icon="play" description={`${x.lecture.minutes} minutes · ${lecture.chapters.filter((c) => /^\d+\./.test(c.title)).length} chapters · ${lecture.questions.length} review questions`} stacked>
+      <div class="lecture" data-lecture>
+        <div class="min-w-0">
+          <div class="lecture-video">
+            <video data-video controls playsinline preload="metadata" poster={x.lecture.poster} aria-label={`${x.title}: the complete lecture`}>
+              <source src={x.lecture.video} type="video/mp4" />
+              <track kind="captions" src={x.lecture.captions} srclang="en" label="English" default />
+              <a href={x.lecture.video}>Download the lecture (MP4)</a>
+            </video>
+            <div class="lecture-q" data-q hidden role="dialog" aria-modal="false" aria-labelledby="lecture-q-text">
+              <p class="lecture-q-label">Review question</p>
+              <p id="lecture-q-text" class="lecture-q-text" data-q-text aria-live="polite"></p>
+              <p class="lecture-q-answer" data-q-answer hidden></p>
+              <div class="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" class="btn btn-primary" data-q-show>Show the answer</button>
+                <button type="button" class="btn" data-q-go>Continue</button>
+              </div>
+            </div>
+          </div>
+          <label class="mt-3 inline-flex items-center gap-2 text-sm text-ink-2">
+            <input type="checkbox" data-q-toggle checked /> Pause at review questions
+          </label>
+        </div>
+        <nav class="lecture-chapters" aria-label="Chapters">
+          <ol>
+            {lecture.chapters.map((c) => (
+              <li class:list={[c.part && "is-part"]}>
+                <a href={`?t=${Math.floor(c.t)}#lecture-h`} data-seek={c.t} class="lecture-ch">
+                  <span class="min-w-0">{c.title}</span><span class="mono text-xs text-muted tabular">{clock(c.t)}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+      <script type="application/json" data-lecture-json set:html={JSON.stringify(lecture.questions)} />
+    </Section>
+  )}
+
+  {x.slides && (
+    <Section id="slides-h" title="Slides" icon="presentation" description={`${x.slides.pages} slides that follow the lecture.`}>
+      <a href={x.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="file-text" size={15} />Lecture slides (PDF)</a>
+    </Section>
+  )}
+
+  <Section id="book-h" title="About the book" icon="book-open">
+    <div class="grid gap-8 sm:grid-cols-[11rem_minmax(0,1fr)]">
+      <a href={x.url} target="_blank" rel="noopener" class="book-cover" aria-label={`${x.title} on Zenodo`}>
+        <img src={x.cover} alt={`Cover of ${x.title}`} width="176" height="217" loading="lazy" class="w-[11rem] rounded-[var(--radius)] border border-border shadow-card" />
+      </a>
+      <div class="min-w-0">
+        <p class="max-w-[66ch] text-[1.0625rem] leading-relaxed text-ink-2">{x.summary}</p>
+        <ul class="book-parts mt-4 max-w-[66ch] leading-relaxed text-ink-2">
+          {x.parts.map((part) => { const [head, ...rest] = part.split(": "); return <li><span class="font-semibold text-ink">{head}</span>{rest.length ? `: ${rest.join(": ")}` : ""}</li>; })}
+        </ul>
+        <p class="mt-3 text-sm text-muted">{x.facts}</p>
+        <details class="mt-5 text-sm">
+          <summary class="cursor-pointer font-medium text-ink-2">BibTeX</summary>
+          <pre class="mt-2 overflow-x-auto rounded-[var(--radius)] border border-border bg-surface-2 p-3 text-xs leading-relaxed">{bookBibtex(x)}</pre>
+        </details>
+      </div>
+    </div>
+  </Section>
+</Base>
+
+<style>
+  .lecture { display: grid; gap: 1.5rem; }
+  @media (min-width: 1024px) { .lecture { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+  .lecture-video { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: #000; }
+  .lecture-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+  .lecture-q {
+    position: absolute; inset: auto 0 0 0; padding: 1.25rem 1.25rem 1.5rem; text-align: center; color: #fff;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.86) 28%);
+  }
+  .lecture-q[hidden] { display: none; }
+  .lecture-q-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  .lecture-q-text { margin-top: 0.35rem; font-size: 1.125rem; line-height: 1.4; max-width: 46ch; margin-inline: auto; }
+  .lecture-q-answer { margin-top: 0.5rem; max-width: 52ch; margin-inline: auto; }
+  .lecture-q-answer b { font-weight: 700; }
+  .lecture-q .btn:not(.btn-primary) { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.6); }
+  .lecture-q .btn-primary { background: #fff; color: #000; border-color: #fff; }
+  .lecture-chapters { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .lecture-chapters ol { list-style: none; margin: 0; padding: 0.35rem 0; max-height: 34rem; overflow-y: auto; }
+  .lecture-ch {
+    display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0.9rem; font-size: 0.875rem;
+    color: var(--ink-2); text-decoration: none; border-left: 2px solid transparent;
+  }
+  .lecture-ch:hover { background: var(--surface-2); color: var(--ink); }
+  .lecture-ch[aria-current="true"] { border-left-color: var(--ink); background: var(--surface-2); color: var(--ink); font-weight: 600; }
+  li.is-part .lecture-ch { margin-top: 0.4rem; font-weight: 600; color: var(--ink); font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .book-cover { display: block; width: 11rem; text-decoration: none; }
+  .book-cover img { height: auto; transition: transform 200ms ease, box-shadow 200ms ease; }
+  .book-cover:hover img { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .book-parts { list-style: disc; padding-left: 1.1rem; display: grid; gap: 0.4rem; }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-lecture]");
+  if (root) {
+    const video = root.querySelector<HTMLVideoElement>("[data-video]")!;
+    const panel = root.querySelector<HTMLElement>("[data-q]")!;
+    const text = root.querySelector<HTMLElement>("[data-q-text]")!;
+    const answer = root.querySelector<HTMLElement>("[data-q-answer]")!;
+    const show = root.querySelector<HTMLButtonElement>("[data-q-show]")!;
+    const go = root.querySelector<HTMLButtonElement>("[data-q-go]")!;
+    const toggle = root.querySelector<HTMLInputElement>("[data-q-toggle]")!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-seek]")];
+    const starts = links.map((a) => Number(a.dataset.seek));
+    type Q = { t: number; resume: number; q: string; a: string; detail: string };
+    const questions: Q[] = JSON.parse(document.querySelector("[data-lecture-json]")?.textContent || "[]");
+    let current: Q | null = null;
+    let last = 0;
+
+    const hide = () => { panel.hidden = true; current = null; };
+    const seek = (t: number, play = true) => { hide(); video.currentTime = t; last = t; if (play) void video.play().catch(() => {}); };
+
+    links.forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const t = Number(a.dataset.seek);
+      history.replaceState(null, "", `?t=${Math.floor(t)}#lecture-h`);
+      seek(t);
+      video.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    }));
+
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime;
+      let k = 0;
+      starts.forEach((s, i) => { if (t >= s - 0.3) k = i; });
+      links.forEach((a, i) => a.setAttribute("aria-current", String(i === k)));
+      if (toggle.checked && !current) {
+        for (const q of questions) {
+          if (last < q.t && t >= q.t && t < q.t + 1.2) {
+            current = q;
+            video.pause();
+            text.textContent = q.q;
+            answer.hidden = true;
+            show.hidden = false;
+            panel.hidden = false;
+            show.focus({ preventScroll: true });
+            break;
+          }
+        }
+      }
+      last = t;
+    });
+    video.addEventListener("play", () => { if (current) hide(); });
+    show.addEventListener("click", () => {
+      if (!current) return;
+      answer.replaceChildren(Object.assign(document.createElement("b"), { textContent: `${current.a} ` }), current.detail);
+      answer.hidden = false;
+      show.hidden = true;
+      go.focus({ preventScroll: true });
+    });
+    go.addEventListener("click", () => { if (current) seek(current.resume); else hide(); });
+
+    // Deep link: ?t=<seconds> starts at that point (once metadata is known).
+    const t0 = Number(new URLSearchParams(location.search).get("t"));
+    if (t0 > 0) {
+      const start = () => { video.currentTime = t0; last = t0; };
+      if (video.readyState >= 1) start(); else video.addEventListener("loadedmetadata", start, { once: true });
+    }
+  }
+</script>

@@ -105,12 +105,12 @@ for (const b of books) jsonLd.push({
         <div class="grid gap-10">
           {books.map((b) => (
             <article id={b.id} class="book grid gap-6 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-8">
-              <a href={b.data.url} target="_blank" rel="noopener" class="book-cover" aria-label={`${b.data.title} on Zenodo`}>
+              <a href={`/publications/${b.id}/`} class="book-cover" aria-label={`${b.data.title}: book page`}>
                 <img src={b.data.cover.replace(/\.webp$/, "-thumb.webp")} alt={`Cover of ${b.data.title}`} width="176" height="217" loading="lazy"
                      class="w-[11rem] rounded-[var(--radius)] border border-border shadow-card" />
               </a>
               <div class="min-w-0">
-                <h3 class="font-display text-[1.5rem] leading-snug sm:text-[1.75rem]">{b.data.title}</h3>
+                <h3 class="font-display text-[1.5rem] leading-snug sm:text-[1.75rem]"><a href={`/publications/${b.id}/`} class="link-plain text-ink">{b.data.title}</a></h3>
                 <p class="mt-1 text-[1.0625rem] leading-snug text-ink-2">{b.data.subtitle}</p>
                 <p class="mt-3 text-sm text-muted">Nagur Shareef Shaik · {b.data.edition} · {b.data.publisher}, {monthYear(b.data.date)} · {b.data.pages} pages</p>
                 <p class="mt-4 max-w-[66ch] leading-relaxed text-ink-2">{b.data.summary}</p>
@@ -120,6 +120,8 @@ for (const b of books) jsonLd.push({
                 <p class="mt-3 text-sm text-muted">{b.data.facts}</p>
                 <div class="mt-5 flex flex-wrap items-center gap-2">
                   {b.data.pdf && <a href={b.data.pdf} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="file-text" size={15} />Read the book (PDF)</a>}
+                  {b.data.lecture && <a href={`/publications/${b.id}/#lecture-h`} class="btn"><Icon name="play" size={15} />Watch the lecture ({b.data.lecture.minutes} min)</a>}
+                  {b.data.slides && <a href={b.data.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="presentation" size={15} />Slides (PDF)</a>}
                   <a href={b.data.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>
                   <a href={`https://doi.org/${b.data.doi}`} target="_blank" rel="noopener" class="link-quiet ml-1 text-sm">DOI {b.data.doi}</a>
                 </div>

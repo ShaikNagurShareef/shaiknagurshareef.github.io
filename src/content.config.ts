@@ -170,6 +170,9 @@ const books = defineCollection({
     date: z.iso.date(), publisher: z.string(), doi: z.string(), url: z.url(), pdf: z.url().optional(),
     pages: z.number().int().positive(), cover: z.string(), summary: z.string(),
     parts: z.array(z.string()), facts: z.string(), keywords: z.array(z.string()),
+    slides: z.object({ pdf: z.string(), pages: z.number().int().positive() }).optional(),
+    /** Recorded lecture: video hosted on a Hugging Face dataset; captions and chapter/question data on the site. */
+    lecture: z.object({ video: z.url(), captions: z.string(), poster: z.string(), data: z.string(), minutes: z.number().int().positive() }).optional(),
   }),
 });
 

@@ -32,6 +32,17 @@
       "AI security",
       "LangGraph",
       "Python"
-    ]
+    ],
+    "slides": {
+      "pdf": "/data/books/too-many-robot-cooks/Too_Many_Robot_Cooks_Lecture_Slides.pdf",
+      "pages": 438
+    },
+    "lecture": {
+      "video": "https://huggingface.co/datasets/nagur-shareef-shaik/too-many-robot-cooks-lecture/resolve/main/Too_Many_Robot_Cooks_Full_Lecture.mp4",
+      "captions": "/data/books/too-many-robot-cooks/lecture.en.vtt",
+      "poster": "/img/book-lecture-poster.webp",
+      "data": "data/books/too-many-robot-cooks/lecture.json",
+      "minutes": 55
+    }
   }
 ]

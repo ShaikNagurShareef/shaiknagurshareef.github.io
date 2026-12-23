@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { getCollection, getEntry } from "astro:content";
 import { getPublications } from "../lib/pubs";
 import { FOOTER_NAV } from "../lib/nav";
@@ -58,10 +60,21 @@ export const GET: APIRoute = async () => {
   for (const b of await getCollection("books")) {
     const x = b.data;
     items.push({
-      type: "Book", title: x.title, subtitle: `${x.edition} · ${x.publisher}, ${x.date.slice(0, 4)}`, url: `/publications/#${b.id}`,
+      type: "Book", title: x.title, subtitle: `${x.edition} · ${x.publisher}, ${x.date.slice(0, 4)}`, url: `/publications/${b.id}/`,
       keywords: x.keywords.join(" "), year: Number(x.date.slice(0, 4)),
       text: sentence(`${x.title}: ${x.subtitle}`, `Book by Nagur Shareef Shaik, ${x.edition.toLowerCase()}, ${x.publisher}, ${x.date.slice(0, 4)}`, x.summary, `Parts: ${x.parts.join("; ")}`, `Topics: ${x.keywords.join(", ")}`),
     });
+    if (x.lecture) {
+      const lec = JSON.parse(readFileSync(join(process.cwd(), x.lecture.data), "utf8")) as { chapters: { title: string; part: boolean }[] };
+      items.push({
+        type: "Book", title: `${x.title}: the complete lecture`, subtitle: `Video · ${x.lecture.minutes} min · captions and review questions`,
+        url: `/publications/${b.id}/#lecture-h`, keywords: "lecture video course talk watch captions",
+        text: sentence(`Recorded lecture on the book ${x.title}, ${x.lecture.minutes} minutes, chapter by chapter, with captions and review questions`, `Chapters: ${lec.chapters.filter((c) => !c.part).map((c) => c.title).join("; ")}`),
+      });
+    }
+    if (x.slides) {
+      items.push({ type: "Document", title: `${x.title}: lecture slides (PDF)`, subtitle: `${x.slides.pages} slides`, url: x.slides.pdf, external: true, keywords: "slides deck presentation lecture" });
+    }
   }
 
   /* Publications */
