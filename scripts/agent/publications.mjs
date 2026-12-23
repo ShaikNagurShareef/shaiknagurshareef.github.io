@@ -48,7 +48,8 @@ async function crossref(doi) {
 /** Index of what the site already lists: DOIs, arXiv IDs and normalized titles. */
 function siteIndex() {
   const entries = [];
-  for (const [kind, file] of Object.entries({ ...LISTS, manuscript: UNDER_REVIEW })) {
+  // Books (data/books.json) count as listed too, so their DOIs are never reported as new papers.
+  for (const [kind, file] of Object.entries({ ...LISTS, manuscript: UNDER_REVIEW, book: "data/books.json" })) {
     for (const p of readJson(file, [])) {
       entries.push({
         kind, file, raw: p,

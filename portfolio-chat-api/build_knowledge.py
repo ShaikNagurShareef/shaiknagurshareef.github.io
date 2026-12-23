@@ -249,6 +249,17 @@ def citations() -> str:
     return "\n".join(lines)
 
 
+def books() -> str:
+    """Books from data/books.json (Publications page, Books section)."""
+    items = json.loads((ROOT / "data/books.json").read_text())
+    lines = []
+    for b in items:
+        lines.append(f"- {b['title']}: {b['subtitle']}. Book by Nagur Shareef Shaik, {b['edition'].lower()}, {b['publisher']}, published {b['date']}, {b['pages']} pages. "
+                     f"DOI {b['doi']} ({b['url']}); PDF: {b.get('pdf', b['url'])}. {b['summary']} Parts: {'; '.join(b['parts'])}. {b['facts']}. "
+                     f"On the site: {SITE}/publications/#{b['id']}")
+    return "\n".join(lines)
+
+
 def projects() -> str:
     """Projects from data/projects.json (the Projects page), newest first, with their links."""
     items = sorted(json.loads((ROOT / "data/projects.json").read_text()), key=lambda x: x["date"], reverse=True)
@@ -275,6 +286,7 @@ def main() -> int:
     blocks += ["## RECOGNITION AND MEDIA", recognition(), ""]
     blocks += ["## EVENTS AND HACKATHONS", events(), ""]
     blocks += ["## DISSERTATION", dissertation(), ""]
+    blocks += ["## BOOKS", books(), ""]
     blocks += ["## PROJECTS", projects(), ""]
 
     html = (ROOT / "index.html").read_text()

@@ -136,7 +136,7 @@ const profile = defineCollection({
     credentials: z.string().optional(),
     headline: z.string(),
     role: z.string(),
-    /** Current title, used in headlines and descriptions; the Experience entry keeps "Machine Learning Engineer II". */
+    /** Current title, used in headlines and descriptions (matches the current Experience entry). */
     title: z.string(),
     titleOrg: z.string(),
     summary: z.string(),
@@ -161,6 +161,17 @@ const profile = defineCollection({
 const fromArray = (file: string) => () =>
   (readJson(file) as Array<{ id: string }>).map((e, order) => ({ ...e, order }));
 const order = z.number().int().nonnegative();
+
+/* ---------------- books (data/books.json) ---------------- */
+const books = defineCollection({
+  loader: fromArray("data/books.json"),
+  schema: z.object({ order,
+    title: z.string(), subtitle: z.string(), authors: z.string(), edition: z.string(),
+    date: z.iso.date(), publisher: z.string(), doi: z.string(), url: z.url(), pdf: z.url().optional(),
+    pages: z.number().int().positive(), cover: z.string(), summary: z.string(),
+    parts: z.array(z.string()), facts: z.string(), keywords: z.array(z.string()),
+  }),
+});
 
 const experience = defineCollection({
   loader: fromArray("content/experience.json"),
@@ -302,5 +313,5 @@ const service = defineCollection({
 
 export const collections = { recognition,
   publications, projects, profile, experience, education, people, awards,
-  certifications, participations, news, skills, research, service,
+  certifications, participations, news, skills, research, service, books,
 };

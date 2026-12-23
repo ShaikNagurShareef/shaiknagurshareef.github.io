@@ -54,6 +54,16 @@ export const GET: APIRoute = async () => {
   items.push({ type: "Section", title: "Education", url: "/experience/#edu-h", keywords: "degrees school university" });
   items.push({ type: "Section", title: "Certifications", url: "/service/#certs-h", keywords: "certificates courses" });
 
+  /* Books */
+  for (const b of await getCollection("books")) {
+    const x = b.data;
+    items.push({
+      type: "Book", title: x.title, subtitle: `${x.edition} · ${x.publisher}, ${x.date.slice(0, 4)}`, url: `/publications/#${b.id}`,
+      keywords: x.keywords.join(" "), year: Number(x.date.slice(0, 4)),
+      text: sentence(`${x.title}: ${x.subtitle}`, `Book by Nagur Shareef Shaik, ${x.edition.toLowerCase()}, ${x.publisher}, ${x.date.slice(0, 4)}`, x.summary, `Parts: ${x.parts.join("; ")}`, `Topics: ${x.keywords.join(", ")}`),
+    });
+  }
+
   /* Publications */
   for (const p of await getPublications()) {
     const x = p.data;

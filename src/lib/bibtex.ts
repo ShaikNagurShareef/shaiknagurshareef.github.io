@@ -54,3 +54,31 @@ export function toBibtex(p: PubData, key: string): string {
     .join(",\n");
   return `@${type}{${key},\n${body}\n}`;
 }
+
+export interface BookData {
+  title: string;
+  subtitle: string;
+  authors: string; // "Last, First; Last, First"
+  edition: string; // "First edition"
+  date: string; // YYYY-MM-DD
+  publisher: string;
+  doi: string;
+  url: string;
+}
+
+/** @book entry for a book from data/books.json. */
+export function bookBibtex(b: BookData): string {
+  const first = ascii(b.authors.split(";")[0]?.split(",")[0]?.trim() ?? "anon").toLowerCase().replace(/[^a-z]/g, "");
+  const word = ascii(b.title).toLowerCase().split(/[^a-z0-9]+/).find((w) => w && !STOP.has(w)) ?? "book";
+  const year = b.date.slice(0, 4);
+  const fields: Array<[string, string]> = [
+    ["title", `{${esc(b.title)}: ${esc(b.subtitle).replace(/\bAI\b/g, "{AI}")}}`],
+    ["author", esc(b.authors.split(";").map((a) => a.trim()).filter(Boolean).join(" and "))],
+    ["edition", b.edition.replace(/\s*edition$/i, "")],
+    ["publisher", esc(b.publisher)],
+    ["year", year],
+    ["doi", b.doi],
+    ["url", `https://doi.org/${b.doi}`],
+  ];
+  return `@book{${first}${year}${word},\n${fields.map(([k, v]) => `  ${k.padEnd(9)} = {${v}}`).join(",\n")}\n}`;
+}

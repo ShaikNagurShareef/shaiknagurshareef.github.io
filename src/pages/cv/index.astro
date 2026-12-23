@@ -14,6 +14,7 @@ const schools = (await getCollection("education")).sort((a, b) => b.data.end.loc
 const awards = (await getCollection("awards")).sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || byOrder(a, b));
 const skills = (await getCollection("skills")).sort(byOrder);
 const pubs = await getPublications();
+const books = (await getCollection("books")).sort((x, y) => y.data.date.localeCompare(x.data.date));
 const people = await getCollection("people");
 const nameOf = (id: string) => people.find((p) => p.id === id)?.data.name.replace(/^Dr\.\s*/, "") ?? id;
 const published = pubs.filter((p) => p.data.status === "published");
@@ -80,6 +81,17 @@ const mark = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
       <section aria-labelledby="cv-pubs">
         <h2 id="cv-pubs">Publications</h2>
         <p class="text-sm text-muted">{me.stats.citations} citations · h-index {me.stats.h_index} ({me.stats.source}, {me.stats.as_of})</p>
+        {books.length > 0 && (<>
+          <h3 class="mt-4 font-sans text-base font-semibold">Books</h3>
+          <ol class="cv-pubs">
+            {books.map((b) => (
+              <li>
+                <span set:html={mark(b.data.authors)} />. <em>{b.data.title}: {b.data.subtitle}</em>. {b.data.edition}. {b.data.publisher}, {b.data.date.slice(0, 4)}. doi:{b.data.doi}.
+              </li>
+            ))}
+          </ol>
+          <h3 class="mt-5 font-sans text-base font-semibold">Peer-reviewed papers</h3>
+        </>)}
         <ol class="cv-pubs">
           {published.map((p) => (
             <li>
