@@ -68,7 +68,7 @@ export const GET: APIRoute = async () => {
       const lec = JSON.parse(readFileSync(join(process.cwd(), x.lecture.data), "utf8")) as { chapters: { title: string; part: boolean }[] };
       items.push({
         type: "Book", title: `${x.title}: the complete lecture`, subtitle: `Video · ${x.lecture.minutes} min · captions and review questions`,
-        url: `/publications/${b.id}/#lecture-h`, keywords: "lecture video course talk watch captions",
+        url: `/publications/${b.id}/#lecture-h`, keywords: "lecture video course talk watch captions youtube",
         text: sentence(`Recorded lecture on the book ${x.title}, ${x.lecture.minutes} minutes, chapter by chapter, with captions and review questions`, `Chapters: ${lec.chapters.filter((c) => !c.part).map((c) => c.title).join("; ")}`),
       });
     }

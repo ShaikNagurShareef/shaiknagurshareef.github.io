@@ -42,7 +42,8 @@
       "captions": "/data/books/too-many-robot-cooks/lecture.en.vtt",
       "poster": "/img/book-lecture-poster.webp",
       "data": "data/books/too-many-robot-cooks/lecture.json",
-      "minutes": 55
+      "minutes": 55,
+      "youtube": "https://youtu.be/cPohu6s__9w"
     }
   }
 ]

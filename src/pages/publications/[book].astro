@@ -34,7 +34,7 @@ const jsonLd = [
     "@context": "https://schema.org", "@type": "VideoObject", name: `${x.title}: the complete lecture`,
     description: `A ${x.lecture.minutes}-minute lecture covering the book chapter by chapter, with captions and review questions.`,
     thumbnailUrl: `${site}${x.lecture.poster}`, uploadDate: x.date, duration: `PT${Math.floor(lecture.duration / 60)}M${Math.round(lecture.duration % 60)}S`,
-    contentUrl: x.lecture.video, embedUrl: `${site}/publications/${b.id}/#lecture-h`,
+    contentUrl: x.lecture.video, embedUrl: `${site}/publications/${b.id}/#lecture-h`, ...(x.lecture.youtube ? { sameAs: x.lecture.youtube } : {}),
     hasPart: lecture.chapters.map((c, i) => ({ "@type": "Clip", name: c.title, startOffset: Math.floor(c.t), endOffset: Math.floor(lecture.chapters[i + 1]?.t ?? lecture.duration), url: `${site}/publications/${b.id}/?t=${Math.floor(c.t)}#lecture-h` })),
   }] : []),
 ];
@@ -43,6 +43,7 @@ const jsonLd = [
   <PageHeader title={x.title} lead={x.subtitle}>
     {x.pdf && <a href={x.pdf} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="file-text" size={15} />Read the book (PDF)</a>}
     {x.lecture && <a href="#lecture-h" class="btn"><Icon name="play" size={15} />Watch the lecture</a>}
+    {x.lecture?.youtube && <a href={x.lecture.youtube} target="_blank" rel="noopener" class="btn"><Icon brand="youtube" size={15} />YouTube</a>}
     {x.slides && <a href={x.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="presentation" size={15} />Slides (PDF)</a>}
     <a href={x.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>
     <a href="/publications/#books-h" class="btn">All publications</a>
@@ -71,9 +72,12 @@ const jsonLd = [
               </div>
             </div>
           </div>
-          <label class="mt-3 inline-flex items-center gap-2 text-sm text-ink-2">
-            <input type="checkbox" data-q-toggle checked /> Pause at review questions
-          </label>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-2">
+            <label class="inline-flex items-center gap-2">
+              <input type="checkbox" data-q-toggle checked /> Pause at review questions
+            </label>
+            {x.lecture.youtube && <a href={x.lecture.youtube} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5"><Icon brand="youtube" size={15} />Watch on YouTube</a>}
+          </div>
         </div>
         <nav class="lecture-chapters" aria-label="Chapters">
           <ol>

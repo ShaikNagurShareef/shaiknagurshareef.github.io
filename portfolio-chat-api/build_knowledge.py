@@ -257,7 +257,8 @@ def books() -> str:
         lines.append(f"- {b['title']}: {b['subtitle']}. Book by Nagur Shareef Shaik, {b['edition'].lower()}, {b['publisher']}, published {b['date']}, {b['pages']} pages. "
                      f"DOI {b['doi']} ({b['url']}); PDF: {b.get('pdf', b['url'])}. {b['summary']} Parts: {'; '.join(b['parts'])}. {b['facts']}. "
                      f"Book page: {SITE}/publications/{b['id']}/"
-                     + (f". Recorded lecture ({b['lecture']['minutes']} minutes, chapter by chapter, with captions and review questions): {SITE}/publications/{b['id']}/#lecture-h" if b.get("lecture") else "")
+                     + (f". Recorded lecture ({b['lecture']['minutes']} minutes, chapter by chapter, with captions and review questions): {SITE}/publications/{b['id']}/#lecture-h"
+                        + (f"; also on YouTube: {b['lecture']['youtube']}" if b["lecture"].get("youtube") else "") if b.get("lecture") else "")
                      + (f". Lecture slides ({b['slides']['pages']} slides, PDF): {SITE}{b['slides']['pdf']}" if b.get("slides") else ""))
     return "\n".join(lines)
 

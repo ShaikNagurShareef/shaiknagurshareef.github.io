@@ -121,6 +121,7 @@ for (const b of books) jsonLd.push({
                 <div class="mt-5 flex flex-wrap items-center gap-2">
                   {b.data.pdf && <a href={b.data.pdf} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="file-text" size={15} />Read the book (PDF)</a>}
                   {b.data.lecture && <a href={`/publications/${b.id}/#lecture-h`} class="btn"><Icon name="play" size={15} />Watch the lecture ({b.data.lecture.minutes} min)</a>}
+                  {b.data.lecture?.youtube && <a href={b.data.lecture.youtube} target="_blank" rel="noopener" class="btn"><Icon brand="youtube" size={15} />YouTube</a>}
                   {b.data.slides && <a href={b.data.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="presentation" size={15} />Slides (PDF)</a>}
                   <a href={b.data.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>
                   <a href={`https://doi.org/${b.data.doi}`} target="_blank" rel="noopener" class="link-quiet ml-1 text-sm">DOI {b.data.doi}</a>
