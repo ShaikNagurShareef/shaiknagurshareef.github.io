@@ -205,6 +205,16 @@ def main() -> None:
             continue
         todo.append((n, mp4, srt))
 
+    # Thumbnails for every planned chapter (upcoming chapters are listed on the page with theirs).
+    if not args.dry_run:
+        from PIL import Image
+        for png in sorted((src / "Thumbnails").glob("Thumbnail_Ch[0-9][0-9].png")):
+            out = ROOT / "img/videos" / key / f"ch{png.stem[-2:]}.webp"
+            if not out.exists():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                Image.open(png).convert("RGB").resize((640, 360), Image.LANCZOS).save(out, "WEBP", quality=82, method=6)
+                report.append(f"thumbnail {out.name}")
+
     if todo and not args.dry_run:
         from huggingface_hub import HfApi
         from PIL import Image

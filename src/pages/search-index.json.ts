@@ -63,7 +63,7 @@ export const GET: APIRoute = async () => {
     const page = v.slug ? `/videos/${v.slug}/` : v.url;
     const tb = v.textbook ? `${v.textbook.authors}, ${v.textbook.title} (${v.textbook.publisher}, ${v.textbook.year})` : null;
     items.push({
-      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.videos?.length ?? 0} chapters`, url: page, external: /^https?:/.test(page),
+      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters`, url: page, external: /^https?:/.test(page),
       keywords: "youtube playlist lecture series course videos deep learning textbook",
       text: sentence(`${v.title}, a lecture series by Nagur Shareef Shaik`, tb && `Textbook: ${tb}`, v.videos?.length ? `Chapters: ${v.videos.map((x) => x.title).join("; ")}` : null),
     });

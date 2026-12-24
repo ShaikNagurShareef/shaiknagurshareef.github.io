@@ -272,7 +272,7 @@ def videos() -> str:
             titles = "; ".join(f"{x.get('chapter', '')}. {x['title']}".lstrip(". ") for x in v.get("videos", []))
             page = f"{SITE}/videos/{v['slug']}/" if v.get("slug") else v["url"]
             tb = v.get("textbook")
-            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
+            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))}{' of ' + str(v['total']) if v.get('total') else ''} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
                          + (f"; YouTube playlist: {v['youtube']}" if v.get("youtube") else "")
                          + (f". Textbook: {tb['authors']}, {tb['title']} ({tb['publisher']}, {tb['year']}), doi:{tb['doi']}" if tb else "")
                          + (f". Slides for all {len(v['slides'])} chapters: {page}#slides-h" if v.get("slides") else ""))

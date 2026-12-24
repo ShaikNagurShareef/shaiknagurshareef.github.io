@@ -62,8 +62,10 @@ export async function run(ctx) {
       }
       const entry = p.slug && v.chapter ? { chapter: v.chapter, id: v.id, title: v.title, date: v.date } : { id: v.id, title: v.title, date: v.date };
       if (p.slug && v.chapter && !dryRun) {
-        const thumb = `img/videos/${p.slug}/yt-${v.id}.jpg`;
-        if (await saveThumb(v.id, thumb)) entry.thumbnail = "/" + thumb;
+        // The series' own chapter artwork when it exists, else YouTube's thumbnail saved on the site.
+        const own = `img/videos/${p.slug}/ch${String(v.chapter).padStart(2, "0")}.webp`;
+        const thumb = existsSync(own) ? own : `img/videos/${p.slug}/yt-${v.id}.jpg`;
+        if (existsSync(own) || (await saveThumb(v.id, thumb))) entry.thumbnail = "/" + thumb;
       }
       p.videos.push(entry);
       added.push(entry);

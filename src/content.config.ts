@@ -172,6 +172,8 @@ const videos = defineCollection({
       youtube: z.url().optional(), minutes: z.number().int().optional(), updated: z.iso.date(),
       /** A series with its own page at /videos/<slug>/ (scripts/videos/add_lectures.py fills the chapters). */
       slug: z.string().optional(),
+      /** Planned number of chapters (the page shows progress, e.g. "8 of 20", and lists the rest as upcoming). */
+      total: z.number().int().positive().optional(),
       textbook: z.object({ title: z.string(), authors: z.string(), publisher: z.string(), year: z.number().int(), doi: z.string(), url: z.url() }).optional(),
       slides: z.array(z.object({ chapter: z.number().int(), title: z.string(), pdf: z.string(), slides: z.number().int() })).optional(),
       videos: z.array(z.object({
