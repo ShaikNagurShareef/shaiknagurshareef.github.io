@@ -56,6 +56,17 @@ export const GET: APIRoute = async () => {
   items.push({ type: "Section", title: "Education", url: "/experience/#edu-h", keywords: "degrees school university" });
   items.push({ type: "Section", title: "Certifications", url: "/service/#certs-h", keywords: "certificates courses" });
 
+  /* Videos (YouTube playlists; the book lecture is indexed with the book) */
+  const vids = (await getEntry("videos", "videos"))!.data;
+  items.push({ type: "Section", title: "Videos", url: "/#videos-h", keywords: "youtube lectures playlists channel" });
+  for (const v of vids.items.filter((i) => i.kind === "playlist")) {
+    items.push({
+      type: "Video", title: v.title, subtitle: `YouTube playlist · ${v.videos?.length ?? 0} lectures`, url: v.url, external: true,
+      keywords: "youtube playlist lecture series course",
+      text: sentence(`${v.title}, a YouTube lecture series by Nagur Shareef Shaik`, v.videos?.length ? `Lectures: ${v.videos.map((x) => x.title).join("; ")}` : null),
+    });
+  }
+
   /* Books */
   for (const b of await getCollection("books")) {
     const x = b.data;
@@ -181,7 +192,7 @@ export const GET: APIRoute = async () => {
 
   const PROFILE: Record<string, string> = {
     linkedin: "LinkedIn", github: "GitHub", scholar: "Google Scholar", orcid: "ORCID", openreview: "OpenReview",
-    huggingface: "Hugging Face", researchgate: "ResearchGate", webofscience: "Web of Science", kaggle: "Kaggle", medium: "Medium",
+    huggingface: "Hugging Face", researchgate: "ResearchGate", webofscience: "Web of Science", kaggle: "Kaggle", medium: "Medium", youtube: "YouTube",
   };
   for (const [k, url] of Object.entries(me.links)) {
     if (url) items.push({ type: "Profile", title: PROFILE[k] ?? k, url, external: true, text: `${PROFILE[k] ?? k} profile` });

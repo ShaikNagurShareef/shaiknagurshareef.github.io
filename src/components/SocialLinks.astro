@@ -4,7 +4,7 @@ import Icon from "./Icon.astro";
 import { PROFILE } from "../lib/profiles";
 interface Props { links: Record<string, string | null>; keys?: string[]; class?: string }
 
-const { links, keys = ["scholar", "orcid", "openreview", "github", "linkedin", "huggingface"], class: cls } = Astro.props;
+const { links, keys = ["scholar", "orcid", "openreview", "github", "linkedin", "huggingface", "youtube"], class: cls } = Astro.props;
 const shown = keys.filter((k) => links[k]);
 ---
 <ul class:list={["flex flex-wrap gap-1.5", cls]} aria-label="Profiles">

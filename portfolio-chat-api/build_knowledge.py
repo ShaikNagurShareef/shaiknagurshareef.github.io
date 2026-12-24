@@ -263,6 +263,19 @@ def books() -> str:
     return "\n".join(lines)
 
 
+def videos() -> str:
+    """YouTube channel, playlists and lectures from content/videos.json (home page Videos section)."""
+    d = json.loads((ROOT / "content/videos.json").read_text())
+    lines = [f"YouTube channel: {d['channel']['url']}"]
+    for v in d["items"]:
+        if v["kind"] == "playlist":
+            titles = "; ".join(x["title"] for x in v.get("videos", []))
+            lines.append(f"- Playlist: {v['title']} ({len(v.get('videos', []))} lectures so far: {titles}). {v['url']}")
+        else:
+            lines.append(f"- Lecture: {v['title']} ({v.get('minutes')} minutes): {SITE}{v['url']}" + (f"; on YouTube: {v['youtube']}" if v.get("youtube") else ""))
+    return "\n".join(lines)
+
+
 def projects() -> str:
     """Projects from data/projects.json (the Projects page), newest first, with their links."""
     items = sorted(json.loads((ROOT / "data/projects.json").read_text()), key=lambda x: x["date"], reverse=True)
@@ -290,6 +303,7 @@ def main() -> int:
     blocks += ["## EVENTS AND HACKATHONS", events(), ""]
     blocks += ["## DISSERTATION", dissertation(), ""]
     blocks += ["## BOOKS", books(), ""]
+    blocks += ["## VIDEOS", videos(), ""]
     blocks += ["## PROJECTS", projects(), ""]
 
     html = (ROOT / "index.html").read_text()

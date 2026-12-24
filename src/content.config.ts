@@ -162,6 +162,19 @@ const fromArray = (file: string) => () =>
   (readJson(file) as Array<{ id: string }>).map((e, order) => ({ ...e, order }));
 const order = z.number().int().nonnegative();
 
+/* ---------------- videos (content/videos.json): YouTube channel, playlists, lectures ---------------- */
+const videos = defineCollection({
+  loader: () => [{ id: "videos", ...(readJson("content/videos.json") as object) }],
+  schema: z.object({
+    channel: z.object({ id: z.string(), url: z.url() }),
+    items: z.array(z.object({
+      id: z.string(), kind: z.enum(["playlist", "lecture"]), title: z.string(), url: z.string(), thumbnail: z.string(),
+      youtube: z.url().optional(), minutes: z.number().int().optional(), updated: z.iso.date(),
+      videos: z.array(z.object({ id: z.string(), title: z.string(), date: z.iso.date() })).optional(),
+    })),
+  }),
+});
+
 /* ---------------- books (data/books.json) ---------------- */
 const books = defineCollection({
   loader: fromArray("data/books.json"),
@@ -316,5 +329,5 @@ const service = defineCollection({
 
 export const collections = { recognition,
   publications, projects, profile, experience, education, people, awards,
-  certifications, participations, news, skills, research, service, books,
+  certifications, participations, news, skills, research, service, books, videos,
 };

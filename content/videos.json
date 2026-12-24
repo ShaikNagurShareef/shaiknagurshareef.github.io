@@ -1,0 +1,43 @@
+{
+  "channel": {
+    "id": "UCWwermfCCNVrNR6HNGKSPAw",
+    "url": "https://www.youtube.com/channel/UCWwermfCCNVrNR6HNGKSPAw"
+  },
+  "items": [
+    {
+      "id": "PLFLOTIoYJS1Q",
+      "kind": "playlist",
+      "title": "Deep Learning: Foundation — Full Lecture Series",
+      "url": "https://www.youtube.com/playlist?list=PLFLOTIoYJS1Q",
+      "thumbnail": "/img/videos/PLFLOTIoYJS1Q.webp",
+      "videos": [
+        {
+          "id": "KWe2lbOcjmo",
+          "title": "Chapter 1: The Deep Learning Revolution",
+          "date": "2026-12-24"
+        },
+        {
+          "id": "LtF4MXmm-oI",
+          "title": "Chapter 2: Probabilities",
+          "date": "2026-12-24"
+        },
+        {
+          "id": "7cF5G5rbQPg",
+          "title": "Chapter 3: Standard Distributions",
+          "date": "2026-12-24"
+        }
+      ],
+      "updated": "2026-12-24"
+    },
+    {
+      "id": "too-many-robot-cooks-lecture",
+      "kind": "lecture",
+      "title": "Too Many Robot Cooks: the complete lecture",
+      "url": "/publications/too-many-robot-cooks/#lecture-h",
+      "youtube": "https://youtu.be/cPohu6s__9w",
+      "thumbnail": "/img/book-lecture-poster.webp",
+      "minutes": 55,
+      "updated": "2026-12-23"
+    }
+  ]
+}

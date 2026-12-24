@@ -8,7 +8,7 @@
 
 export type ItemType =
   | "Page" | "Section" | "Publication" | "Project" | "Person" | "Document" | "Profile"
-  | "Book" | "Award" | "Experience" | "Education" | "Certification" | "Action";
+  | "Book" | "Video" | "Award" | "Experience" | "Education" | "Certification" | "Action";
 
 export interface SearchItem {
   type: ItemType;
@@ -165,6 +165,7 @@ const intent = (words: string, type: ItemType, keep = false) => {
 };
 intent("paper papers publication publications article articles presentation presentations talk talks", "Publication");
 intent("book books ebook ebooks", "Book");
+intent("video videos playlist playlists youtube", "Video");
 intent("project projects app apps tool tools", "Project");
 intent("demo demos", "Project", true);
 intent("award awards honor honors honour honours prize prizes", "Award");
@@ -180,6 +181,7 @@ intent("resume cv pdf document documents", "Document");
 export const TYPE_HOME: Partial<Record<ItemType, string>> = {
   Publication: "/publications/",
   Book: "/publications/#books-h",
+  Video: "/#videos-h",
   Project: "/projects/",
   Award: "/recognition/",
   Experience: "/experience/",
@@ -190,7 +192,7 @@ export const TYPE_HOME: Partial<Record<ItemType, string>> = {
 };
 
 export const TYPE_PLURAL: Record<ItemType, string> = {
-  Page: "Pages", Section: "Sections", Publication: "Publications", Book: "Books", Project: "Projects", Person: "People",
+  Page: "Pages", Section: "Sections", Publication: "Publications", Book: "Books", Video: "Videos", Project: "Projects", Person: "People",
   Document: "Documents", Profile: "Profiles", Award: "Awards", Experience: "Experience", Education: "Education",
   Certification: "Certifications", Action: "Actions",
 };

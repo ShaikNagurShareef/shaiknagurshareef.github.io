@@ -16,6 +16,7 @@ import { readJson, writeJson, today } from "./lib.mjs";
 import * as scholar from "./scholar.mjs";
 import * as publications from "./publications.mjs";
 import * as projects from "./projects.mjs";
+import * as videos from "./videos.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run") || process.env.DRY_RUN === "true";
@@ -55,6 +56,7 @@ await step("citations", async () => {
 if (wantScholar) await step("scholar", () => scholar.run(ctx));
 await step("publications", () => publications.run(ctx));
 await step("projects", () => projects.run(ctx));
+await step("videos", () => videos.run(ctx));
 
 state.last_run = today();
 if (!dryRun) {

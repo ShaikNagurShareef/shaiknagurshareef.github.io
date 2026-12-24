@@ -14,6 +14,11 @@ const research = (await getEntry("research", "research"))!.data;
 const pubs = (await getCollection("publications")).sort(byRecency);
 const featuredPubs = pubs.filter((p) => p.data.status === "published" && p.data.presentation === "oral").slice(0, 4);
 // Featured projects, newest first.
+const videos = (await getEntry("videos", "videos"))!.data;
+const videoMeta = (v: (typeof videos.items)[number]) =>
+  v.kind === "playlist"
+    ? `Playlist · ${v.videos?.length ?? 0} ${v.videos?.length === 1 ? "lecture" : "lectures"} · latest: ${v.videos?.at(-1)?.title ?? ""}`
+    : `Lecture · ${v.minutes} min · chapters, captions and review questions`;
 const projects = (await getCollection("projects")).filter((p) => p.data.featured).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 // Year-only dates ("2026") sort after dated months of the same year.
 const sortKey = (d: string) => (d.length === 4 ? `${d}-00` : d);
@@ -145,6 +150,31 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
     <a href="/projects/" class="link-more mt-6 lg:hidden">All projects<Icon name="arrow-right" size={14} /></a>
   </Section>
 
+  <Section id="videos-h" title="Videos" icon="circle-play" description="Lectures on YouTube.">
+    <a slot="head" href={videos.channel.url} target="_blank" rel="noopener" class="link-more mt-4 hidden lg:inline-flex">YouTube channel<Icon name="arrow-up-right" size={14} /></a>
+    <ul class="rows -mt-3">
+      {videos.items.map((v) => {
+        const ext = /^https?:/.test(v.url);
+        return (
+          <li class="video-row py-4">
+            <a href={v.url} {...(ext ? { target: "_blank", rel: "noopener" } : {})} class="video-thumb" tabindex="-1" aria-hidden="true">
+              <img src={v.thumbnail} alt="" width="192" height="108" loading="lazy" decoding="async" />
+              <span class="video-play"><Icon name="play" size={16} /></span>
+            </a>
+            <div class="min-w-0">
+              <a href={v.url} {...(ext ? { target: "_blank", rel: "noopener" } : {})} class="link-plain text-[1.0625rem] font-semibold text-ink">{v.title}</a>
+              <p class="mt-1 text-sm text-muted">{videoMeta(v)}</p>
+              {v.kind === "lecture" && v.youtube && (
+                <p class="mt-2 text-sm"><a href={v.youtube} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5"><Icon brand="youtube" size={14} />Watch on YouTube</a></p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <a href={videos.channel.url} target="_blank" rel="noopener" class="link-more mt-6 lg:hidden">YouTube channel<Icon name="arrow-up-right" size={14} /></a>
+  </Section>
+
   <Section id="news-h" title="News">
     <ol class="rows -mt-3">
       {news.map((n) => (
@@ -158,6 +188,15 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
 </Base>
 
 <style>
+  .video-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+  @media (min-width: 640px) { .video-row { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; } }
+  .video-thumb { position: relative; display: block; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: #000; }
+  .video-thumb img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .video-thumb:hover img { transform: scale(1.03); }
+  .video-play {
+    position: absolute; right: 0.5rem; bottom: 0.5rem; display: grid; place-items: center; width: 2rem; height: 2rem;
+    border-radius: 999px; background: rgb(0 0 0 / 0.7); color: #fff;
+  }
   /* Hero: faint dot grid fading out toward the edges */
   .hero-wrap { position: relative; overflow: hidden; }
   .hero-wrap::before {

@@ -10,4 +10,5 @@ export const PROFILE: Record<string, { label: string; brand?: string; icon?: str
   webofscience: { label: "Web of Science", icon: "book-open" },
   kaggle: { label: "Kaggle", icon: "database" },
   medium: { label: "Medium", brand: "medium" },
+  youtube: { label: "YouTube", brand: "youtube" },
 };
