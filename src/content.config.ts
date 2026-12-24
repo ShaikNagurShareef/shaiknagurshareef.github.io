@@ -170,7 +170,17 @@ const videos = defineCollection({
     items: z.array(z.object({
       id: z.string(), kind: z.enum(["playlist", "lecture"]), title: z.string(), url: z.string(), thumbnail: z.string(),
       youtube: z.url().optional(), minutes: z.number().int().optional(), updated: z.iso.date(),
-      videos: z.array(z.object({ id: z.string(), title: z.string(), date: z.iso.date() })).optional(),
+      /** A series with its own page at /videos/<slug>/ (scripts/videos/add_lectures.py fills the chapters). */
+      slug: z.string().optional(),
+      textbook: z.object({ title: z.string(), authors: z.string(), publisher: z.string(), year: z.number().int(), doi: z.string(), url: z.url() }).optional(),
+      slides: z.array(z.object({ chapter: z.number().int(), title: z.string(), pdf: z.string(), slides: z.number().int() })).optional(),
+      videos: z.array(z.object({
+        /** YouTube video id (absent until the chapter is on YouTube). */
+        id: z.string().optional(), chapter: z.number().int().optional(), title: z.string(), date: z.iso.date(),
+        /** Self-hosted copy (Hugging Face dataset) with captions; chapters without one play from YouTube. */
+        video: z.url().optional(), captions: z.string().optional(), thumbnail: z.string().optional(), duration: z.number().optional(),
+        review: z.object({ t: z.number(), start: z.number(), questions: z.array(z.string()).min(1) }).optional(),
+      })).optional(),
     })),
   }),
 });

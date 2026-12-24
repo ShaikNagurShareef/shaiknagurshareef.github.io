@@ -56,14 +56,29 @@ export const GET: APIRoute = async () => {
   items.push({ type: "Section", title: "Education", url: "/experience/#edu-h", keywords: "degrees school university" });
   items.push({ type: "Section", title: "Certifications", url: "/service/#certs-h", keywords: "certificates courses" });
 
-  /* Videos (YouTube playlists; the book lecture is indexed with the book) */
+  /* Videos: lecture series pages (each chapter is searchable); the book lecture is indexed with the book */
   const vids = (await getEntry("videos", "videos"))!.data;
   items.push({ type: "Section", title: "Videos", url: "/#videos-h", keywords: "youtube lectures playlists channel" });
   for (const v of vids.items.filter((i) => i.kind === "playlist")) {
+    const page = v.slug ? `/videos/${v.slug}/` : v.url;
+    const tb = v.textbook ? `${v.textbook.authors}, ${v.textbook.title} (${v.textbook.publisher}, ${v.textbook.year})` : null;
     items.push({
-      type: "Video", title: v.title, subtitle: `YouTube playlist · ${v.videos?.length ?? 0} lectures`, url: v.url, external: true,
-      keywords: "youtube playlist lecture series course",
-      text: sentence(`${v.title}, a YouTube lecture series by Nagur Shareef Shaik`, v.videos?.length ? `Lectures: ${v.videos.map((x) => x.title).join("; ")}` : null),
+      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.videos?.length ?? 0} chapters`, url: page, external: /^https?:/.test(page),
+      keywords: "youtube playlist lecture series course videos deep learning textbook",
+      text: sentence(`${v.title}, a lecture series by Nagur Shareef Shaik`, tb && `Textbook: ${tb}`, v.videos?.length ? `Chapters: ${v.videos.map((x) => x.title).join("; ")}` : null),
+    });
+    for (const c of v.videos ?? []) {
+      if (!v.slug || !c.chapter) continue;
+      items.push({
+        type: "Video", title: `Chapter ${c.chapter}: ${c.title}`, subtitle: v.title.split(" — ")[0], url: `${page}?ch=${c.chapter}#lectures-h`,
+        keywords: "lecture video chapter",
+        text: sentence(`Chapter ${c.chapter} lecture, ${c.title}, in ${v.title.split(" — ")[0]}`, c.review ? `Review questions: ${c.review.questions.join(" ")}` : null),
+      });
+    }
+    if (v.slides?.length) items.push({
+      type: "Document", title: `${v.title.split(" — ")[0]}: slides`, subtitle: `${v.slides.length} chapter decks`, url: `${page}#slides-h`,
+      keywords: "slides lecture slides pdf deck beamer",
+      text: sentence(`Lecture slides for every chapter${tb ? ` of ${tb}` : ""}`, `Decks: ${v.slides.map((d) => d.title).join("; ")}`),
     });
   }
 

@@ -1,24 +1,43 @@
 /**
  * Videos: keeps the YouTube playlists in content/videos.json current from YouTube's public RSS feeds
- * (no API key, no model). For each playlist: its videos (titles and dates), the latest one, and a
- * thumbnail if missing. New uploads on the channel that are in no listed playlist are reported for review.
- * Hand-written titles and the lecture entries are never changed.
+ * (no API key, no model).
+ *
+ * Lecture series (items with a `slug`, shown at /videos/<slug>/): every "ChapterNN ..." upload in the
+ * playlist becomes a chapter. Existing chapters only gain their YouTube id; their titles, self-hosted
+ * video, captions and review questions (written by scripts/videos/add_lectures.py) are never changed.
+ * A chapter that is only on YouTube plays from YouTube on the page until the script hosts it; it is
+ * listed for review so the recording gets added with captions and review questions.
+ *
+ * Other playlists: videos merged by id. New uploads on the channel that no listed playlist or lecture
+ * covers are reported for review.
  */
-import { writeFileSync, existsSync } from "node:fs";
+import { writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { readJson, writeJson, http, today } from "./lib.mjs";
 
 const FILE = "content/videos.json";
 const feed = (q) => `https://www.youtube.com/feeds/videos.xml?${q}`;
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-/** "Chapter01 The Deep Learning Revolution" -> "Chapter 1: The Deep Learning Revolution" */
-const clean = (t) => decode(t).replace(/^Chapter\s*0*(\d+)\s+/i, "Chapter $1: ").trim();
 
 async function entries(q) {
   const res = await http(feed(q), { retries: 2 });
   if (!res.ok) throw new Error(`YouTube feed ${q}: HTTP ${res.status}`);
   const xml = await res.text();
   return [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>(.*?)<\/yt:videoId>[\s\S]*?<title>(.*?)<\/title>[\s\S]*?<published>(.*?)<\/published>[\s\S]*?<\/entry>/g)]
-    .map((m) => ({ id: m[1], title: clean(m[2]), date: m[3].slice(0, 10) }));
+    .map((m) => {
+      const raw = decode(m[2]).trim();
+      const ch = raw.match(/^Chapter\s*0*(\d+)[\s:._-]+(.*)$/i);
+      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, title: ch ? ch[2].replace(/_/g, " ").trim() : raw, date: m[3].slice(0, 10) };
+    });
+}
+
+/** Saves the YouTube thumbnail on the site (no third-party image requests from visitors). */
+async function saveThumb(id, path) {
+  if (existsSync(path)) return true;
+  const res = await http(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`, { retries: 2 });
+  if (!res.ok) return false;
+  mkdirSync(path.replace(/\/[^/]+$/, ""), { recursive: true });
+  writeFileSync(path, Buffer.from(await res.arrayBuffer()));
+  return true;
 }
 
 export async function run(ctx) {
@@ -32,24 +51,44 @@ export async function run(ctx) {
     const vids = await entries(`playlist_id=${p.id}`);
     if (!vids.length) { review.push(`YouTube playlist "${p.title}" returned no videos (removed or made private?).`); continue; }
     vids.forEach((v) => listed.add(v.id));
-    const before = new Set((p.videos ?? []).map((v) => v.id));
-    const added = vids.filter((v) => !before.has(v.id));
-    if (added.length || vids.length !== (p.videos ?? []).length) {
-      changes.push(`YouTube playlist "${p.title}": ${vids.length} videos${added.length ? ` (new: ${added.map((v) => v.title).join("; ")})` : ""}`);
-      p.videos = vids;
+    p.videos ??= [];
+    const added = [];
+
+    for (const v of vids) {
+      const have = p.videos.find((x) => x.id === v.id) ?? (p.slug && v.chapter ? p.videos.find((x) => x.chapter === v.chapter) : undefined);
+      if (have) {
+        if (!have.id) { have.id = v.id; dirty = true; changes.push(`"${p.title}": chapter ${have.chapter} linked to YouTube (${v.id})`); }
+        continue;
+      }
+      const entry = p.slug && v.chapter ? { chapter: v.chapter, id: v.id, title: v.title, date: v.date } : { id: v.id, title: v.title, date: v.date };
+      if (p.slug && v.chapter && !dryRun) {
+        const thumb = `img/videos/${p.slug}/yt-${v.id}.jpg`;
+        if (await saveThumb(v.id, thumb)) entry.thumbnail = "/" + thumb;
+      }
+      p.videos.push(entry);
+      added.push(entry);
+    }
+    if (p.slug) p.videos.sort((a, b) => (a.chapter ?? 999) - (b.chapter ?? 999));
+
+    for (const x of p.videos) {
+      if (x.id && !listed.has(x.id)) review.push(`"${p.title}": "${x.title}" (https://youtu.be/${x.id}) is no longer in the YouTube playlist; it is still on the site.`);
+    }
+    if (added.length) {
+      changes.push(`"${p.title}": ${added.length} new on YouTube (${added.map((v) => (v.chapter ? `chapter ${v.chapter}: ` : "") + v.title).join("; ")})`);
       p.updated = today();
       dirty = true;
     }
-    // Thumbnail saved on the site (no third-party image requests from visitors).
+    if (p.slug) {
+      for (const x of p.videos.filter((v) => v.chapter && !v.video)) {
+        review.push(`"${p.title}" chapter ${x.chapter} (${x.title}) plays from YouTube only. To host it with captions, review questions and slides, put the recording in the series folder and run scripts/videos/add_lectures.py on the Mac.`);
+      }
+    }
+
+    // Playlist thumbnail.
     const thumb = p.thumbnail?.replace(/^\//, "") ?? `img/videos/${p.id}.webp`;
     if (!existsSync(thumb) && !dryRun) {
-      const res = await http(`https://i.ytimg.com/vi/${vids[0].id}/hqdefault.jpg`, { retries: 2 });
-      if (res.ok) {
-        const jpg = thumb.replace(/\.webp$/, ".jpg");
-        writeFileSync(jpg, Buffer.from(await res.arrayBuffer()));
-        p.thumbnail = "/" + jpg;
-        dirty = true;
-      }
+      const jpg = thumb.replace(/\.webp$/, ".jpg");
+      if (await saveThumb(vids[0].id, jpg)) { p.thumbnail = "/" + jpg; dirty = true; }
     }
   }
 

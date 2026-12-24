@@ -1,0 +1,274 @@
+---
+/**
+ * A lecture series' own page (content/videos.json items with a `slug`): one player for the series,
+ * with the chapter list beside it, captions, the end-of-chapter review questions that pause the video,
+ * "up next" between chapters, and each chapter's slides. Chapters are filled by
+ * scripts/videos/add_lectures.py (self-hosted copy on a Hugging Face dataset, captions served from
+ * /data/videos/<slug>/); a chapter that is only on YouTube so far plays from YouTube in the same frame.
+ */
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Section from "../../components/Section.astro";
+import Icon from "../../components/Icon.astro";
+import { getEntry } from "astro:content";
+
+export async function getStaticPaths() {
+  const v = (await getEntry("videos", "videos"))!.data;
+  return v.items.filter((s) => s.slug).map((s) => ({ params: { series: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const lectures = (s.videos ?? []).filter((v) => v.video || v.id).sort((a, b) => (a.chapter ?? 0) - (b.chapter ?? 0));
+const decks = s.slides ?? [];
+const deckFor = (n?: number) => decks.find((d) => d.chapter === n);
+const clock = (t = 0) => { const x = Math.floor(t); const h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), r = x % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(r).padStart(2, "0")}`; };
+const name = s.title.split(" — ")[0];
+const minutes = Math.round(lectures.reduce((a, v) => a + (v.duration ?? 0), 0) / 60);
+const tb = s.textbook;
+const site = Astro.site!.toString().replace(/\/$/, "");
+const page = `${site}/videos/${s.slug}/`;
+const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+
+// Client data: what the player needs per chapter.
+const client = lectures.map((v) => ({
+  n: v.chapter, title: v.title, video: v.video ?? null, captions: v.captions ?? null, poster: v.thumbnail ?? null,
+  yt: v.id ?? null, review: v.review ?? null, slides: deckFor(v.chapter)?.pdf ?? null,
+}));
+const book = tb && { "@type": "Book", name: tb.title, author: tb.authors.split(" and ").map((n) => ({ "@type": "Person", name: n })), publisher: { "@type": "Organization", name: tb.publisher }, datePublished: String(tb.year), sameAs: [`https://doi.org/${tb.doi}`, tb.url] };
+const jsonLd = [{
+  "@context": "https://schema.org", "@type": "ItemList", name, url: page,
+  itemListElement: lectures.map((v, i) => ({
+    "@type": "ListItem", position: i + 1, url: `${page}?ch=${v.chapter}#lectures-h`,
+    item: {
+      "@type": "VideoObject", name: `${name}, Chapter ${v.chapter}: ${v.title}`,
+      description: `Chapter ${v.chapter} of ${name}, a lecture series by Nagur Shareef Shaik${tb ? ` following ${tb.authors}, ${tb.title}` : ""}.`,
+      thumbnailUrl: v.thumbnail ? `${site}${v.thumbnail}` : ytThumb(v.id!), uploadDate: v.date,
+      ...(v.duration ? { duration: `PT${Math.floor(v.duration / 60)}M${Math.round(v.duration % 60)}S` } : {}),
+      ...(v.video ? { contentUrl: v.video } : {}), embedUrl: `${page}?ch=${v.chapter}#lectures-h`,
+      ...(v.id ? { sameAs: `https://www.youtube.com/watch?v=${v.id}` } : {}),
+      author: { "@type": "Person", name: "Nagur Shareef Shaik" }, ...(book ? { isBasedOn: book } : {}),
+    },
+  })),
+}];
+const first = lectures[0];
+---
+<Base title={name} description={`${name}: ${lectures.length} narrated lectures${tb ? ` following ${tb.authors}, ${tb.title} (${tb.publisher}, ${tb.year})` : ""}, with captions, review questions and slides.`} jsonLd={jsonLd}>
+  <PageHeader title={name} lead={`A lecture series, one narrated lecture per chapter${tb ? ` of ${tb.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${tb.title}` : ""}.`}>
+    <a href="#lectures-h" class="btn btn-primary"><Icon name="play" size={15} />Watch the lectures</a>
+    {decks.length > 0 && <a href="#slides-h" class="btn"><Icon name="presentation" size={15} />Slides</a>}
+    {s.youtube && <a href={s.youtube} target="_blank" rel="noopener" class="btn"><Icon brand="youtube" size={15} />YouTube playlist</a>}
+    <a href="/#videos-h" class="btn">All videos</a>
+    <Fragment slot="meta">
+      <p class="mt-4 text-sm text-muted">
+        Nagur Shareef Shaik · {lectures.length} {lectures.length === 1 ? "lecture" : "lectures"}{minutes ? ` · ${minutes} minutes` : ""}
+        {tb && <> · Textbook: <a href={`https://doi.org/${tb.doi}`} target="_blank" rel="noopener" class="link-quiet">{tb.authors}, <i>{tb.title}</i>, {tb.publisher}, {tb.year}</a></>}
+      </p>
+    </Fragment>
+  </PageHeader>
+
+  {first && (
+    <Section id="lectures-h" title="Lectures" icon="play" description={`${lectures.length} chapters · captions · review questions at the end of each chapter`} stacked>
+      <div class="series" data-series>
+        <div class="min-w-0">
+          <div class="series-video">
+            <video data-video controls playsinline preload="metadata" poster={first.thumbnail} hidden={!first.video} aria-label={`${name}: Chapter ${first.chapter}`}>
+              {first.video && <source src={first.video} type="video/mp4" />}
+              {first.captions && <track kind="captions" src={first.captions} srclang="en" label="English" default />}
+            </video>
+            <iframe data-yt hidden title="YouTube video player" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+            <div class="series-panel" data-panel hidden role="dialog" aria-modal="false" aria-labelledby="series-panel-label">
+              <p id="series-panel-label" class="series-panel-label" data-panel-label></p>
+              <p class="series-panel-title" data-panel-title hidden></p>
+              <ol class="series-panel-qs" data-panel-qs hidden></ol>
+              <div class="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" class="btn btn-primary" data-panel-primary></button>
+                <button type="button" class="btn" data-panel-secondary></button>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-[0.08em] text-muted" data-now-n>Chapter {first.chapter}</p>
+              <h3 class="mt-1 text-lg font-semibold text-ink" data-now-title>{first.title}</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2">
+              <a data-now-slides href={deckFor(first.chapter)?.pdf} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5" hidden={!deckFor(first.chapter)}><Icon name="presentation" size={15} />Slides (PDF)</a>
+              <a data-now-yt href={first.id ? `https://youtu.be/${first.id}` : undefined} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5" hidden={!first.id}><Icon brand="youtube" size={15} />Watch on YouTube</a>
+              <label class="inline-flex items-center gap-2"><input type="checkbox" data-q-toggle checked /> Pause at review questions</label>
+            </div>
+          </div>
+        </div>
+        <nav class="series-list" aria-label="Chapters">
+          <ol>
+            {lectures.map((v, i) => (
+              <li>
+                <a href={`?ch=${v.chapter}#lectures-h`} data-ch={i} class="series-ch" aria-current={i === 0 ? "true" : "false"}>
+                  <img src={v.thumbnail ?? ytThumb(v.id!)} alt="" width="96" height="54" loading="lazy" decoding="async" />
+                  <span class="min-w-0">
+                    <span class="block text-xs text-muted">Chapter {v.chapter}</span>
+                    <span class="block leading-snug">{v.title}</span>
+                  </span>
+                  <span class="mono text-xs text-muted tabular">{v.duration ? clock(v.duration) : ""}</span>
+                </a>
+                {v.review && (
+                  <a href={`?ch=${v.chapter}&t=${Math.floor(v.review.start)}#lectures-h`} data-ch={i} data-t={v.review.start} class="series-sub">
+                    <span>Review questions</span><span class="mono tabular">{clock(v.review.start)}</span>
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+      <script type="application/json" data-series-json set:html={JSON.stringify(client)} />
+    </Section>
+  )}
+
+  {decks.length > 0 && (
+    <Section id="slides-h" title="Slides" icon="presentation" description={`${decks.length} chapter decks, ${decks.reduce((a, d) => a + d.slides, 0)} slides.`}>
+      <ol class="rows -mt-3">
+        {decks.map((d) => (
+          <li class="slide-row py-3">
+            <span class="mono text-sm text-muted tabular">{String(d.chapter).padStart(2, "0")}</span>
+            <a href={d.pdf} target="_blank" rel="noopener" class="link-plain min-w-0 font-medium text-ink">{d.title}</a>
+            <span class="text-sm text-muted tabular">{d.slides ? `${d.slides} slides · ` : ""}PDF</span>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )}
+
+  {tb && (
+    <Section id="textbook-h" title="Textbook" icon="book-open">
+      <p class="max-w-[66ch] text-[1.0625rem] leading-relaxed text-ink-2">
+        {tb.authors}. <i>{tb.title}</i>. {tb.publisher}, {tb.year}.{" "}
+        <a href={`https://doi.org/${tb.doi}`} target="_blank" rel="noopener" class="link-quiet">doi:{tb.doi}</a>
+      </p>
+      <p class="mt-3 text-sm text-ink-2"><a href={tb.url} target="_blank" rel="noopener" class="link-more">The book's website<Icon name="arrow-up-right" size={14} /></a></p>
+      <p class="mt-3 max-w-[66ch] text-sm text-muted">Lectures and slides follow the textbook chapter by chapter; figures from the book are credited on the slides by figure number. Copyright in the figures remains with the authors and {tb.publisher}.</p>
+    </Section>
+  )}
+</Base>
+
+<style>
+  .series { display: grid; gap: 1.5rem; }
+  @media (min-width: 1024px) { .series { grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; } }
+  .series-video { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: #000; aspect-ratio: 16 / 9; }
+  .series-video video, .series-video iframe { display: block; width: 100%; height: 100%; border: 0; background: #000; }
+  .series-video [hidden] { display: none; }
+  .series-panel {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 1.25rem; text-align: center; color: #fff;
+    background: rgb(0 0 0 / 0.84); overflow-y: auto;
+  }
+  .series-panel[hidden] { display: none; }
+  .series-panel-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+  .series-panel-title { margin-top: 0.35rem; font-size: 1.25rem; font-weight: 600; }
+  .series-panel-qs { margin: 0.75rem auto 0; max-width: 52ch; text-align: left; list-style: decimal; padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 1rem; line-height: 1.4; }
+  @media (max-width: 639px) { .series-panel-qs { font-size: 0.875rem; gap: 0.2rem; } }
+  .series-panel .btn:not(.btn-primary) { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.6); }
+  .series-panel .btn-primary { background: #fff; color: #000; border-color: #fff; }
+  .series-panel .btn[hidden] { display: none; }
+  .series-list { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  .series-list ol { list-style: none; margin: 0; padding: 0.35rem 0; max-height: 36rem; overflow-y: auto; }
+  .series-ch {
+    display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.5rem 0.9rem;
+    font-size: 0.875rem; color: var(--ink-2); text-decoration: none; border-left: 2px solid transparent;
+  }
+  .series-ch img { width: 4.5rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--radius) - 2px); border: 1px solid var(--border); }
+  .series-ch:hover { background: var(--surface-2); color: var(--ink); }
+  .series-ch[aria-current="true"] { border-left-color: var(--ink); background: var(--surface-2); color: var(--ink); font-weight: 600; }
+  .series-sub { display: none; justify-content: space-between; gap: 0.75rem; padding: 0.3rem 0.9rem 0.45rem 6.15rem; font-size: 0.8125rem; color: var(--muted); text-decoration: none; background: var(--surface-2); border-left: 2px solid var(--ink); }
+  .series-sub:hover { color: var(--ink); }
+  .series-ch[aria-current="true"] + .series-sub { display: flex; }
+  .slide-row { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: 1rem; align-items: baseline; }
+</style>
+
+<script>
+  type Ch = { n: number; title: string; video: string | null; captions: string | null; poster: string | null; yt: string | null; review: { t: number; start: number; questions: string[] } | null; slides: string | null };
+  const root = document.querySelector<HTMLElement>("[data-series]");
+  if (root) {
+    const chapters: Ch[] = JSON.parse(document.querySelector("[data-series-json]")?.textContent || "[]");
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const video = $<HTMLVideoElement>("[data-video]");
+    const yt = $<HTMLIFrameElement>("[data-yt]");
+    const panel = $("[data-panel]"), label = $("[data-panel-label]"), ptitle = $("[data-panel-title]"), qs = $<HTMLOListElement>("[data-panel-qs]");
+    const primary = $<HTMLButtonElement>("[data-panel-primary]"), secondary = $<HTMLButtonElement>("[data-panel-secondary]");
+    const nowN = $("[data-now-n]"), nowTitle = $("[data-now-title]"), nowSlides = $<HTMLAnchorElement>("[data-now-slides]"), nowYt = $<HTMLAnchorElement>("[data-now-yt]");
+    const toggle = $<HTMLInputElement>("[data-q-toggle]");
+    const links = [...root.querySelectorAll<HTMLAnchorElement>(".series-ch")];
+    let cur = 0, last = 0, paused = false;
+    let onPrimary = () => {}, onSecondary = () => {};
+
+    const hide = () => { panel.hidden = true; paused = false; };
+    const show = (o: { label: string; title?: string; questions?: string[]; primary: string; secondary?: string; onPrimary: () => void; onSecondary?: () => void }) => {
+      label.textContent = o.label;
+      ptitle.hidden = !o.title; ptitle.textContent = o.title ?? "";
+      qs.hidden = !o.questions; qs.replaceChildren(...(o.questions ?? []).map((q) => Object.assign(document.createElement("li"), { textContent: q })));
+      primary.textContent = o.primary; onPrimary = o.onPrimary;
+      secondary.hidden = !o.secondary; secondary.textContent = o.secondary ?? ""; onSecondary = o.onSecondary ?? (() => {});
+      panel.hidden = false;
+      primary.focus({ preventScroll: true });
+    };
+    primary.addEventListener("click", () => onPrimary());
+    secondary.addEventListener("click", () => onSecondary());
+
+    const load = (i: number, t = 0, play = false) => {
+      const c = chapters[i];
+      cur = i; last = t; hide();
+      links.forEach((a, k) => a.setAttribute("aria-current", String(k === i)));
+      nowN.textContent = `Chapter ${c.n}`; nowTitle.textContent = c.title;
+      nowSlides.hidden = !c.slides; if (c.slides) nowSlides.href = c.slides;
+      nowYt.hidden = !c.yt; if (c.yt) nowYt.href = `https://youtu.be/${c.yt}${t ? `?t=${Math.floor(t)}` : ""}`;
+      if (c.video) {
+        yt.hidden = true; yt.removeAttribute("src");
+        video.hidden = false;
+        video.poster = c.poster ?? "";
+        video.querySelectorAll("source, track").forEach((e) => e.remove());
+        video.append(Object.assign(document.createElement("source"), { src: c.video, type: "video/mp4" }));
+        if (c.captions) video.append(Object.assign(document.createElement("track"), { kind: "captions", src: c.captions, srclang: "en", label: "English", default: true }));
+        video.setAttribute("aria-label", `Chapter ${c.n}: ${c.title}`);
+        video.load();
+        const start = () => { if (t) video.currentTime = t; if (play) void video.play().catch(() => {}); };
+        if (video.readyState >= 1) start(); else video.addEventListener("loadedmetadata", start, { once: true });
+      } else if (c.yt) {
+        video.pause(); video.hidden = true;
+        yt.hidden = false;
+        yt.src = `https://www.youtube-nocookie.com/embed/${c.yt}?rel=0${t ? `&start=${Math.floor(t)}` : ""}${play ? "&autoplay=1" : ""}`;
+      }
+    };
+    const go = (i: number, t = 0) => {
+      history.replaceState(null, "", `?ch=${chapters[i].n}${t ? `&t=${Math.floor(t)}` : ""}#lectures-h`);
+      load(i, t, true);
+      root.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    };
+
+    root.querySelectorAll<HTMLAnchorElement>("[data-ch]").forEach((a) => a.addEventListener("click", (e) => {
+      e.preventDefault();
+      const i = Number(a.dataset.ch), t = Number(a.dataset.t || 0);
+      if (i === cur && chapters[i].video && !video.hidden) { hide(); video.currentTime = t; last = t; void video.play().catch(() => {}); }
+      else go(i, t);
+    }));
+
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime, r = chapters[cur].review;
+      if (r && toggle.checked && !paused && last < r.t && t >= r.t && t < r.t + 1.5) {
+        paused = true;
+        video.pause();
+        show({ label: "Review questions", questions: r.questions, primary: "Continue", onPrimary: () => { hide(); void video.play().catch(() => {}); },
+          ...(chapters[cur + 1] ? { secondary: "Next chapter", onSecondary: () => go(cur + 1) } : {}) });
+      }
+      last = t;
+    });
+    video.addEventListener("play", () => { if (!panel.hidden) hide(); });
+    video.addEventListener("ended", () => {
+      const next = chapters[cur + 1];
+      if (!next) return;
+      show({ label: "Up next", title: `Chapter ${next.n}: ${next.title}`, primary: "Play", onPrimary: () => go(cur + 1), secondary: "Replay", onSecondary: () => go(cur) });
+    });
+
+    // Deep link: ?ch=<chapter>&t=<seconds>.
+    const q = new URLSearchParams(location.search);
+    const i0 = Math.max(0, chapters.findIndex((c) => c.n === Number(q.get("ch"))));
+    const t0 = Number(q.get("t")) || 0;
+    if (i0 > 0 || t0 > 0 || !chapters[0].video) load(i0, t0);
+  }
+</script>

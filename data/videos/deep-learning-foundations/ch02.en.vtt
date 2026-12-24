@@ -1,0 +1,1369 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.072
+Welcome to Chapter Two:
+
+2
+00:00:02.072 --> 00:00:02.968
+Probabilities.
+
+3
+00:00:03.468 --> 00:00:05.791
+This lecture answers three questions.
+
+4
+00:00:05.791 --> 00:00:06.167
+First:
+
+5
+00:00:06.167 --> 00:00:10.562
+how do we reason consistently when everything we observe is uncertain?
+
+6
+00:00:11.062 --> 00:00:11.491
+Second:
+
+7
+00:00:11.491 --> 00:00:14.981
+given some data, how do we fit a probability model to it?
+
+8
+00:00:15.481 --> 00:00:16.063
+And third:
+
+9
+00:00:16.063 --> 00:00:20.666
+how can we measure information, and how far apart two probability distributions
+
+10
+00:00:20.666 --> 00:00:20.900
+are?
+
+11
+00:00:21.400 --> 00:00:25.348
+Probability is the language that every later chapter is written in, so it
+
+12
+00:00:25.348 --> 00:00:26.754
+is worth getting it right.
+
+13
+00:00:28.267 --> 00:00:29.865
+Real data are uncertain.
+
+14
+00:00:29.865 --> 00:00:34.661
+Measurements are noisy, data sets are finite, and some causes are simply
+
+15
+00:00:34.661 --> 00:00:35.660
+never observed.
+
+16
+00:00:36.160 --> 00:00:39.492
+Some uncertainty comes from having too little data.
+
+17
+00:00:39.492 --> 00:00:43.544
+Here, each faint curve is a plausible fit to the data we have.
+
+18
+00:00:43.544 --> 00:00:46.026
+With four points they disagree wildly;
+
+19
+00:00:46.026 --> 00:00:48.313
+as more data arrive, they converge.
+
+20
+00:00:48.313 --> 00:00:51.776
+This is called epistemic, or systematic, uncertainty.
+
+21
+00:00:52.276 --> 00:00:56.358
+Other uncertainty is intrinsic noise, shown by the red band.
+
+22
+00:00:56.358 --> 00:00:59.080
+Collecting more data does not remove it.
+
+23
+00:00:59.080 --> 00:01:01.597
+This is called aleatoric uncertainty.
+
+24
+00:01:02.097 --> 00:01:06.620
+Probability theory gives us a single, consistent way to reason about both.
+
+25
+00:01:07.120 --> 00:01:09.992
+There are two ways to interpret a probability.
+
+26
+00:01:09.992 --> 00:01:14.550
+The frequentist view says it is the fraction of times an event happens in
+
+27
+00:01:14.550 --> 00:01:19.108
+many repeated trials, like the running fraction of heads from a bent coin
+
+28
+00:01:19.108 --> 00:01:20.794
+settling towards point six.
+
+29
+00:01:21.294 --> 00:01:26.137
+The Bayesian view says a probability expresses a degree of belief, and that
+
+30
+00:01:26.137 --> 00:01:28.850
+belief can be updated as evidence arrives.
+
+31
+00:01:28.850 --> 00:01:33.241
+Both views obey exactly the same rules, and deep learning uses both.
+
+32
+00:01:34.767 --> 00:01:36.952
+Let us start with a concrete puzzle.
+
+33
+00:01:36.952 --> 00:01:40.411
+Imagine screening a population for an early-stage cancer.
+
+34
+00:01:40.911 --> 00:01:43.644
+Suppose one percent of people have the cancer.
+
+35
+00:01:43.644 --> 00:01:46.436
+In a group of one thousand, that is ten people.
+
+36
+00:01:46.936 --> 00:01:49.033
+The test is good, but not perfect.
+
+37
+00:01:49.033 --> 00:01:53.474
+It correctly flags ninety percent of people who have the cancer, so nine
+
+38
+00:01:53.474 --> 00:01:54.152
+of the ten.
+
+39
+00:01:54.152 --> 00:01:58.593
+But it also flags three percent of healthy people, which is about thirty
+
+40
+00:01:58.593 --> 00:01:58.901
+more.
+
+41
+00:01:59.401 --> 00:02:00.684
+Here is the question.
+
+42
+00:02:00.684 --> 00:02:03.493
+You take the test, and it comes back positive.
+
+43
+00:02:03.493 --> 00:02:06.791
+What is the probability that you actually have cancer?
+
+44
+00:02:06.791 --> 00:02:08.806
+Many people instinctively answer:
+
+45
+00:02:08.806 --> 00:02:10.089
+about ninety percent.
+
+46
+00:02:10.589 --> 00:02:15.288
+To answer properly, we treat cancer, C, and the test result, T, as random
+
+47
+00:02:15.288 --> 00:02:19.858
+variables, each taking the value zero or one, and we need the rules for
+
+48
+00:02:19.858 --> 00:02:21.789
+combining their probabilities.
+
+49
+00:02:23.300 --> 00:02:28.845
+Imagine two variables, X and Y, and a table that counts how often each combination
+
+50
+00:02:28.845 --> 00:02:30.468
+occurs in sixty samples.
+
+51
+00:02:30.968 --> 00:02:35.589
+The joint probability of a particular pair is the count in that cell, divided
+
+52
+00:02:35.589 --> 00:02:37.449
+by the total number of samples.
+
+53
+00:02:37.949 --> 00:02:40.630
+The marginal probability of X ignores Y.
+
+54
+00:02:40.630 --> 00:02:45.456
+We add up the column, which is the same as summing the joint probability
+
+55
+00:02:45.456 --> 00:02:46.930
+over every value of Y.
+
+56
+00:02:47.430 --> 00:02:52.301
+The conditional probability of Y given X restricts attention to that one
+
+57
+00:02:52.301 --> 00:02:52.774
+column:
+
+58
+00:02:52.774 --> 00:02:55.683
+the cell count divided by the column total.
+
+59
+00:02:56.183 --> 00:02:59.646
+Putting these together gives the two fundamental rules.
+
+60
+00:02:59.646 --> 00:03:00.465
+The sum rule:
+
+61
+00:03:00.465 --> 00:03:03.172
+a marginal is a sum of joint probabilities.
+
+62
+00:03:03.172 --> 00:03:04.495
+And the product rule:
+
+63
+00:03:04.495 --> 00:03:07.895
+a joint probability is a conditional times a marginal.
+
+64
+00:03:08.395 --> 00:03:12.723
+Remarkably, everything else in probability theory follows from just these
+
+65
+00:03:12.723 --> 00:03:13.316
+two rules.
+
+66
+00:03:14.833 --> 00:03:18.017
+The product rule can be written two ways round:
+
+67
+00:03:18.017 --> 00:03:22.826
+the joint of X and Y equals Y given X times X, and also X given Y times
+
+68
+00:03:22.826 --> 00:03:22.962
+Y.
+
+69
+00:03:22.962 --> 00:03:26.755
+And the joint probability does not care about the order.
+
+70
+00:03:27.255 --> 00:03:31.076
+Equating the two forms and dividing gives Bayes' theorem.
+
+71
+00:03:31.076 --> 00:03:34.092
+It lets us reverse a conditional probability:
+
+72
+00:03:34.092 --> 00:03:38.583
+from the probability of X given Y, to the probability of Y given X.
+
+73
+00:03:39.083 --> 00:03:40.541
+Each part has a name.
+
+74
+00:03:40.541 --> 00:03:44.361
+The prior, p of Y, is what we believed before seeing X.
+
+75
+00:03:44.361 --> 00:03:49.291
+The likelihood says how probable the observation is under each value of
+
+76
+00:03:49.291 --> 00:03:49.430
+Y.
+
+77
+00:03:49.430 --> 00:03:51.374
+The result is the posterior:
+
+78
+00:03:51.374 --> 00:03:52.694
+our updated belief.
+
+79
+00:03:53.194 --> 00:03:56.348
+The denominator is just a normalising constant.
+
+80
+00:03:56.348 --> 00:04:01.382
+By the sum rule, it is the sum of the numerator over all values of Y, which
+
+81
+00:04:01.382 --> 00:04:03.664
+makes the posterior add up to one.
+
+82
+00:04:05.167 --> 00:04:08.281
+Back to the screening puzzle, now armed with Bayes' theorem.
+
+83
+00:04:08.781 --> 00:04:11.454
+Keep only the people who tested positive.
+
+84
+00:04:11.454 --> 00:04:13.083
+Nine of them have cancer.
+
+85
+00:04:13.083 --> 00:04:14.713
+About thirty are healthy.
+
+86
+00:04:14.713 --> 00:04:19.471
+So among positive results, only nine out of thirty-nine actually have the
+
+87
+00:04:19.471 --> 00:04:19.992
+disease:
+
+88
+00:04:19.992 --> 00:04:21.752
+about twenty-three percent.
+
+89
+00:04:22.252 --> 00:04:25.382
+Bayes' theorem gives exactly the same answer:
+
+90
+00:04:25.382 --> 00:04:30.878
+point nine times point zero one, divided by the total probability of a positive
+
+91
+00:04:30.878 --> 00:04:31.226
+test.
+
+92
+00:04:31.726 --> 00:04:34.082
+Not ninety percent, but twenty-three.
+
+93
+00:04:34.082 --> 00:04:38.794
+Because healthy people vastly outnumber sick people, most positive results
+
+94
+00:04:38.794 --> 00:04:39.876
+are false alarms.
+
+95
+00:04:39.876 --> 00:04:44.334
+Ignoring this base rate is one of the most common errors in reasoning.
+
+96
+00:04:44.834 --> 00:04:48.791
+In Bayesian language, the test result has updated our belief.
+
+97
+00:04:48.791 --> 00:04:51.905
+The prior probability of cancer was one percent.
+
+98
+00:04:51.905 --> 00:04:55.927
+The posterior, after a positive test, is twenty-three percent.
+
+99
+00:04:56.427 --> 00:05:01.181
+Finally, if the joint distribution factorises into the product of the marginals,
+
+100
+00:05:01.181 --> 00:05:02.963
+the variables are independent.
+
+101
+00:05:02.963 --> 00:05:07.360
+Then the conditional equals the marginal, and observing one variable tells
+
+102
+00:05:07.360 --> 00:05:08.965
+us nothing about the other.
+
+103
+00:05:10.467 --> 00:05:15.242
+For a continuous variable, we cannot list probabilities for each value.
+
+104
+00:05:15.242 --> 00:05:20.218
+Instead, picture a histogram of many samples, normalised so its total area
+
+105
+00:05:20.218 --> 00:05:20.689
+is one.
+
+106
+00:05:20.689 --> 00:05:25.262
+As the bins get narrower, the histogram settles onto a smooth curve.
+
+107
+00:05:25.762 --> 00:05:29.001
+That curve is the probability density, p of x.
+
+108
+00:05:29.001 --> 00:05:34.001
+For a tiny interval of width delta x, the probability of landing inside
+
+109
+00:05:34.001 --> 00:05:35.902
+it is p of x times delta x.
+
+110
+00:05:36.402 --> 00:05:39.086
+So probability is area under the density.
+
+111
+00:05:39.086 --> 00:05:44.125
+The chance that x falls between a and b is the integral of p over that range.
+
+112
+00:05:44.625 --> 00:05:48.035
+A density must be non-negative and integrate to one.
+
+113
+00:05:48.035 --> 00:05:51.576
+Notice that the density itself can be larger than one;
+
+114
+00:05:51.576 --> 00:05:53.478
+only areas are probabilities.
+
+115
+00:05:53.978 --> 00:05:58.822
+Integrating the density from minus infinity up to z gives the cumulative
+
+116
+00:05:58.822 --> 00:06:02.925
+distribution function, which rises smoothly from zero to one.
+
+117
+00:06:02.925 --> 00:06:04.943
+Its derivative is the density.
+
+118
+00:06:05.443 --> 00:06:10.069
+For vectors and for several variables, the sum and product rules carry over
+
+119
+00:06:10.069 --> 00:06:12.721
+unchanged, with sums replaced by integrals.
+
+120
+00:06:14.233 --> 00:06:16.783
+A few densities appear again and again.
+
+121
+00:06:16.783 --> 00:06:21.295
+The uniform density is constant over an interval and zero outside it.
+
+122
+00:06:21.795 --> 00:06:26.888
+The exponential density is defined for positive x and decays at a rate set
+
+123
+00:06:26.888 --> 00:06:27.576
+by lambda.
+
+124
+00:06:28.076 --> 00:06:32.311
+The Laplace density has a sharp peak at its centre, mu, with tails that
+
+125
+00:06:32.311 --> 00:06:34.519
+fall off exponentially on both sides.
+
+126
+00:06:35.019 --> 00:06:39.628
+In the limit of an infinitely narrow peak, we get the Dirac delta function:
+
+127
+00:06:39.628 --> 00:06:43.253
+all of the probability mass concentrated at a single point.
+
+128
+00:06:43.753 --> 00:06:48.505
+Combining delta functions gives the empirical distribution of a data set:
+
+129
+00:06:48.505 --> 00:06:51.629
+a spike of equal weight at every observed point.
+
+130
+00:06:51.629 --> 00:06:53.582
+It is a precise way of saying:
+
+131
+00:06:53.582 --> 00:06:55.209
+the data are all we know.
+
+132
+00:06:56.733 --> 00:07:01.851
+The expectation of a function f is its average value, weighted by the probability
+
+133
+00:07:01.851 --> 00:07:02.483
+of each x:
+
+134
+00:07:02.483 --> 00:07:06.653
+a sum for discrete variables, and an integral for continuous ones.
+
+135
+00:07:07.153 --> 00:07:12.426
+If we can draw samples from p, we can approximate any expectation by a simple
+
+136
+00:07:12.426 --> 00:07:14.138
+average over the samples.
+
+137
+00:07:14.138 --> 00:07:19.137
+Here the running average of x squared closes in on the exact value as the
+
+138
+00:07:19.137 --> 00:07:20.781
+number of samples grows.
+
+139
+00:07:20.781 --> 00:07:25.095
+This idea, Monte Carlo estimation, returns in chapter fourteen.
+
+140
+00:07:25.595 --> 00:07:29.145
+With several variables, we can average over just one of them.
+
+141
+00:07:29.145 --> 00:07:32.580
+The result is then a function of the variables that remain.
+
+142
+00:07:33.080 --> 00:07:38.133
+And averaging with respect to a conditional distribution gives the conditional
+
+143
+00:07:38.133 --> 00:07:39.817
+expectation of f, given y.
+
+144
+00:07:41.333 --> 00:07:45.258
+The variance of f measures how much it varies around its mean.
+
+145
+00:07:45.258 --> 00:07:50.449
+It is the expected squared deviation, which can also be written as the expectation
+
+146
+00:07:50.449 --> 00:07:53.614
+of f squared, minus the square of its expectation.
+
+147
+00:07:54.114 --> 00:07:57.807
+A small variance means values cluster tightly around the mean;
+
+148
+00:07:57.807 --> 00:08:00.130
+a large variance means they spread out.
+
+149
+00:08:00.630 --> 00:08:05.367
+For two variables, the covariance measures how much they vary together.
+
+150
+00:08:05.367 --> 00:08:08.904
+Positive covariance means they tend to rise together.
+
+151
+00:08:08.904 --> 00:08:11.839
+Negative means one rises as the other falls.
+
+152
+00:08:11.839 --> 00:08:14.708
+Independent variables have zero covariance.
+
+153
+00:08:15.208 --> 00:08:16.250
+But be careful:
+
+154
+00:08:16.250 --> 00:08:17.986
+the converse is not true.
+
+155
+00:08:17.986 --> 00:08:23.055
+Here, y is almost completely determined by x, yet the covariance is close
+
+156
+00:08:23.055 --> 00:08:26.388
+to zero, because the relationship is not linear.
+
+157
+00:08:26.388 --> 00:08:29.374
+Zero covariance does not mean independence.
+
+158
+00:08:29.874 --> 00:08:34.377
+For vectors of variables, the covariances of every pair are collected into
+
+159
+00:08:34.377 --> 00:08:35.594
+a covariance matrix.
+
+160
+00:08:37.100 --> 00:08:42.095
+The most important density in this course is the Gaussian, or normal, distribution.
+
+161
+00:08:42.095 --> 00:08:43.419
+It has two parameters:
+
+162
+00:08:43.419 --> 00:08:46.188
+the mean, mu, and the variance, sigma squared.
+
+163
+00:08:46.688 --> 00:08:49.858
+Changing mu slides the bell curve left and right.
+
+164
+00:08:49.858 --> 00:08:54.517
+Changing sigma makes it narrower and taller, or wider and flatter, while
+
+165
+00:08:54.517 --> 00:08:56.264
+the area stays exactly one.
+
+166
+00:08:56.764 --> 00:09:01.442
+About sixty-eight percent of the probability lies within one standard deviation
+
+167
+00:09:01.442 --> 00:09:02.153
+of the mean.
+
+168
+00:09:02.153 --> 00:09:05.233
+The inverse of the variance is called the precision.
+
+169
+00:09:05.733 --> 00:09:10.704
+A short calculation confirms that the parameters mean what their names suggest.
+
+170
+00:09:10.704 --> 00:09:15.297
+The expected value of x is mu, the second moment is mu squared plus sigma
+
+171
+00:09:15.297 --> 00:09:18.192
+squared, and so the variance is sigma squared.
+
+172
+00:09:19.700 --> 00:09:24.351
+Now suppose we observe N values, drawn independently from a Gaussian whose
+
+173
+00:09:24.351 --> 00:09:26.236
+mean and variance are unknown.
+
+174
+00:09:26.236 --> 00:09:31.201
+Because the points are independent and identically distributed, the probability
+
+175
+00:09:31.201 --> 00:09:35.286
+of the whole data set is the product of the individual densities.
+
+176
+00:09:35.786 --> 00:09:39.957
+Viewed as a function of the parameters, this is called the likelihood.
+
+177
+00:09:39.957 --> 00:09:44.248
+As we slide the mean along, each green bar shows the density at one data
+
+178
+00:09:44.248 --> 00:09:47.942
+point, and the log-likelihood on the right traces out a curve.
+
+179
+00:09:48.442 --> 00:09:53.154
+Maximum likelihood chooses the parameters that make the observed data most
+
+180
+00:09:53.154 --> 00:09:53.727
+probable.
+
+181
+00:09:53.727 --> 00:09:56.655
+Here the peak sits exactly at the sample mean.
+
+182
+00:09:57.155 --> 00:10:00.897
+In practice we maximise the logarithm of the likelihood.
+
+183
+00:10:00.897 --> 00:10:04.771
+The log is monotonic, so the maximum is in the same place.
+
+184
+00:10:05.271 --> 00:10:08.927
+Setting the derivatives to zero gives two familiar results.
+
+185
+00:10:08.927 --> 00:10:13.511
+The maximum likelihood mean is the sample mean, and the maximum likelihood
+
+186
+00:10:13.511 --> 00:10:17.600
+variance is the sample variance, measured around that sample mean.
+
+187
+00:10:18.100 --> 00:10:22.981
+Logs turn products into sums, and they stop tiny probabilities from underflowing
+
+188
+00:10:22.981 --> 00:10:23.835
+on a computer.
+
+189
+00:10:23.835 --> 00:10:28.960
+Maximising the log-likelihood is the same as minimising the negative log-likelihood,
+
+190
+00:10:28.960 --> 00:10:32.316
+which will be our error function throughout the course.
+
+191
+00:10:33.833 --> 00:10:36.170
+Maximum likelihood has a subtle flaw.
+
+192
+00:10:36.170 --> 00:10:40.780
+Imagine many separate data sets, each with just two points drawn from the
+
+193
+00:10:40.780 --> 00:10:42.800
+same Gaussian, and fit each one.
+
+194
+00:10:43.300 --> 00:10:45.916
+On average, the fitted mean is correct.
+
+195
+00:10:45.916 --> 00:10:49.403
+But the fitted variance is systematically too small:
+
+196
+00:10:49.403 --> 00:10:53.562
+its expectation is N minus one over N times the true variance.
+
+197
+00:10:54.062 --> 00:10:58.520
+Dividing by N minus one instead of N gives an unbiased estimate.
+
+198
+00:10:59.020 --> 00:11:00.812
+We can check by simulation.
+
+199
+00:11:00.812 --> 00:11:05.523
+Averaging the maximum likelihood variance over three thousand data sets
+
+200
+00:11:05.523 --> 00:11:10.367
+of size two, the result settles at one half of the true value, exactly as
+
+201
+00:11:10.367 --> 00:11:11.031
+predicted.
+
+202
+00:11:11.531 --> 00:11:15.903
+The reason is that the variance is measured around a mean that was itself
+
+203
+00:11:15.903 --> 00:11:20.155
+fitted to the same noisy points, so the fit looks tighter than reality.
+
+204
+00:11:20.155 --> 00:11:24.587
+It is a small-scale version of over-fitting, and it disappears as N grows.
+
+205
+00:11:26.100 --> 00:11:29.698
+Let us return to curve fitting, now with probabilities.
+
+206
+00:11:29.698 --> 00:11:34.800
+Assume each target is drawn from a Gaussian centred on the model's prediction,
+
+207
+00:11:34.800 --> 00:11:38.267
+y of x and w, with some noise variance sigma squared.
+
+208
+00:11:38.767 --> 00:11:43.049
+The log-likelihood of the training data then has a sum of squared errors
+
+209
+00:11:43.049 --> 00:11:47.450
+in it, scaled by one over two sigma squared, plus terms that do not depend
+
+210
+00:11:47.450 --> 00:11:48.343
+on the weights.
+
+211
+00:11:48.843 --> 00:11:54.109
+So maximising the likelihood with respect to w is exactly the same as minimising
+
+212
+00:11:54.109 --> 00:11:56.874
+the sum-of-squares error from chapter one.
+
+213
+00:11:56.874 --> 00:12:00.033
+That error function was not an arbitrary choice:
+
+214
+00:12:00.033 --> 00:12:02.667
+it follows from assuming Gaussian noise.
+
+215
+00:12:03.167 --> 00:12:07.418
+Maximising with respect to the noise variance gives the average squared
+
+216
+00:12:07.418 --> 00:12:09.155
+residual of the fitted model.
+
+217
+00:12:09.655 --> 00:12:14.472
+Most importantly, the model now predicts a whole distribution for t at each
+
+218
+00:12:14.472 --> 00:12:18.068
+new x, a mean and a spread, rather than a single number.
+
+219
+00:12:19.600 --> 00:12:22.958
+What happens to a density when we change variables?
+
+220
+00:12:22.958 --> 00:12:27.633
+If x equals g of y, the probability in a small interval of x must equal
+
+221
+00:12:27.633 --> 00:12:30.661
+the probability in the matching interval of y.
+
+222
+00:12:30.661 --> 00:12:34.941
+That gives the change of variables formula, with an extra factor:
+
+223
+00:12:34.941 --> 00:12:36.850
+the absolute derivative of g.
+
+224
+00:12:37.350 --> 00:12:42.451
+Here x is Gaussian and we map it through a nonlinear function into y between
+
+225
+00:12:42.451 --> 00:12:43.324
+zero and one.
+
+226
+00:12:43.324 --> 00:12:47.754
+The dashed green curve naively plugs g of y into the density of x.
+
+227
+00:12:47.754 --> 00:12:52.855
+The purple curve includes the derivative factor, and it is the right answer.
+
+228
+00:12:53.355 --> 00:12:56.034
+The two curves peak in different places.
+
+229
+00:12:56.034 --> 00:13:00.790
+Unlike an ordinary function, the location of a density's maximum is not
+
+230
+00:13:00.790 --> 00:13:03.804
+preserved by a nonlinear change of variables.
+
+231
+00:13:04.304 --> 00:13:08.634
+We can confirm this by simply transforming a large set of samples:
+
+232
+00:13:08.634 --> 00:13:12.570
+their histogram matches the purple curve, not the green one.
+
+233
+00:13:12.570 --> 00:13:14.210
+Samples transform easily;
+
+234
+00:13:14.210 --> 00:13:16.047
+densities need the Jacobian.
+
+235
+00:13:16.547 --> 00:13:21.407
+In several dimensions, the derivative becomes the absolute determinant of
+
+236
+00:13:21.407 --> 00:13:26.134
+the Jacobian matrix, which measures how the transformation stretches or
+
+237
+00:13:26.134 --> 00:13:27.199
+squeezes volume.
+
+238
+00:13:27.199 --> 00:13:30.861
+This idea powers normalizing flows in chapter eighteen.
+
+239
+00:13:32.367 --> 00:13:36.570
+How much information do we gain when we observe a random variable?
+
+240
+00:13:36.570 --> 00:13:38.481
+A natural measure is surprise.
+
+241
+00:13:38.481 --> 00:13:42.239
+Seeing a rare event tells us more than seeing a common one.
+
+242
+00:13:42.239 --> 00:13:46.952
+Requiring information from independent events to add up leads to minus the
+
+243
+00:13:46.952 --> 00:13:48.417
+log of the probability.
+
+244
+00:13:48.917 --> 00:13:51.588
+The average information is the entropy:
+
+245
+00:13:51.588 --> 00:13:53.300
+minus the sum of p log p.
+
+246
+00:13:53.300 --> 00:13:57.066
+Measured with base-two logarithms, its unit is the bit.
+
+247
+00:13:57.566 --> 00:14:02.343
+With eight equally likely states, the entropy is three bits, and a three-bit
+
+248
+00:14:02.343 --> 00:14:03.349
+code is optimal.
+
+249
+00:14:03.349 --> 00:14:06.994
+With a skewed distribution, the entropy falls to two bits.
+
+250
+00:14:06.994 --> 00:14:11.834
+Giving short codewords to likely states achieves exactly that average length.
+
+251
+00:14:11.834 --> 00:14:16.045
+Shannon showed entropy is a lower bound on the average code length.
+
+252
+00:14:16.545 --> 00:14:18.558
+Entropy also measures spread.
+
+253
+00:14:18.558 --> 00:14:21.752
+A sharply peaked distribution has low entropy;
+
+254
+00:14:21.752 --> 00:14:23.766
+a broad one has high entropy.
+
+255
+00:14:23.766 --> 00:14:26.890
+With natural logarithms, the unit is the nat.
+
+256
+00:14:27.390 --> 00:14:32.309
+For a discrete variable with M states, the entropy is largest for the uniform
+
+257
+00:14:32.309 --> 00:14:34.609
+distribution, where it equals log M.
+
+258
+00:14:35.109 --> 00:14:38.511
+For continuous variables we use the differential entropy.
+
+259
+00:14:38.511 --> 00:14:43.166
+If we fix the mean and the variance, the distribution with the largest entropy
+
+260
+00:14:43.166 --> 00:14:46.568
+is the Gaussian, and its entropy grows with the variance.
+
+261
+00:14:48.100 --> 00:14:53.039
+Suppose the true distribution is p, but we model it with an approximation
+
+262
+00:14:53.039 --> 00:14:53.175
+q.
+
+263
+00:14:53.175 --> 00:14:58.114
+The Kullback-Leibler divergence measures the extra information we pay for
+
+264
+00:14:58.114 --> 00:14:59.535
+using q instead of p.
+
+265
+00:15:00.035 --> 00:15:04.009
+As q moves over and widens to cover p, the divergence falls.
+
+266
+00:15:04.009 --> 00:15:09.175
+But a single Gaussian can never perfectly match two bumps, so it never reaches
+
+267
+00:15:09.175 --> 00:15:09.507
+zero.
+
+268
+00:15:10.007 --> 00:15:15.494
+The KL divergence is never negative, and it is zero only when the two distributions
+
+269
+00:15:15.494 --> 00:15:16.419
+are identical.
+
+270
+00:15:16.419 --> 00:15:18.006
+But it is not symmetric:
+
+271
+00:15:18.006 --> 00:15:20.783
+swapping p and q gives a different number.
+
+272
+00:15:20.783 --> 00:15:22.700
+So it is not a true distance.
+
+273
+00:15:23.200 --> 00:15:24.791
+Why is it never negative?
+
+274
+00:15:24.791 --> 00:15:26.764
+Because of Jensen's inequality.
+
+275
+00:15:26.764 --> 00:15:31.665
+For a convex function, the chord between any two points lies above the curve,
+
+276
+00:15:31.665 --> 00:15:36.057
+so the function of an average is at most the average of the function.
+
+277
+00:15:36.057 --> 00:15:38.985
+Applying this with minus log gives the result.
+
+278
+00:15:39.485 --> 00:15:41.304
+Here is the key connection.
+
+279
+00:15:41.304 --> 00:15:46.155
+If p is only known through samples, the KL divergence becomes an average
+
+280
+00:15:46.155 --> 00:15:51.141
+over the data, and the only part that depends on our model is the negative
+
+281
+00:15:51.141 --> 00:15:52.151
+log-likelihood.
+
+282
+00:15:52.151 --> 00:15:56.531
+So minimising KL divergence is the same as maximising likelihood.
+
+283
+00:15:58.033 --> 00:16:01.393
+How much does knowing one variable tell us about another?
+
+284
+00:16:01.393 --> 00:16:05.578
+The mutual information compares the joint distribution with the product
+
+285
+00:16:05.578 --> 00:16:08.054
+of the marginals, using the KL divergence.
+
+286
+00:16:08.554 --> 00:16:13.735
+If the variables are independent, the two are identical and the mutual information
+
+287
+00:16:13.735 --> 00:16:14.240
+is zero.
+
+288
+00:16:14.240 --> 00:16:18.789
+As the correlation grows, the joint distribution stretches away from the
+
+289
+00:16:18.789 --> 00:16:21.695
+product, and the mutual information increases.
+
+290
+00:16:22.195 --> 00:16:27.141
+It can also be written as the entropy of x minus the conditional entropy
+
+291
+00:16:27.141 --> 00:16:28.034
+of x given y:
+
+292
+00:16:28.034 --> 00:16:32.499
+exactly the reduction in our uncertainty about x once y is known.
+
+293
+00:16:32.999 --> 00:16:37.820
+In Bayesian terms, observing y updates the prior over x into a posterior,
+
+294
+00:16:37.820 --> 00:16:42.773
+and the mutual information is the average amount of information that update
+
+295
+00:16:42.773 --> 00:16:43.367
+provides.
+
+296
+00:16:44.900 --> 00:16:49.436
+In the Bayesian view, we treat the model's parameters themselves as uncertain.
+
+297
+00:16:49.436 --> 00:16:53.623
+We place a prior distribution over the weights, and Bayes' theorem turns
+
+298
+00:16:53.623 --> 00:16:56.356
+it into a posterior once we have seen the data.
+
+299
+00:16:56.856 --> 00:16:58.410
+A coin makes this vivid.
+
+300
+00:16:58.410 --> 00:17:01.000
+Toss it three times and get three heads.
+
+301
+00:17:01.000 --> 00:17:05.986
+Maximum likelihood concludes the coin always lands heads, which seems absurd.
+
+302
+00:17:05.986 --> 00:17:10.906
+Starting from a sensible prior, the posterior moves towards heads, but stays
+
+303
+00:17:10.906 --> 00:17:11.619
+reasonable.
+
+304
+00:17:12.119 --> 00:17:16.581
+Now take the curve-fitting model, with a zero-mean Gaussian prior on each
+
+305
+00:17:16.581 --> 00:17:17.009
+weight.
+
+306
+00:17:17.009 --> 00:17:21.472
+The negative log of the posterior is the sum-of-squares error, plus a sum
+
+307
+00:17:21.472 --> 00:17:22.633
+of squared weights.
+
+308
+00:17:23.133 --> 00:17:27.840
+So finding the most probable weights, the maximum a posteriori solution,
+
+309
+00:17:27.840 --> 00:17:32.873
+is exactly regularised least squares, with lambda equal to the noise variance
+
+310
+00:17:32.873 --> 00:17:34.442
+over the prior variance.
+
+311
+00:17:34.442 --> 00:17:37.384
+Weight decay is a Gaussian prior in disguise.
+
+312
+00:17:37.884 --> 00:17:40.448
+A fully Bayesian treatment goes further.
+
+313
+00:17:40.448 --> 00:17:45.255
+Instead of picking one set of weights, it averages the predictions of every
+
+314
+00:17:45.255 --> 00:17:48.909
+possible set, each weighted by its posterior probability.
+
+315
+00:17:48.909 --> 00:17:51.793
+Each faint curve here is one plausible model.
+
+316
+00:17:52.293 --> 00:17:54.755
+In principle this removes over-fitting.
+
+317
+00:17:54.755 --> 00:17:59.490
+But for deep networks with billions of weights the integral is intractable,
+
+318
+00:17:59.490 --> 00:18:04.667
+so in practice we mostly use single point estimates, combined with regularisation.
+
+319
+00:18:06.167 --> 00:18:07.721
+Let us recap the chapter.
+
+320
+00:18:08.221 --> 00:18:11.805
+From the sum and product rules we derived Bayes' theorem.
+
+321
+00:18:11.805 --> 00:18:16.333
+We worked with densities, expectations and covariances, fitted Gaussians
+
+322
+00:18:16.333 --> 00:18:20.797
+by maximum likelihood, and saw that least squares is maximum likelihood
+
+323
+00:18:20.797 --> 00:18:22.118
+under Gaussian noise.
+
+324
+00:18:22.118 --> 00:18:26.708
+We learned that densities transform with a Jacobian, measured information
+
+325
+00:18:26.708 --> 00:18:31.299
+with entropy and the KL divergence, and saw that priors lead naturally to
+
+326
+00:18:31.299 --> 00:18:32.242
+regularisation.
+
+327
+00:18:32.742 --> 00:18:37.158
+In the next chapter, we build a toolkit of standard distributions, the building
+
+328
+00:18:37.158 --> 00:18:38.779
+blocks of the models to come.
+
+329
+00:18:40.300 --> 00:18:42.497
+Before moving on, try these questions.
+
+330
+00:18:42.997 --> 00:18:43.228
+One.
+
+331
+00:18:43.228 --> 00:18:46.921
+Redo the screening calculation with a prevalence of ten percent.
+
+332
+00:18:46.921 --> 00:18:48.479
+How does the answer change?
+
+333
+00:18:48.979 --> 00:18:49.225
+Two.
+
+334
+00:18:49.225 --> 00:18:53.907
+Why can a probability density be larger than one, when a probability cannot?
+
+335
+00:18:54.407 --> 00:18:54.773
+Three.
+
+336
+00:18:54.773 --> 00:18:58.559
+Why is the maximum likelihood estimate of the variance biased?
+
+337
+00:18:59.059 --> 00:18:59.388
+Four.
+
+338
+00:18:59.388 --> 00:19:04.322
+Why is the KL divergence never negative, and why is it not a true distance?
+
+339
+00:19:04.822 --> 00:19:05.368
+And five.
+
+340
+00:19:05.368 --> 00:19:09.437
+Which prior gives weight decay, and what does lambda correspond to?
+
+341
+00:19:09.937 --> 00:19:13.717
+Pause the video, work through your answers, and then continue to Chapter
+
+342
+00:19:13.717 --> 00:19:14.032
+Three.

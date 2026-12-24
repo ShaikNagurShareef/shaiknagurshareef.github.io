@@ -425,7 +425,7 @@ Reading a medical image involves five judgments: locating a finding, grading it,
 
 ## VIDEOS
 YouTube channel: https://www.youtube.com/channel/UCWwermfCCNVrNR6HNGKSPAw
-- Playlist: Deep Learning: Foundation — Full Lecture Series (3 lectures so far: Chapter 1: The Deep Learning Revolution; Chapter 2: Probabilities; Chapter 3: Standard Distributions). https://www.youtube.com/playlist?list=PLFLOTIoYJS1Q
+- Lecture series: Deep Learning: Foundation — Full Lecture Series (8 chapters so far: 1. The Deep Learning Revolution; 2. Probabilities; 3. Standard Distributions; 4. Single-layer Networks: Regression; 5. Single-layer Networks: Classification; 6. Deep Neural Networks; 7. Gradient Descent; 8. Backpropagation). Watch with captions, review questions and slides: https://shaiknagurshareef.github.io/videos/deep-learning-foundations/; YouTube playlist: https://www.youtube.com/playlist?list=PLFLOTIoYJS1Q. Textbook: Christopher M. Bishop and Hugh Bishop, Deep Learning: Foundations and Concepts (Springer, 2024), doi:10.1007/978-3-031-45468-4. Slides for all 20 chapters: https://shaiknagurshareef.github.io/videos/deep-learning-foundations/#slides-h
 - Lecture: Too Many Robot Cooks: the complete lecture (55 minutes): https://shaiknagurshareef.github.io/publications/too-many-robot-cooks/#lecture-h; on YouTube: https://youtu.be/cPohu6s__9w
 
 ## PROJECTS

@@ -269,8 +269,13 @@ def videos() -> str:
     lines = [f"YouTube channel: {d['channel']['url']}"]
     for v in d["items"]:
         if v["kind"] == "playlist":
-            titles = "; ".join(x["title"] for x in v.get("videos", []))
-            lines.append(f"- Playlist: {v['title']} ({len(v.get('videos', []))} lectures so far: {titles}). {v['url']}")
+            titles = "; ".join(f"{x.get('chapter', '')}. {x['title']}".lstrip(". ") for x in v.get("videos", []))
+            page = f"{SITE}/videos/{v['slug']}/" if v.get("slug") else v["url"]
+            tb = v.get("textbook")
+            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
+                         + (f"; YouTube playlist: {v['youtube']}" if v.get("youtube") else "")
+                         + (f". Textbook: {tb['authors']}, {tb['title']} ({tb['publisher']}, {tb['year']}), doi:{tb['doi']}" if tb else "")
+                         + (f". Slides for all {len(v['slides'])} chapters: {page}#slides-h" if v.get("slides") else ""))
         else:
             lines.append(f"- Lecture: {v['title']} ({v.get('minutes')} minutes): {SITE}{v['url']}" + (f"; on YouTube: {v['youtube']}" if v.get("youtube") else ""))
     return "\n".join(lines)

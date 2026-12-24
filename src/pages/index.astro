@@ -17,7 +17,7 @@ const featuredPubs = pubs.filter((p) => p.data.status === "published" && p.data.
 const videos = (await getEntry("videos", "videos"))!.data;
 const videoMeta = (v: (typeof videos.items)[number]) =>
   v.kind === "playlist"
-    ? `Playlist · ${v.videos?.length ?? 0} ${v.videos?.length === 1 ? "lecture" : "lectures"} · latest: ${v.videos?.at(-1)?.title ?? ""}`
+    ? `Lecture series · ${v.videos?.length ?? 0} ${v.videos?.length === 1 ? "chapter" : "chapters"} · captions, review questions and slides${v.textbook ? ` · textbook: ${v.textbook.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${v.textbook.title}` : ""}`
     : `Lecture · ${v.minutes} min · chapters, captions and review questions`;
 const projects = (await getCollection("projects")).filter((p) => p.data.featured).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 // Year-only dates ("2026") sort after dated months of the same year.
@@ -150,7 +150,7 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
     <a href="/projects/" class="link-more mt-6 lg:hidden">All projects<Icon name="arrow-right" size={14} /></a>
   </Section>
 
-  <Section id="videos-h" title="Videos" icon="circle-play" description="Lectures on YouTube.">
+  <Section id="videos-h" title="Videos" icon="circle-play" description="Recorded lectures.">
     <a slot="head" href={videos.channel.url} target="_blank" rel="noopener" class="link-more mt-4 hidden lg:inline-flex">YouTube channel<Icon name="arrow-up-right" size={14} /></a>
     <ul class="rows -mt-3">
       {videos.items.map((v) => {
@@ -164,7 +164,7 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
             <div class="min-w-0">
               <a href={v.url} {...(ext ? { target: "_blank", rel: "noopener" } : {})} class="link-plain text-[1.0625rem] font-semibold text-ink">{v.title}</a>
               <p class="mt-1 text-sm text-muted">{videoMeta(v)}</p>
-              {v.kind === "lecture" && v.youtube && (
+              {v.youtube && (
                 <p class="mt-2 text-sm"><a href={v.youtube} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5"><Icon brand="youtube" size={14} />Watch on YouTube</a></p>
               )}
             </div>

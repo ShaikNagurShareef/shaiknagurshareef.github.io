@@ -1,0 +1,1017 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.102
+Welcome to Chapter Six:
+
+2
+00:00:02.102 --> 00:00:03.474
+Deep Neural Networks.
+
+3
+00:00:03.974 --> 00:00:04.328
+First:
+
+4
+00:00:04.328 --> 00:00:08.168
+why do fixed features stop working as the number of inputs grows?
+
+5
+00:00:08.668 --> 00:00:09.059
+Second:
+
+6
+00:00:09.059 --> 00:00:13.191
+how can a network learn its own features, and why does depth help so much?
+
+7
+00:00:13.691 --> 00:00:14.246
+And third:
+
+8
+00:00:14.246 --> 00:00:18.296
+how do we make predictions when a single input has several right answers?
+
+9
+00:00:18.796 --> 00:00:21.575
+This is the step from linear models to deep learning.
+
+10
+00:00:23.100 --> 00:00:27.602
+In the last two chapters, our models were linear in fixed basis functions.
+
+11
+00:00:27.602 --> 00:00:31.983
+That works well with one or two inputs, but it breaks down as the number
+
+12
+00:00:31.983 --> 00:00:32.956
+of inputs grows.
+
+13
+00:00:33.456 --> 00:00:38.183
+Suppose we split each input into ten intervals and need training data in
+
+14
+00:00:38.183 --> 00:00:38.905
+every cell.
+
+15
+00:00:38.905 --> 00:00:41.203
+In one dimension, that's ten cells.
+
+16
+00:00:41.203 --> 00:00:43.107
+In two dimensions, a hundred.
+
+17
+00:00:43.107 --> 00:00:44.485
+In three, a thousand.
+
+18
+00:00:44.985 --> 00:00:48.397
+The number of cells grows exponentially with the dimension.
+
+19
+00:00:48.397 --> 00:00:52.561
+With a hundred inputs, we would need ten to the power one hundred cells,
+
+20
+00:00:52.561 --> 00:00:55.221
+far more than there are atoms in the universe.
+
+21
+00:00:55.721 --> 00:00:57.235
+Polynomials suffer too:
+
+22
+00:00:57.235 --> 00:01:02.237
+a cubic in D variables has a number of coefficients that grows like D cubed.
+
+23
+00:01:02.237 --> 00:01:05.726
+This explosion is called the curse of dimensionality.
+
+24
+00:01:07.233 --> 00:01:11.401
+Our intuition from two and three dimensions can also mislead us.
+
+25
+00:01:11.401 --> 00:01:16.351
+Consider what fraction of a sphere's volume lies in a thin shell just inside
+
+26
+00:01:16.351 --> 00:01:17.132
+its surface.
+
+27
+00:01:17.632 --> 00:01:21.449
+In high dimensions, nearly all of the volume is in the shell.
+
+28
+00:01:21.449 --> 00:01:26.143
+In twenty dimensions, a shell only a tenth of the radius thick holds almost
+
+29
+00:01:26.143 --> 00:01:27.957
+ninety percent of the volume.
+
+30
+00:01:28.457 --> 00:01:30.261
+Gaussians behave the same way.
+
+31
+00:01:30.261 --> 00:01:33.208
+Plot the density of the distance from the centre:
+
+32
+00:01:33.208 --> 00:01:37.718
+in one dimension it peaks at zero, but in twenty dimensions the probability
+
+33
+00:01:37.718 --> 00:01:40.484
+mass sits in a thin shell far from the middle.
+
+34
+00:01:42.000 --> 00:01:44.433
+So why does machine learning work at all?
+
+35
+00:01:44.433 --> 00:01:47.163
+Because real data do not fill the input space.
+
+36
+00:01:47.163 --> 00:01:50.784
+Take a small image of a shape, and slide it across the frame.
+
+37
+00:01:51.284 --> 00:01:56.340
+Each image is a point in a space with seven hundred and eighty-four dimensions,
+
+38
+00:01:56.340 --> 00:01:57.236
+one per pixel.
+
+39
+00:01:57.236 --> 00:02:01.780
+But only one thing varies here, the position, so the images lie along a
+
+40
+00:02:01.780 --> 00:02:03.188
+one-dimensional curve.
+
+41
+00:02:03.188 --> 00:02:07.796
+Projecting them onto their two main directions of variation reveals that
+
+42
+00:02:07.796 --> 00:02:08.180
+curve.
+
+43
+00:02:08.680 --> 00:02:13.217
+Natural data, such as photographs, also concentrate near low-dimensional
+
+44
+00:02:13.217 --> 00:02:13.848
+manifolds.
+
+45
+00:02:13.848 --> 00:02:17.881
+The difficulty is that we don't know these manifolds in advance.
+
+46
+00:02:18.381 --> 00:02:22.932
+One idea is to place basis functions only where the data are, for example
+
+47
+00:02:22.932 --> 00:02:25.425
+one bump centred on each training point.
+
+48
+00:02:25.425 --> 00:02:30.101
+This helps, but the number of basis functions then grows with the data set,
+
+49
+00:02:30.101 --> 00:02:32.283
+and they are not tuned to the task.
+
+50
+00:02:32.283 --> 00:02:34.402
+We want features that are learned.
+
+51
+00:02:35.933 --> 00:02:39.834
+The fix is to make the basis functions themselves adaptive.
+
+52
+00:02:39.834 --> 00:02:43.470
+Here is a network with two layers of learnable weights.
+
+53
+00:02:43.470 --> 00:02:47.834
+The extra units fixed at one, x zero and z zero, carry the biases.
+
+54
+00:02:48.334 --> 00:02:51.590
+Each hidden unit forms a weighted sum of the inputs.
+
+55
+00:02:51.590 --> 00:02:53.280
+This is its pre-activation.
+
+56
+00:02:53.780 --> 00:02:58.469
+It then applies a nonlinear activation function, h, to give its output,
+
+57
+00:02:58.469 --> 00:02:58.601
+z.
+
+58
+00:02:59.101 --> 00:03:01.171
+The output units repeat the process:
+
+59
+00:03:01.171 --> 00:03:05.427
+they combine the hidden units through a second layer of weights, and apply
+
+60
+00:03:05.427 --> 00:03:07.784
+an output activation that suits the task.
+
+61
+00:03:08.284 --> 00:03:12.744
+Put together, the whole network is one nonlinear function of the input,
+
+62
+00:03:12.744 --> 00:03:14.817
+controlled by all of the weights.
+
+63
+00:03:14.817 --> 00:03:19.277
+Information only flows forward, so it is called a feed-forward network.
+
+64
+00:03:19.277 --> 00:03:23.863
+The hidden units are basis functions, but now training adapts them to the
+
+65
+00:03:23.863 --> 00:03:24.177
+task.
+
+66
+00:03:25.700 --> 00:03:28.283
+Let's see what even a tiny network can do.
+
+67
+00:03:28.283 --> 00:03:32.833
+This one has a single input, three hidden units with tanh activations, and
+
+68
+00:03:32.833 --> 00:03:33.817
+a linear output.
+
+69
+00:03:33.817 --> 00:03:38.060
+We train it separately on fifty points from four different functions.
+
+70
+00:03:38.560 --> 00:03:43.058
+The dashed curves show the three hidden units, each scaled by its output
+
+71
+00:03:43.058 --> 00:03:43.495
+weight.
+
+72
+00:03:43.495 --> 00:03:47.431
+The network's output, in red, is simply their sum, plus a bias.
+
+73
+00:03:47.931 --> 00:03:52.759
+For a parabola, a sine wave, an absolute value and even a step, three adaptive
+
+74
+00:03:52.759 --> 00:03:55.111
+tanh units are enough for a close fit.
+
+75
+00:03:56.633 --> 00:03:57.904
+This is no accident.
+
+76
+00:03:57.904 --> 00:04:02.795
+The universal approximation theorem says that a two-layer network with enough
+
+77
+00:04:02.795 --> 00:04:07.432
+hidden units can approximate any continuous function on a bounded region,
+
+78
+00:04:07.432 --> 00:04:08.957
+to any accuracy we like.
+
+79
+00:04:09.457 --> 00:04:14.048
+Here a wiggly target is fitted with one, two, four and eight hidden units.
+
+80
+00:04:14.048 --> 00:04:18.454
+Each addition lets the network capture more detail, and the error falls
+
+81
+00:04:18.454 --> 00:04:18.950
+quickly.
+
+82
+00:04:19.450 --> 00:04:21.018
+But the theorem has limits.
+
+83
+00:04:21.018 --> 00:04:25.372
+It doesn't say how many hidden units are needed, which may be exponentially
+
+84
+00:04:25.372 --> 00:04:25.663
+many.
+
+85
+00:04:25.663 --> 00:04:30.133
+And it says nothing about whether training will find good weights, or whether
+
+86
+00:04:30.133 --> 00:04:31.701
+the result will generalise.
+
+87
+00:04:33.233 --> 00:04:36.150
+The choice of activation function matters.
+
+88
+00:04:36.150 --> 00:04:39.552
+Early networks used the logistic sigmoid or tanh.
+
+89
+00:04:39.552 --> 00:04:44.551
+Others include the hard tanh, the softplus, the rectified linear unit or
+
+90
+00:04:44.551 --> 00:04:47.676
+ReLU, the leaky ReLU, and the absolute value.
+
+91
+00:04:48.176 --> 00:04:49.956
+Sigmoid and tanh saturate:
+
+92
+00:04:49.956 --> 00:04:54.955
+for large inputs their gradient is close to zero, which slows learning in
+
+93
+00:04:54.955 --> 00:04:55.914
+deep networks.
+
+94
+00:04:55.914 --> 00:05:00.912
+The ReLU's gradient is exactly one for every positive input, so it trains
+
+95
+00:05:00.912 --> 00:05:02.898
+well and is cheap to compute.
+
+96
+00:05:02.898 --> 00:05:04.816
+It is now the usual default.
+
+97
+00:05:05.316 --> 00:05:07.836
+Why not drop the nonlinearity altogether?
+
+98
+00:05:07.836 --> 00:05:12.017
+Because a stack of linear layers collapses into a single linear map:
+
+99
+00:05:12.017 --> 00:05:15.583
+the product of the weight matrices is just another matrix.
+
+100
+00:05:15.583 --> 00:05:18.472
+The nonlinearity is what gives depth its power.
+
+101
+00:05:20.000 --> 00:05:22.357
+A network's weights are never unique.
+
+102
+00:05:22.357 --> 00:05:26.625
+Flip the sign of every weight into and out of one tanh hidden unit.
+
+103
+00:05:26.625 --> 00:05:31.530
+Because tanh is an odd function, the two sign changes cancel, and the network
+
+104
+00:05:31.530 --> 00:05:33.760
+computes exactly the same function.
+
+105
+00:05:34.260 --> 00:05:37.819
+Or swap two hidden units, along with all of their weights.
+
+106
+00:05:37.819 --> 00:05:39.231
+Again, nothing changes.
+
+107
+00:05:39.731 --> 00:05:44.594
+With M hidden units, there are M factorial times two to the power M equivalent
+
+108
+00:05:44.594 --> 00:05:45.591
+weight settings.
+
+109
+00:05:45.591 --> 00:05:48.646
+For ten hidden units, that's nearly four billion.
+
+110
+00:05:48.646 --> 00:05:53.322
+These symmetries rarely matter in practice, but they mean the error surface
+
+111
+00:05:53.322 --> 00:05:55.005
+has many equivalent minima.
+
+112
+00:05:56.533 --> 00:05:58.938
+The same idea works for classification.
+
+113
+00:05:58.938 --> 00:06:03.378
+These two interlocking half-moons can't be separated by a straight line.
+
+114
+00:06:03.878 --> 00:06:08.536
+A network with six tanh hidden units and a sigmoid output is trained by
+
+115
+00:06:08.536 --> 00:06:09.651
+gradient descent.
+
+116
+00:06:09.651 --> 00:06:12.603
+Watch the boundary bend as training proceeds.
+
+117
+00:06:13.103 --> 00:06:16.783
+Each dashed line marks where one hidden unit changes sign.
+
+118
+00:06:16.783 --> 00:06:21.606
+The network combines these simple half-plane features into a curved boundary
+
+119
+00:06:21.606 --> 00:06:23.002
+that follows the data.
+
+120
+00:06:24.533 --> 00:06:28.070
+If two layers can approximate anything, why go deeper?
+
+121
+00:06:28.070 --> 00:06:31.345
+Because depth can be exponentially more efficient.
+
+122
+00:06:31.345 --> 00:06:33.965
+Two ReLU units can compute a tent shape:
+
+123
+00:06:33.965 --> 00:06:34.882
+up, then down.
+
+124
+00:06:34.882 --> 00:06:36.519
+That's two linear pieces.
+
+125
+00:06:37.019 --> 00:06:40.352
+Now pass the output through a second, identical layer.
+
+126
+00:06:40.352 --> 00:06:44.920
+The first tent folds the interval in half, so the second one is traced out
+
+127
+00:06:44.920 --> 00:06:46.524
+twice, giving four pieces.
+
+128
+00:06:47.024 --> 00:06:49.625
+Each extra layer doubles the count again:
+
+129
+00:06:49.625 --> 00:06:51.337
+eight pieces, then sixteen.
+
+130
+00:06:51.337 --> 00:06:56.284
+With L layers of just two units each, we get two to the power L linear pieces.
+
+131
+00:06:56.284 --> 00:07:01.104
+A shallow network would need exponentially many hidden units to do the same.
+
+132
+00:07:01.604 --> 00:07:04.677
+This is one way to understand the power of depth:
+
+133
+00:07:04.677 --> 00:07:09.191
+deep networks reuse and compose features, building complicated functions
+
+134
+00:07:09.191 --> 00:07:10.383
+out of simple ones.
+
+135
+00:07:11.900 --> 00:07:15.223
+Deep networks also learn distributed representations.
+
+136
+00:07:15.223 --> 00:07:19.674
+Each hidden unit here divides the input plane with a line, switching on
+
+137
+00:07:19.674 --> 00:07:20.490
+for one side.
+
+138
+00:07:20.990 --> 00:07:25.916
+Together, three units carve the plane into seven regions, each identified
+
+139
+00:07:25.916 --> 00:07:27.468
+by its own on-off code.
+
+140
+00:07:27.468 --> 00:07:32.530
+In general, M units can label exponentially many regions, whereas a one-hot
+
+141
+00:07:32.530 --> 00:07:34.622
+code needs one unit per region.
+
+142
+00:07:35.122 --> 00:07:39.558
+In deep networks trained on images, these features form a hierarchy.
+
+143
+00:07:39.558 --> 00:07:44.191
+Early layers detect edges, middle layers combine them into textures and
+
+144
+00:07:44.191 --> 00:07:47.388
+parts, and later layers respond to whole objects.
+
+145
+00:07:48.900 --> 00:07:53.594
+The hidden layers transform each input into a new representation in which
+
+146
+00:07:53.594 --> 00:07:57.967
+the task becomes easy, often linearly separable for the final layer.
+
+147
+00:07:58.467 --> 00:08:00.792
+These representations are reusable.
+
+148
+00:08:00.792 --> 00:08:05.976
+A network pre-trained on a large data set, such as millions of natural images,
+
+149
+00:08:05.976 --> 00:08:10.029
+learns features that are useful far beyond its original task.
+
+150
+00:08:10.529 --> 00:08:14.851
+In transfer learning, we keep the early layers, replace the final layer,
+
+151
+00:08:14.851 --> 00:08:19.293
+and train on a much smaller data set for the new task, perhaps classifying
+
+152
+00:08:19.293 --> 00:08:20.074
+skin lesions.
+
+153
+00:08:20.074 --> 00:08:24.516
+The early layers can be frozen, or all the weights fine-tuned with a small
+
+154
+00:08:24.516 --> 00:08:25.356
+learning rate.
+
+155
+00:08:25.856 --> 00:08:30.602
+In multitask learning, one network shares its early layers across several
+
+156
+00:08:30.602 --> 00:08:31.512
+related tasks.
+
+157
+00:08:31.512 --> 00:08:36.258
+And with many tasks, a network can even learn to learn, adapting to a new
+
+158
+00:08:36.258 --> 00:08:38.208
+task from just a few examples.
+
+159
+00:08:39.733 --> 00:08:42.806
+Representations can also be learned without labels.
+
+160
+00:08:42.806 --> 00:08:47.265
+In contrastive learning, we create pairs of inputs that should be similar,
+
+161
+00:08:47.265 --> 00:08:51.603
+for example two random crops of the same photo, and train the network to
+
+162
+00:08:51.603 --> 00:08:53.049
+map them close together.
+
+163
+00:08:53.549 --> 00:08:57.455
+Here, six pairs of embeddings start at random positions on a circle.
+
+164
+00:08:57.455 --> 00:09:01.762
+Training pulls each pair together, while pushing all the other points away.
+
+165
+00:09:02.262 --> 00:09:04.376
+The InfoNCE loss expresses this.
+
+166
+00:09:04.376 --> 00:09:09.396
+For each anchor, it is the cross-entropy of picking out its positive partner
+
+167
+00:09:09.396 --> 00:09:13.953
+from all the candidates, using similarities divided by a temperature.
+
+168
+00:09:14.453 --> 00:09:19.089
+The same idea connects images with text in models like CLIP, where a photo
+
+169
+00:09:19.089 --> 00:09:21.408
+and its caption form a positive pair.
+
+170
+00:09:22.933 --> 00:09:25.398
+Networks need not come in neat layers.
+
+171
+00:09:25.398 --> 00:09:28.253
+Any directed acyclic graph of units will do:
+
+172
+00:09:28.253 --> 00:09:33.053
+each unit sums its incoming connections, applies an activation, and passes
+
+173
+00:09:33.053 --> 00:09:33.961
+the result on.
+
+174
+00:09:33.961 --> 00:09:38.502
+Skip connections, from early units straight to later ones, are common.
+
+175
+00:09:39.002 --> 00:09:43.376
+The one firm rule is no loops, so that every output can be computed in a
+
+176
+00:09:43.376 --> 00:09:44.591
+single forward pass.
+
+177
+00:09:45.091 --> 00:09:49.240
+In practice, the quantities flowing through a network are tensors:
+
+178
+00:09:49.240 --> 00:09:50.811
+multi-dimensional arrays.
+
+179
+00:09:50.811 --> 00:09:55.651
+A mini-batch of colour images is a four-dimensional tensor, indexed by image,
+
+180
+00:09:55.651 --> 00:09:57.285
+channel, height and width.
+
+181
+00:09:58.800 --> 00:10:03.101
+To train a network, we need an error function, and as in the linear case,
+
+182
+00:10:03.101 --> 00:10:05.281
+we derive it from maximum likelihood.
+
+183
+00:10:05.781 --> 00:10:10.603
+For regression with Gaussian noise, we use linear outputs and the sum-of-squares
+
+184
+00:10:10.603 --> 00:10:10.964
+error.
+
+185
+00:10:10.964 --> 00:10:15.484
+Once the weights are found, the noise precision follows in closed form from
+
+186
+00:10:15.484 --> 00:10:16.328
+the residuals.
+
+187
+00:10:16.828 --> 00:10:21.487
+For binary classification, a single sigmoid output with the cross-entropy
+
+188
+00:10:21.487 --> 00:10:21.870
+error.
+
+189
+00:10:21.870 --> 00:10:26.401
+For several independent yes-or-no labels, one sigmoid per label, adding
+
+190
+00:10:26.401 --> 00:10:27.997
+up their cross-entropies.
+
+191
+00:10:28.497 --> 00:10:33.405
+And for K mutually exclusive classes, softmax outputs with the multi-class
+
+192
+00:10:33.405 --> 00:10:34.334
+cross-entropy.
+
+193
+00:10:34.334 --> 00:10:39.309
+The output activation and the error function always come as a matched pair.
+
+194
+00:10:40.833 --> 00:10:43.938
+Sometimes a single Gaussian output is not enough.
+
+195
+00:10:43.938 --> 00:10:46.282
+Consider a robot arm with two joints.
+
+196
+00:10:46.282 --> 00:10:50.021
+Given the joint angles, the position of the hand is unique.
+
+197
+00:10:50.021 --> 00:10:51.731
+That's the forward problem.
+
+198
+00:10:52.231 --> 00:10:56.918
+But the inverse problem, finding joint angles that put the hand at a given
+
+199
+00:10:56.918 --> 00:10:58.691
+position, has two solutions:
+
+200
+00:10:58.691 --> 00:11:00.274
+elbow up, and elbow down.
+
+201
+00:11:00.774 --> 00:11:02.648
+A toy version shows the issue.
+
+202
+00:11:02.648 --> 00:11:07.269
+In the forward direction, each input has one output, and a network trained
+
+203
+00:11:07.269 --> 00:11:09.393
+with least squares fits it easily.
+
+204
+00:11:09.893 --> 00:11:13.282
+Now swap inputs and targets to get the inverse problem.
+
+205
+00:11:13.282 --> 00:11:15.808
+Some inputs now have three valid outputs.
+
+206
+00:11:15.808 --> 00:11:20.183
+Least squares predicts their average, which can be far from every valid
+
+207
+00:11:20.183 --> 00:11:20.614
+answer.
+
+208
+00:11:22.133 --> 00:11:24.378
+A mixture density network solves this.
+
+209
+00:11:24.378 --> 00:11:28.690
+The network outputs the parameters of a mixture of Gaussians, all of them
+
+210
+00:11:28.690 --> 00:11:30.048
+functions of the input.
+
+211
+00:11:30.548 --> 00:11:35.217
+The mixing coefficients pass through a softmax, so they are positive and
+
+212
+00:11:35.217 --> 00:11:35.930
+sum to one.
+
+213
+00:11:35.930 --> 00:11:40.794
+The standard deviations pass through an exponential, so they stay positive.
+
+214
+00:11:40.794 --> 00:11:43.323
+And the means are plain linear outputs.
+
+215
+00:11:43.823 --> 00:11:47.639
+Training minimises the negative log-likelihood of the mixture.
+
+216
+00:11:47.639 --> 00:11:52.194
+Here, with three components, the learned mixing coefficients switch on and
+
+217
+00:11:52.194 --> 00:11:56.687
+off along the input, and the means follow the three branches of the data.
+
+218
+00:11:57.187 --> 00:12:01.825
+The result is a full conditional density, shown as a heat map, that captures
+
+219
+00:12:01.825 --> 00:12:03.473
+all three branches at once.
+
+220
+00:12:05.000 --> 00:12:09.358
+With the conditional density in hand, we can compute any summary we need.
+
+221
+00:12:09.358 --> 00:12:13.835
+The conditional mean is the mixing-weighted average of the component means.
+
+222
+00:12:13.835 --> 00:12:18.312
+It suffers the same problem as least squares, cutting between the branches.
+
+223
+00:12:18.812 --> 00:12:23.044
+For multimodal problems, a better summary is the most probable value:
+
+224
+00:12:23.044 --> 00:12:27.399
+the mode of the conditional density, which jumps from branch to branch.
+
+225
+00:12:27.899 --> 00:12:29.264
+Take a vertical slice.
+
+226
+00:12:29.264 --> 00:12:33.730
+At this input, the density has three separate peaks, something no single
+
+227
+00:12:33.730 --> 00:12:35.281
+Gaussian could represent.
+
+228
+00:12:36.800 --> 00:12:37.800
+Let us recap.
+
+229
+00:12:38.300 --> 00:12:42.810
+Fixed basis functions break down in high dimensions, but real data lie near
+
+230
+00:12:42.810 --> 00:12:44.374
+low-dimensional manifolds.
+
+231
+00:12:44.374 --> 00:12:48.704
+Multilayer networks learn their basis functions, and can approximate any
+
+232
+00:12:48.704 --> 00:12:49.245
+function.
+
+233
+00:12:49.245 --> 00:12:53.575
+Depth composes features efficiently and builds distributed, hierarchical
+
+234
+00:12:53.575 --> 00:12:57.904
+representations that can be transferred between tasks or learned without
+
+235
+00:12:57.904 --> 00:12:58.325
+labels.
+
+236
+00:12:58.325 --> 00:13:03.076
+Each task has a matched output and error function, and mixture density networks
+
+237
+00:13:03.076 --> 00:13:05.662
+handle problems with several right answers.
+
+238
+00:13:06.162 --> 00:13:10.245
+In the next chapter, we look at how all these weights are actually found:
+
+239
+00:13:10.245 --> 00:13:11.196
+gradient descent.
+
+240
+00:13:12.700 --> 00:13:14.897
+Before moving on, try these questions.
+
+241
+00:13:15.397 --> 00:13:15.644
+One.
+
+242
+00:13:15.644 --> 00:13:20.578
+Why does the curse of dimensionality hurt models built on fixed basis functions?
+
+243
+00:13:21.078 --> 00:13:21.329
+Two.
+
+244
+00:13:21.329 --> 00:13:24.661
+Why does a stack of linear layers add no extra power?
+
+245
+00:13:25.161 --> 00:13:25.545
+Three.
+
+246
+00:13:25.545 --> 00:13:29.516
+How many linear pieces can L layers of two ReLU units produce?
+
+247
+00:13:30.016 --> 00:13:30.307
+Four.
+
+248
+00:13:30.307 --> 00:13:34.616
+In transfer learning, which parts of the network are reused, and which are
+
+249
+00:13:34.616 --> 00:13:35.199
+retrained?
+
+250
+00:13:35.699 --> 00:13:36.248
+And five.
+
+251
+00:13:36.248 --> 00:13:40.582
+Why does least squares fail on inverse problems, and how does a mixture
+
+252
+00:13:40.582 --> 00:13:41.864
+density network help?
+
+253
+00:13:42.364 --> 00:13:46.283
+Pause the video, work through your answers, and then continue to Chapter
+
+254
+00:13:46.283 --> 00:13:46.609
+Seven.

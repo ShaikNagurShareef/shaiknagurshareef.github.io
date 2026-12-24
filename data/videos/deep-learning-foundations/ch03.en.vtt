@@ -1,0 +1,1205 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.144
+Welcome to Chapter Three:
+
+2
+00:00:02.144 --> 00:00:03.565
+Standard Distributions.
+
+3
+00:00:04.065 --> 00:00:06.778
+In this lecture we answer three questions.
+
+4
+00:00:06.778 --> 00:00:07.165
+First:
+
+5
+00:00:07.165 --> 00:00:11.169
+which simple distributions do we use again and again, and why?
+
+6
+00:00:11.669 --> 00:00:12.028
+Second:
+
+7
+00:00:12.028 --> 00:00:15.969
+what does the multivariate Gaussian really look like, and what can we compute
+
+8
+00:00:15.969 --> 00:00:16.378
+with it?
+
+9
+00:00:16.878 --> 00:00:17.430
+And third:
+
+10
+00:00:17.430 --> 00:00:20.959
+how can we model data without assuming a fixed shape in advance?
+
+11
+00:00:21.459 --> 00:00:25.645
+These distributions are the building blocks from which deep models are assembled.
+
+12
+00:00:27.167 --> 00:00:31.007
+A central problem in machine learning is density estimation:
+
+13
+00:00:31.007 --> 00:00:35.807
+given a finite set of observations, model the probability distribution that
+
+14
+00:00:35.807 --> 00:00:36.703
+produced them.
+
+15
+00:00:37.203 --> 00:00:39.729
+The problem is fundamentally ill-posed.
+
+16
+00:00:39.729 --> 00:00:44.005
+Infinitely many densities are consistent with any finite data set.
+
+17
+00:00:44.005 --> 00:00:48.799
+Each of these three curves is a perfectly valid density for the same eight
+
+18
+00:00:48.799 --> 00:00:49.253
+points.
+
+19
+00:00:49.753 --> 00:00:52.302
+One response is the parametric approach:
+
+20
+00:00:52.302 --> 00:00:57.083
+choose a family of distributions, such as the Gaussian, and fit its handful
+
+21
+00:00:57.083 --> 00:01:00.206
+of parameters, for example by maximum likelihood.
+
+22
+00:01:00.706 --> 00:01:04.950
+The other is the nonparametric approach, where the shape of the density
+
+23
+00:01:04.950 --> 00:01:07.639
+is determined largely by the data themselves.
+
+24
+00:01:08.139 --> 00:01:09.767
+Deep learning blends both:
+
+25
+00:01:09.767 --> 00:01:14.588
+highly flexible networks whose outputs are the parameters of simple, standard
+
+26
+00:01:14.588 --> 00:01:15.465
+distributions.
+
+27
+00:01:15.465 --> 00:01:18.094
+So let us get to know those distributions.
+
+28
+00:01:19.600 --> 00:01:24.514
+The simplest distribution describes a single binary variable, such as a
+
+29
+00:01:24.514 --> 00:01:25.206
+coin toss.
+
+30
+00:01:25.206 --> 00:01:30.328
+If mu is the probability of heads, the Bernoulli distribution is mu to the
+
+31
+00:01:30.328 --> 00:01:33.996
+power x, times one minus mu to the power one minus x.
+
+32
+00:01:33.996 --> 00:01:38.011
+Its mean is mu, and its variance is mu times one minus mu.
+
+33
+00:01:38.511 --> 00:01:42.820
+Given N independent tosses, the log-likelihood depends on the data only
+
+34
+00:01:42.820 --> 00:01:44.519
+through the number of heads.
+
+35
+00:01:44.519 --> 00:01:49.436
+A quantity like this, which captures everything the data say about the parameter,
+
+36
+00:01:49.436 --> 00:01:51.439
+is called a sufficient statistic.
+
+37
+00:01:51.939 --> 00:01:54.018
+Maximising gives a simple answer:
+
+38
+00:01:54.018 --> 00:01:58.554
+the maximum likelihood estimate of mu is the fraction of heads observed.
+
+39
+00:01:58.554 --> 00:02:03.091
+With more data, the likelihood becomes sharply peaked around that value.
+
+40
+00:02:03.591 --> 00:02:06.316
+But with very little data it can be extreme.
+
+41
+00:02:06.316 --> 00:02:11.207
+Three heads in three tosses gives an estimate of one, predicting heads forever:
+
+42
+00:02:11.207 --> 00:02:13.189
+a vivid example of over-fitting.
+
+43
+00:02:14.700 --> 00:02:18.846
+If we toss the coin N times, how many heads, m, should we expect?
+
+44
+00:02:18.846 --> 00:02:21.397
+The answer is the binomial distribution.
+
+45
+00:02:21.397 --> 00:02:25.925
+The binomial coefficient counts the number of different orders in which
+
+46
+00:02:25.925 --> 00:02:27.073
+m heads can occur.
+
+47
+00:02:27.573 --> 00:02:29.931
+We can watch it emerge by simulation.
+
+48
+00:02:29.931 --> 00:02:34.837
+Each blue bar counts how often each number of heads appeared, across hundreds
+
+49
+00:02:34.837 --> 00:02:37.259
+of repeated experiments of ten tosses.
+
+50
+00:02:37.759 --> 00:02:42.417
+The amber stems are the exact binomial probabilities, and the simulation
+
+51
+00:02:42.417 --> 00:02:43.711
+converges onto them.
+
+52
+00:02:44.211 --> 00:02:49.582
+Because m is a sum of N independent Bernoulli variables, and means and variances
+
+53
+00:02:49.582 --> 00:02:54.348
+of independent variables add, the mean is N mu and the variance is N mu
+
+54
+00:02:54.348 --> 00:02:55.624
+times one minus mu.
+
+55
+00:02:57.133 --> 00:03:02.007
+Many variables take one of K mutually exclusive states, like the face of
+
+56
+00:03:02.007 --> 00:03:02.414
+a die.
+
+57
+00:03:02.414 --> 00:03:05.392
+A convenient encoding is the one-hot vector:
+
+58
+00:03:05.392 --> 00:03:09.251
+all zeros except a single one marking the observed state.
+
+59
+00:03:09.751 --> 00:03:14.518
+The distribution is then a product of the probabilities mu k, each raised
+
+60
+00:03:14.518 --> 00:03:15.628
+to the power x k.
+
+61
+00:03:15.628 --> 00:03:19.350
+The probabilities must be non-negative and add up to one.
+
+62
+00:03:19.850 --> 00:03:25.426
+Maximising the likelihood subject to that constraint, using a Lagrange multiplier,
+
+63
+00:03:25.426 --> 00:03:27.262
+gives the intuitive answer:
+
+64
+00:03:27.262 --> 00:03:31.750
+each mu k is estimated by the fraction of observations in state k.
+
+65
+00:03:31.750 --> 00:03:36.782
+As the rolls accumulate, the estimates close in on the true probabilities.
+
+66
+00:03:37.282 --> 00:03:42.564
+The joint distribution of the counts in each state is the multinomial distribution,
+
+67
+00:03:42.564 --> 00:03:45.427
+which generalises the binomial to K outcomes.
+
+68
+00:03:46.933 --> 00:03:51.613
+In D dimensions, the Gaussian has a mean vector mu and a covariance matrix
+
+69
+00:03:51.613 --> 00:03:53.257
+sigma, which is symmetric.
+
+70
+00:03:53.257 --> 00:03:57.557
+The density depends on x through the quadratic form in the exponent.
+
+71
+00:03:58.057 --> 00:03:59.605
+Why is it so important?
+
+72
+00:03:59.605 --> 00:04:03.575
+It has the largest entropy for a given mean and covariance.
+
+73
+00:04:03.575 --> 00:04:06.670
+Sums of many random variables tend towards it.
+
+74
+00:04:06.670 --> 00:04:11.717
+And its marginals, conditionals and linear transformations are all Gaussian
+
+75
+00:04:11.717 --> 00:04:12.121
+again.
+
+76
+00:04:12.621 --> 00:04:15.588
+The second point is the central limit theorem.
+
+77
+00:04:15.588 --> 00:04:19.845
+Average a single uniform random number, and the histogram is flat.
+
+78
+00:04:19.845 --> 00:04:22.360
+Average two, and it becomes a triangle.
+
+79
+00:04:22.360 --> 00:04:25.972
+Average ten, and it is already very close to a Gaussian.
+
+80
+00:04:27.500 --> 00:04:31.075
+To understand the multivariate Gaussian, look at its shape.
+
+81
+00:04:31.075 --> 00:04:34.711
+Here is a two-dimensional example with correlated variables.
+
+82
+00:04:35.211 --> 00:04:39.850
+The density depends on x only through a quadratic form, called the squared
+
+83
+00:04:39.850 --> 00:04:42.044
+Mahalanobis distance from the mean.
+
+84
+00:04:42.044 --> 00:04:46.495
+Points at the same Mahalanobis distance have the same density, and they
+
+85
+00:04:46.495 --> 00:04:47.498
+lie on ellipses.
+
+86
+00:04:47.998 --> 00:04:52.244
+The axes of those ellipses point along the eigenvectors of the covariance
+
+87
+00:04:52.244 --> 00:04:56.489
+matrix, and their lengths scale with the square roots of the eigenvalues.
+
+88
+00:04:56.989 --> 00:05:01.452
+Now rotate into a new coordinate system defined by the eigenvectors.
+
+89
+00:05:01.452 --> 00:05:06.177
+In these coordinates, the Mahalanobis distance becomes a simple weighted
+
+90
+00:05:06.177 --> 00:05:10.312
+sum of squares, and the cloud of points lines up with the axes.
+
+91
+00:05:10.812 --> 00:05:15.484
+The density then factorises into a product of independent one-dimensional
+
+92
+00:05:15.484 --> 00:05:16.124
+Gaussians.
+
+93
+00:05:16.124 --> 00:05:19.836
+The eigenvectors have completely removed the correlations.
+
+94
+00:05:19.836 --> 00:05:24.572
+This also shows that the covariance must have positive eigenvalues for the
+
+95
+00:05:24.572 --> 00:05:25.980
+density to make sense.
+
+96
+00:05:27.500 --> 00:05:30.002
+Its moments confirm the parameter names:
+
+97
+00:05:30.002 --> 00:05:33.068
+the mean of x is mu, and its covariance is sigma.
+
+98
+00:05:33.568 --> 00:05:38.055
+A general covariance matrix allows ellipses at any orientation.
+
+99
+00:05:38.055 --> 00:05:42.257
+A diagonal covariance gives ellipses aligned with the axes.
+
+100
+00:05:42.257 --> 00:05:47.883
+And a covariance proportional to the identity, called isotropic, gives circles.
+
+101
+00:05:48.383 --> 00:05:50.533
+The number of parameters matters.
+
+102
+00:05:50.533 --> 00:05:55.810
+In a thousand dimensions, a general Gaussian has about half a million parameters,
+
+103
+00:05:55.810 --> 00:06:00.696
+a diagonal one has two thousand, and an isotropic one just over a thousand.
+
+104
+00:06:00.696 --> 00:06:04.084
+The general form grows quadratically with dimension.
+
+105
+00:06:04.584 --> 00:06:06.877
+The Gaussian has another limitation:
+
+106
+00:06:06.877 --> 00:06:11.525
+it is unimodal, with a single peak, so it cannot represent data that form
+
+107
+00:06:11.525 --> 00:06:12.608
+several clusters.
+
+108
+00:06:12.608 --> 00:06:17.448
+Latent variables, mixtures and deep networks will all help us overcome this.
+
+109
+00:06:18.967 --> 00:06:23.827
+Split the variables into two groups, x a and x b, and partition the mean
+
+110
+00:06:23.827 --> 00:06:25.919
+and covariance in the same way.
+
+111
+00:06:25.919 --> 00:06:28.012
+What happens if we observe x b?
+
+112
+00:06:28.512 --> 00:06:31.609
+Fixing x b slices through the joint density.
+
+113
+00:06:31.609 --> 00:06:36.608
+The slice, renormalised, is the conditional distribution of x a, and it
+
+114
+00:06:36.608 --> 00:06:37.875
+is again Gaussian.
+
+115
+00:06:37.875 --> 00:06:40.339
+Its mean shifts as the slice moves.
+
+116
+00:06:40.839 --> 00:06:45.264
+The conditional mean is a linear function of x b, which is exactly linear
+
+117
+00:06:45.264 --> 00:06:49.811
+regression, while the conditional covariance does not depend on x b at all.
+
+118
+00:06:49.811 --> 00:06:54.357
+The derivation uses a technique called completing the square, and the Schur
+
+119
+00:06:54.357 --> 00:06:56.600
+complement of the partitioned matrix.
+
+120
+00:06:57.100 --> 00:07:02.030
+If instead we integrate x b out, we get the marginal distribution of x a.
+
+121
+00:07:02.030 --> 00:07:07.230
+It is also Gaussian, and its mean and covariance are simply the corresponding
+
+122
+00:07:07.230 --> 00:07:07.703
+blocks.
+
+123
+00:07:09.233 --> 00:07:14.065
+A particularly useful case combines a Gaussian prior on x with a Gaussian
+
+124
+00:07:14.065 --> 00:07:17.639
+likelihood for y whose mean is a linear function of x.
+
+125
+00:07:18.139 --> 00:07:20.086
+Then everything stays Gaussian.
+
+126
+00:07:20.086 --> 00:07:24.609
+The marginal distribution of y is Gaussian, with a mean given by mapping
+
+127
+00:07:24.609 --> 00:07:29.131
+the prior mean, and a covariance that adds the noise to the mapped prior
+
+128
+00:07:29.131 --> 00:07:29.822
+covariance.
+
+129
+00:07:30.322 --> 00:07:35.172
+And the posterior over x, given y, is Gaussian too, with a closed-form mean
+
+130
+00:07:35.172 --> 00:07:36.142
+and covariance.
+
+131
+00:07:36.142 --> 00:07:38.858
+In one dimension the picture is intuitive:
+
+132
+00:07:38.858 --> 00:07:43.708
+the posterior sits between the prior and the observation, weighted by their
+
+133
+00:07:43.708 --> 00:07:46.489
+precisions, and it is narrower than either.
+
+134
+00:07:46.989 --> 00:07:49.819
+These formulas come back again and again:
+
+135
+00:07:49.819 --> 00:07:55.065
+in Bayesian regression, probabilistic PCA, Kalman filters and even diffusion
+
+136
+00:07:55.065 --> 00:07:55.548
+models.
+
+137
+00:07:57.067 --> 00:08:01.998
+Fitting a multivariate Gaussian by maximum likelihood gives the multivariate
+
+138
+00:08:01.998 --> 00:08:03.880
+versions of familiar results:
+
+139
+00:08:03.880 --> 00:08:06.670
+the sample mean, and the sample covariance.
+
+140
+00:08:06.670 --> 00:08:11.277
+The data enter only through the sum of the vectors and the sum of their
+
+141
+00:08:11.277 --> 00:08:12.250
+outer products.
+
+142
+00:08:12.250 --> 00:08:16.857
+As in one dimension, the covariance estimate is biased by a factor of N
+
+143
+00:08:16.857 --> 00:08:17.960
+minus one over N.
+
+144
+00:08:18.460 --> 00:08:22.687
+The mean can also be computed sequentially, one point at a time.
+
+145
+00:08:22.687 --> 00:08:27.444
+Each new point nudges the previous estimate towards itself, by a step of
+
+146
+00:08:27.444 --> 00:08:30.416
+one over N, which shrinks as data accumulate.
+
+147
+00:08:30.416 --> 00:08:35.239
+Data can be discarded once used, which suits very large or streaming data
+
+148
+00:08:35.239 --> 00:08:35.569
+sets.
+
+149
+00:08:36.069 --> 00:08:41.537
+This is a special case of a general procedure called the Robbins-Monro algorithm,
+
+150
+00:08:41.537 --> 00:08:44.844
+a direct ancestor of stochastic gradient descent.
+
+151
+00:08:46.367 --> 00:08:50.161
+Real data often form several clumps, like these two clusters.
+
+152
+00:08:50.661 --> 00:08:55.163
+A single Gaussian, fitted by maximum likelihood, places one broad ellipse
+
+153
+00:08:55.163 --> 00:08:58.555
+over both clusters and misses the structure completely.
+
+154
+00:08:59.055 --> 00:09:01.156
+A much better model is a mixture:
+
+155
+00:09:01.156 --> 00:09:06.187
+a weighted sum of K Gaussian components, each with its own mean and covariance.
+
+156
+00:09:06.187 --> 00:09:10.708
+The weights, called mixing coefficients, are non-negative and add up to
+
+157
+00:09:10.708 --> 00:09:10.963
+one.
+
+158
+00:09:10.963 --> 00:09:15.993
+Here an iterative algorithm adjusts two components until they fit the clusters.
+
+159
+00:09:16.494 --> 00:09:21.238
+For each point, the responsibility of a component is the posterior probability
+
+160
+00:09:21.238 --> 00:09:25.069
+that this component generated it, computed with Bayes' theorem.
+
+161
+00:09:25.069 --> 00:09:28.232
+The colour of each point shows its responsibilities.
+
+162
+00:09:28.732 --> 00:09:33.212
+With enough components, a mixture can approximate almost any density.
+
+163
+00:09:33.212 --> 00:09:38.146
+But the log-likelihood contains the log of a sum, so there is no closed-form
+
+164
+00:09:38.146 --> 00:09:38.730
+solution.
+
+165
+00:09:38.730 --> 00:09:43.470
+We need iterative methods such as the expectation-maximisation algorithm,
+
+166
+00:09:43.470 --> 00:09:45.223
+covered in chapter fifteen.
+
+167
+00:09:46.733 --> 00:09:49.350
+In one dimension the idea is easy to see.
+
+168
+00:09:49.350 --> 00:09:54.200
+Each dashed curve is a Gaussian component, scaled by its mixing coefficient.
+
+169
+00:09:54.700 --> 00:09:58.944
+Adding them up gives the red mixture density, which has several peaks and
+
+170
+00:09:58.944 --> 00:10:02.316
+an asymmetric shape that no single Gaussian could produce.
+
+171
+00:10:02.816 --> 00:10:07.288
+This principle, building complicated distributions from simple parts, recurs
+
+172
+00:10:07.288 --> 00:10:08.583
+throughout the course.
+
+173
+00:10:10.100 --> 00:10:11.936
+Some variables are periodic:
+
+174
+00:10:11.936 --> 00:10:14.625
+angles, wind directions, the time of day.
+
+175
+00:10:14.625 --> 00:10:19.346
+Zero degrees and three hundred and sixty degrees are the same direction.
+
+176
+00:10:19.346 --> 00:10:23.412
+Here are seven measured directions, all clustered around zero.
+
+177
+00:10:23.912 --> 00:10:28.268
+Naively averaging the numbers gives a result near one hundred and ninety
+
+178
+00:10:28.268 --> 00:10:31.233
+degrees, pointing in exactly the wrong direction.
+
+179
+00:10:31.233 --> 00:10:34.621
+The answer depends on where we happen to put the origin.
+
+180
+00:10:35.121 --> 00:10:39.844
+The fix is to treat each angle as a unit vector, average the vectors, and
+
+181
+00:10:39.844 --> 00:10:41.979
+read off the angle of the result.
+
+182
+00:10:41.979 --> 00:10:44.697
+This is invariant to the choice of origin.
+
+183
+00:10:45.197 --> 00:10:50.549
+The natural distribution for a periodic variable is the von Mises distribution.
+
+184
+00:10:50.549 --> 00:10:55.428
+It can be derived by conditioning a two-dimensional Gaussian on the unit
+
+185
+00:10:55.428 --> 00:10:55.902
+circle.
+
+186
+00:10:55.902 --> 00:11:00.780
+Theta zero is the mean direction and m is the concentration, which plays
+
+187
+00:11:00.780 --> 00:11:02.407
+the role of a precision.
+
+188
+00:11:02.407 --> 00:11:04.439
+Larger m means a sharper peak.
+
+189
+00:11:04.939 --> 00:11:09.336
+Maximum likelihood gives the vector average for the mean direction, and
+
+190
+00:11:09.336 --> 00:11:14.043
+the concentration is found by solving an equation involving Bessel functions
+
+191
+00:11:14.043 --> 00:11:14.786
+numerically.
+
+192
+00:11:16.300 --> 00:11:20.327
+Most of the distributions we have met belong to one family.
+
+193
+00:11:20.327 --> 00:11:23.671
+An exponential family distribution has this form:
+
+194
+00:11:23.671 --> 00:11:28.518
+a function of x, times a normalising function of the natural parameters
+
+195
+00:11:28.518 --> 00:11:33.500
+eta, times the exponential of eta transposed times a vector function u of
+
+196
+00:11:33.500 --> 00:11:33.637
+x.
+
+197
+00:11:34.137 --> 00:11:37.945
+The Bernoulli fits this form with eta equal to the log odds.
+
+198
+00:11:37.945 --> 00:11:42.959
+Inverting that relationship gives mu as the logistic sigmoid of eta, a function
+
+199
+00:11:42.959 --> 00:11:44.419
+we will use constantly.
+
+200
+00:11:44.919 --> 00:11:49.188
+For the multinomial, the same steps produce the softmax function, which
+
+201
+00:11:49.188 --> 00:11:52.194
+turns a vector of real numbers into probabilities.
+
+202
+00:11:52.694 --> 00:11:57.502
+The Gaussian is also a member, with natural parameters built from the mean
+
+203
+00:11:57.502 --> 00:12:01.336
+and the precision, and with u of x made of x and x squared.
+
+204
+00:12:01.336 --> 00:12:06.859
+Many others belong too, such as the Poisson, gamma, beta and von Mises distributions.
+
+205
+00:12:07.358 --> 00:12:12.442
+So the sigmoid and softmax functions that sit at the output of neural classifiers
+
+206
+00:12:12.442 --> 00:12:14.073
+are not arbitrary choices:
+
+207
+00:12:14.073 --> 00:12:17.022
+they come directly from the exponential family.
+
+208
+00:12:18.533 --> 00:12:22.852
+Exponential family distributions share a remarkable property.
+
+209
+00:12:22.852 --> 00:12:28.019
+Differentiating the normalisation condition shows that minus the gradient
+
+210
+00:12:28.019 --> 00:12:31.205
+of log g equals the expected value of u of x.
+
+211
+00:12:31.705 --> 00:12:36.714
+Setting the derivative of the log-likelihood to zero then gives a general
+
+212
+00:12:36.714 --> 00:12:38.703
+maximum likelihood condition:
+
+213
+00:12:38.703 --> 00:12:43.781
+minus the gradient of log g, at the solution, equals the average of u over
+
+214
+00:12:43.781 --> 00:12:44.398
+the data.
+
+215
+00:12:44.898 --> 00:12:48.050
+So the data enter only through the sum of u of x n.
+
+216
+00:12:48.050 --> 00:12:52.686
+For a Gaussian, that is the sum of the values and the sum of their squares.
+
+217
+00:12:52.686 --> 00:12:56.333
+Once we have these, the data themselves can be thrown away.
+
+218
+00:12:56.833 --> 00:12:59.607
+These sums are called sufficient statistics.
+
+219
+00:12:59.607 --> 00:13:04.083
+And as the number of data points grows, the average approaches the true
+
+220
+00:13:04.083 --> 00:13:09.064
+expectation, so the maximum likelihood estimate approaches the true parameters.
+
+221
+00:13:10.567 --> 00:13:12.699
+Now the nonparametric approach.
+
+222
+00:13:12.699 --> 00:13:15.932
+The simplest density estimate is the histogram:
+
+223
+00:13:15.932 --> 00:13:20.816
+divide x into bins, count the points in each, and divide by N times the
+
+224
+00:13:20.816 --> 00:13:21.504
+bin width.
+
+225
+00:13:22.004 --> 00:13:24.143
+The bin width controls the result.
+
+226
+00:13:24.143 --> 00:13:27.163
+Too narrow, and the estimate is spiky and noisy.
+
+227
+00:13:27.163 --> 00:13:29.868
+About right, and it captures the two bumps.
+
+228
+00:13:29.868 --> 00:13:32.322
+Too wide, and it smears everything out.
+
+229
+00:13:32.822 --> 00:13:37.254
+So the bin width acts as a smoothing parameter, our familiar trade-off between
+
+230
+00:13:37.254 --> 00:13:38.732
+flexibility and stability.
+
+231
+00:13:39.232 --> 00:13:41.093
+But histograms scale terribly.
+
+232
+00:13:41.093 --> 00:13:45.934
+With ten bins per dimension, one dimension needs ten bins, two need a hundred,
+
+233
+00:13:45.934 --> 00:13:50.589
+three need a thousand, and a hundred dimensions would need ten to the power
+
+234
+00:13:50.589 --> 00:13:51.333
+one hundred.
+
+235
+00:13:51.333 --> 00:13:53.568
+This is the curse of dimensionality.
+
+236
+00:13:54.068 --> 00:13:57.250
+A better idea is to estimate density locally.
+
+237
+00:13:57.250 --> 00:14:02.766
+Take a small region around x with volume V, containing K of the N data points.
+
+238
+00:14:02.766 --> 00:14:05.524
+Then the density is roughly K over N V.
+
+239
+00:14:05.524 --> 00:14:10.758
+We can fix V and count K, which leads to kernel methods, or fix K and find
+
+240
+00:14:10.758 --> 00:14:13.374
+V, which leads to nearest neighbours.
+
+241
+00:14:14.900 --> 00:14:19.238
+In kernel density estimation, we place a small bump, the kernel, on every
+
+242
+00:14:19.238 --> 00:14:19.892
+data point.
+
+243
+00:14:20.392 --> 00:14:25.195
+Using a Gaussian kernel of width h, the density estimate is simply the average
+
+244
+00:14:25.195 --> 00:14:26.365
+of all these bumps.
+
+245
+00:14:26.865 --> 00:14:29.313
+The width h is the smoothing parameter.
+
+246
+00:14:29.313 --> 00:14:32.639
+Make it small, and every point becomes its own spike.
+
+247
+00:14:32.639 --> 00:14:35.713
+Make it large, and the structure is blurred away.
+
+248
+00:14:35.713 --> 00:14:37.973
+A moderate value captures the shape.
+
+249
+00:14:38.473 --> 00:14:40.909
+Kernel methods need no training at all.
+
+250
+00:14:40.909 --> 00:14:45.532
+But every data point must be stored, and evaluating the density costs time
+
+251
+00:14:45.532 --> 00:14:48.094
+that grows with the size of the data set.
+
+252
+00:14:49.600 --> 00:14:52.950
+The second strategy fixes the number of points, K.
+
+253
+00:14:52.950 --> 00:14:57.909
+Around any location, we grow a sphere until it contains K data points, and
+
+254
+00:14:57.909 --> 00:15:00.522
+use its volume in the density estimate.
+
+255
+00:15:01.022 --> 00:15:03.154
+The sphere automatically adapts:
+
+256
+00:15:03.154 --> 00:15:06.884
+small where data are dense, large where they are sparse.
+
+257
+00:15:06.884 --> 00:15:09.082
+K is now the smoothing parameter.
+
+258
+00:15:09.082 --> 00:15:09.815
+One caveat:
+
+259
+00:15:09.815 --> 00:15:15.077
+the result is not a true density, because its integral over all space diverges.
+
+260
+00:15:15.577 --> 00:15:17.679
+The same idea gives a classifier.
+
+261
+00:15:17.679 --> 00:15:22.328
+Applying Bayes' theorem to the local counts, the posterior probability of
+
+262
+00:15:22.328 --> 00:15:26.850
+each class is just the fraction of the K nearest neighbours that belong
+
+263
+00:15:26.850 --> 00:15:27.232
+to it.
+
+264
+00:15:27.232 --> 00:15:29.270
+So we classify by majority vote.
+
+265
+00:15:29.770 --> 00:15:31.735
+Here are the decision regions.
+
+266
+00:15:31.735 --> 00:15:36.450
+With K equal to one, the boundary is jagged and follows every individual
+
+267
+00:15:36.450 --> 00:15:36.843
+point.
+
+268
+00:15:36.843 --> 00:15:39.135
+With a larger K, it becomes smooth.
+
+269
+00:15:39.635 --> 00:15:43.149
+With K equal to one, this is the nearest-neighbour rule.
+
+270
+00:15:43.149 --> 00:15:47.668
+Remarkably, with unlimited data, its error rate is never more than twice
+
+271
+00:15:47.668 --> 00:15:49.299
+the best achievable error.
+
+272
+00:15:49.799 --> 00:15:54.437
+But nonparametric methods must store all the data and scale badly to high
+
+273
+00:15:54.437 --> 00:15:55.135
+dimensions.
+
+274
+00:15:55.135 --> 00:15:57.549
+Deep learning takes a different route:
+
+275
+00:15:57.549 --> 00:16:01.234
+parametric models that are nonetheless extremely flexible.
+
+276
+00:16:02.767 --> 00:16:03.767
+Let us recap.
+
+277
+00:16:04.267 --> 00:16:08.750
+We met the Bernoulli, binomial and multinomial distributions for discrete
+
+278
+00:16:08.750 --> 00:16:11.514
+data, and explored the multivariate Gaussian:
+
+279
+00:16:11.514 --> 00:16:16.181
+its elliptical geometry, its Gaussian conditionals and marginals, and Bayes'
+
+280
+00:16:16.181 --> 00:16:18.331
+theorem for linear-Gaussian models.
+
+281
+00:16:18.331 --> 00:16:23.121
+Mixtures add multiple peaks, the von Mises handles angles, and the exponential
+
+282
+00:16:23.121 --> 00:16:27.236
+family ties everything together, giving us the sigmoid and softmax.
+
+283
+00:16:27.236 --> 00:16:31.781
+Finally, nonparametric methods let the data shape the density, at a price.
+
+284
+00:16:32.281 --> 00:16:35.805
+Next, we put these tools to work in our first real models:
+
+285
+00:16:35.805 --> 00:16:38.052
+single-layer networks for regression.
+
+286
+00:16:39.567 --> 00:16:41.764
+Before moving on, try these questions.
+
+287
+00:16:42.264 --> 00:16:42.526
+One.
+
+288
+00:16:42.526 --> 00:16:47.498
+Derive the maximum likelihood estimate of mu for the Bernoulli distribution.
+
+289
+00:16:47.998 --> 00:16:48.229
+Two.
+
+290
+00:16:48.229 --> 00:16:52.611
+How many free parameters does a full-covariance Gaussian have in one hundred
+
+291
+00:16:52.611 --> 00:16:53.246
+dimensions?
+
+292
+00:16:53.746 --> 00:16:54.102
+Three.
+
+293
+00:16:54.102 --> 00:16:58.618
+Why is the conditional mean of a Gaussian a linear function of the variables
+
+294
+00:16:58.618 --> 00:16:59.569
+we condition on?
+
+295
+00:17:00.069 --> 00:17:00.384
+Four.
+
+296
+00:17:00.384 --> 00:17:04.223
+Why does averaging angles directly fail, and what is the fix?
+
+297
+00:17:04.723 --> 00:17:05.268
+And five.
+
+298
+00:17:05.268 --> 00:17:09.567
+Which quantity is held fixed in kernel density estimation, and which in
+
+299
+00:17:09.567 --> 00:17:10.718
+nearest neighbours?
+
+300
+00:17:11.218 --> 00:17:15.068
+Pause the video, work through your answers, and then continue to Chapter
+
+301
+00:17:15.068 --> 00:17:15.335
+Four.

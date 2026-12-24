@@ -1,0 +1,961 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:01.937
+Welcome to Chapter One:
+
+2
+00:00:01.937 --> 00:00:03.623
+The Deep Learning Revolution.
+
+3
+00:00:04.123 --> 00:00:06.724
+In this lecture we answer three questions.
+
+4
+00:00:06.724 --> 00:00:07.095
+First:
+
+5
+00:00:07.095 --> 00:00:10.625
+what is deep learning, and why has it become so powerful?
+
+6
+00:00:11.125 --> 00:00:11.483
+Second:
+
+7
+00:00:11.483 --> 00:00:14.559
+what does it actually mean for a machine to learn from data?
+
+8
+00:00:15.059 --> 00:00:15.600
+And third:
+
+9
+00:00:15.600 --> 00:00:19.003
+how do we stop a model from simply memorising what it has seen?
+
+10
+00:00:19.503 --> 00:00:23.911
+We will build all of the core ideas from one small example, and by the end
+
+11
+00:00:23.911 --> 00:00:27.723
+you will have the vocabulary that every later chapter relies on.
+
+12
+00:00:29.233 --> 00:00:33.567
+Imagine building a system that looks at a photograph of a skin lesion and
+
+13
+00:00:33.567 --> 00:00:36.060
+decides whether it is malignant or benign.
+
+14
+00:00:36.560 --> 00:00:40.047
+The traditional approach is to write the rules by hand.
+
+15
+00:00:40.047 --> 00:00:42.711
+But what exactly makes a lesion dangerous?
+
+16
+00:00:42.711 --> 00:00:44.993
+Its colour, its border, its texture?
+
+17
+00:00:44.993 --> 00:00:48.037
+The rules quickly become impossible to pin down.
+
+18
+00:00:48.537 --> 00:00:51.218
+Machine learning turns the problem around.
+
+19
+00:00:51.218 --> 00:00:54.155
+Instead of writing rules, we collect examples:
+
+20
+00:00:54.155 --> 00:00:57.475
+thousands of images, each one labelled by an expert.
+
+21
+00:00:57.975 --> 00:01:02.306
+A model is a function with many adjustable numbers, called parameters, or
+
+22
+00:01:02.306 --> 00:01:02.780
+weights.
+
+23
+00:01:02.780 --> 00:01:07.052
+Training means tuning those weights until the model's outputs agree with
+
+24
+00:01:07.052 --> 00:01:08.892
+the labels in the training set.
+
+25
+00:01:09.392 --> 00:01:12.920
+But agreeing with the training set is not the real goal.
+
+26
+00:01:12.920 --> 00:01:14.874
+What matters is generalisation:
+
+27
+00:01:14.874 --> 00:01:19.159
+making good predictions on new images that the model has never seen.
+
+28
+00:01:19.659 --> 00:01:24.211
+Deep learning is machine learning with neural networks that have many layers
+
+29
+00:01:24.211 --> 00:01:25.529
+of learned processing.
+
+30
+00:01:25.529 --> 00:01:29.422
+Given enough data and compute, it turns examples into capability.
+
+31
+00:01:30.933 --> 00:01:34.238
+Most applications fall into one of three learning paradigms.
+
+32
+00:01:34.738 --> 00:01:39.370
+In supervised learning, every training input comes paired with a target.
+
+33
+00:01:39.370 --> 00:01:44.259
+If the target is a category, such as malignant or benign, the task is called
+
+34
+00:01:44.259 --> 00:01:45.224
+classification.
+
+35
+00:01:45.224 --> 00:01:49.792
+If the target is a continuous number, such as a price or a position, it
+
+36
+00:01:49.792 --> 00:01:51.143
+is called regression.
+
+37
+00:01:51.643 --> 00:01:56.522
+Predicting the three-dimensional shape of a protein from its chain of amino
+
+38
+00:01:56.522 --> 00:01:59.840
+acids is a striking example of supervised learning:
+
+39
+00:01:59.840 --> 00:02:03.483
+a scientific problem that resisted solution for decades.
+
+40
+00:02:03.983 --> 00:02:07.240
+In unsupervised learning there are no labels at all.
+
+41
+00:02:07.240 --> 00:02:11.938
+A generative model learns the distribution of the data itself, and can then
+
+42
+00:02:11.938 --> 00:02:16.386
+produce brand new samples, such as realistic faces of people who do not
+
+43
+00:02:16.386 --> 00:02:16.762
+exist.
+
+44
+00:02:17.262 --> 00:02:21.911
+Self-supervised learning sits in between, because the data supplies its
+
+45
+00:02:21.911 --> 00:02:22.697
+own targets.
+
+46
+00:02:22.697 --> 00:02:27.804
+A large language model is trained to predict the next word across vast amounts
+
+47
+00:02:27.804 --> 00:02:28.328
+of text.
+
+48
+00:02:28.328 --> 00:02:31.406
+By generating one word at a time, it can write.
+
+49
+00:02:31.906 --> 00:02:34.364
+These look like very different problems.
+
+50
+00:02:34.364 --> 00:02:36.331
+But they share a single toolkit:
+
+51
+00:02:36.331 --> 00:02:40.572
+a neural network, an error function, and gradient-based optimisation.
+
+52
+00:02:42.100 --> 00:02:46.238
+To make these ideas concrete, we will work through one small problem in
+
+53
+00:02:46.238 --> 00:02:47.113
+careful detail.
+
+54
+00:02:47.613 --> 00:02:50.097
+Here is a hidden function, a sine wave.
+
+55
+00:02:50.097 --> 00:02:54.620
+We create ten training points by evaluating it at evenly spaced inputs,
+
+56
+00:02:54.620 --> 00:02:57.486
+and adding random Gaussian noise to each one.
+
+57
+00:02:57.986 --> 00:02:59.939
+Now we hide the green curve.
+
+58
+00:02:59.939 --> 00:03:02.798
+This is all the learner ever gets to see:
+
+59
+00:03:02.798 --> 00:03:06.425
+ten noisy pairs, inputs x sub n and targets t sub n.
+
+60
+00:03:06.925 --> 00:03:10.471
+Our goal is to predict the target for a brand new input.
+
+61
+00:03:10.471 --> 00:03:12.117
+Two things make this hard.
+
+62
+00:03:12.117 --> 00:03:16.803
+We only have a finite sample, and every observation is corrupted by noise.
+
+63
+00:03:17.303 --> 00:03:21.939
+So uncertainty is unavoidable, which is why probability theory, the subject
+
+64
+00:03:21.939 --> 00:03:25.278
+of the next chapter, sits underneath everything we do.
+
+65
+00:03:26.800 --> 00:03:29.881
+We will fit the data using a polynomial of order M.
+
+66
+00:03:30.381 --> 00:03:34.946
+The model, y of x and w, is a weighted sum of powers of x.
+
+67
+00:03:34.946 --> 00:03:40.298
+The numbers w zero, w one, up to w M, are the weights we will learn.
+
+68
+00:03:40.798 --> 00:03:43.779
+Think of each power of x as a fixed feature.
+
+69
+00:03:43.779 --> 00:03:45.608
+One, x, x squared, x cubed.
+
+70
+00:03:45.608 --> 00:03:48.385
+Each feature is a curve in its own right.
+
+71
+00:03:48.885 --> 00:03:52.261
+The model scales each feature by its weight and adds them up.
+
+72
+00:03:52.261 --> 00:03:56.135
+Change the weights, and the sum takes on a completely different shape.
+
+73
+00:03:56.635 --> 00:03:58.318
+Notice something important.
+
+74
+00:03:58.318 --> 00:04:02.121
+The model is nonlinear in x, but it is linear in the weights.
+
+75
+00:04:02.121 --> 00:04:06.111
+The derivative with respect to each weight is just a power of x.
+
+76
+00:04:06.111 --> 00:04:10.662
+That is why we call it a linear model, and it is why fitting it turns out
+
+77
+00:04:10.662 --> 00:04:11.348
+to be easy.
+
+78
+00:04:11.848 --> 00:04:14.835
+The price is that the features are fixed in advance.
+
+79
+00:04:14.835 --> 00:04:19.144
+Deep networks remove that restriction by learning their features from data.
+
+80
+00:04:20.667 --> 00:04:22.251
+How do we choose the weights?
+
+81
+00:04:22.251 --> 00:04:26.075
+We need a single number that tells us how badly a curve fits the data.
+
+82
+00:04:26.575 --> 00:04:30.284
+For each training point, measure the vertical gap between the curve and
+
+83
+00:04:30.284 --> 00:04:30.859
+the target.
+
+84
+00:04:31.359 --> 00:04:33.701
+Square each gap, and add them all up.
+
+85
+00:04:33.701 --> 00:04:37.183
+Half of that total is the sum-of-squares error, E of w.
+
+86
+00:04:37.683 --> 00:04:39.478
+Squaring has useful effects.
+
+87
+00:04:39.478 --> 00:04:41.274
+The error is never negative.
+
+88
+00:04:41.274 --> 00:04:44.544
+Large misses are punished far more than small ones.
+
+89
+00:04:44.544 --> 00:04:49.032
+And it is zero only when the curve passes exactly through every point.
+
+90
+00:04:49.532 --> 00:04:54.292
+Because the model is linear in the weights, E is a quadratic function of
+
+91
+00:04:54.292 --> 00:04:54.424
+w.
+
+92
+00:04:54.424 --> 00:04:59.250
+A quadratic bowl has exactly one lowest point, so the best weights can be
+
+93
+00:04:59.250 --> 00:05:02.226
+found in closed form, or by rolling downhill.
+
+94
+00:05:02.726 --> 00:05:06.540
+Watch the curve settle into place as the weights move to the bottom of the
+
+95
+00:05:06.540 --> 00:05:06.798
+bowl.
+
+96
+00:05:08.300 --> 00:05:10.880
+So the weights come from minimising the error.
+
+97
+00:05:10.880 --> 00:05:14.188
+But we still have to choose the order of the polynomial, M.
+
+98
+00:05:14.688 --> 00:05:17.838
+With M equal to zero, the model is a flat line.
+
+99
+00:05:17.838 --> 00:05:20.050
+It cannot follow the data at all.
+
+100
+00:05:20.550 --> 00:05:23.275
+With M equal to one, we get a straight line.
+
+101
+00:05:23.275 --> 00:05:25.256
+Better, but still far too rigid.
+
+102
+00:05:25.256 --> 00:05:27.237
+Both of these are under-fitting.
+
+103
+00:05:27.737 --> 00:05:32.344
+With M equal to three, the curve captures the shape of the hidden sine wave
+
+104
+00:05:32.344 --> 00:05:33.326
+remarkably well.
+
+105
+00:05:33.826 --> 00:05:38.695
+And with M equal to nine, the curve passes exactly through all ten points,
+
+106
+00:05:38.695 --> 00:05:40.668
+so the training error is zero.
+
+107
+00:05:40.668 --> 00:05:43.300
+Yet between the points it swings wildly.
+
+108
+00:05:43.300 --> 00:05:44.681
+This is over-fitting.
+
+109
+00:05:45.181 --> 00:05:49.981
+Choosing M is our first example of model selection, and it raises a puzzle.
+
+110
+00:05:49.981 --> 00:05:52.349
+How can a perfect fit be a bad model?
+
+111
+00:05:53.867 --> 00:05:57.884
+To resolve the puzzle, we need to measure what we actually care about:
+
+112
+00:05:57.884 --> 00:05:59.261
+performance on new data.
+
+113
+00:05:59.761 --> 00:06:04.301
+So we generate a separate test set of one hundred fresh points from exactly
+
+114
+00:06:04.301 --> 00:06:05.329
+the same process.
+
+115
+00:06:05.829 --> 00:06:10.300
+We compare training and test performance using the root-mean-square error.
+
+116
+00:06:10.300 --> 00:06:14.771
+Dividing by N lets us compare data sets of different sizes, and the square
+
+117
+00:06:14.771 --> 00:06:18.275
+root puts the error back on the same scale as the targets.
+
+118
+00:06:18.775 --> 00:06:23.327
+As M grows, the training error falls steadily, all the way to zero at M
+
+119
+00:06:23.327 --> 00:06:24.096
+equals nine.
+
+120
+00:06:24.096 --> 00:06:27.046
+The test error falls at first, then shoots up.
+
+121
+00:06:27.046 --> 00:06:31.085
+The gap between these two curves is over-fitting, made visible.
+
+122
+00:06:31.585 --> 00:06:33.575
+Now look at the fitted weights.
+
+123
+00:06:33.575 --> 00:06:35.822
+For M equals three they are modest.
+
+124
+00:06:35.822 --> 00:06:40.445
+For M equals nine they explode into huge numbers with alternating signs,
+
+125
+00:06:40.445 --> 00:06:45.069
+finely tuned to cancel each other, so that the curve threads every noisy
+
+126
+00:06:45.069 --> 00:06:45.454
+point.
+
+127
+00:06:45.954 --> 00:06:49.260
+The flexible model has learned the noise rather than the signal.
+
+128
+00:06:50.767 --> 00:06:54.390
+Now keep M at nine, but increase the amount of training data.
+
+129
+00:06:54.890 --> 00:06:57.372
+With fifteen points, the curve is still wobbly.
+
+130
+00:06:57.872 --> 00:07:02.443
+With a hundred points, the very same ninth-order polynomial gives a smooth
+
+131
+00:07:02.443 --> 00:07:04.976
+curve that follows the sine wave closely.
+
+132
+00:07:05.476 --> 00:07:09.508
+So the right model complexity depends on how much data we have.
+
+133
+00:07:09.508 --> 00:07:13.028
+Larger data sets make more flexible models safe to use.
+
+134
+00:07:13.528 --> 00:07:18.099
+An old rule of thumb said you need several data points for every parameter.
+
+135
+00:07:18.099 --> 00:07:22.488
+As we will see, that rule is a poor guide for deep networks, which often
+
+136
+00:07:22.488 --> 00:07:26.389
+have more parameters than data points and still generalise well.
+
+137
+00:07:27.900 --> 00:07:30.707
+Collecting more data is not always possible.
+
+138
+00:07:30.707 --> 00:07:34.215
+A second remedy is to change the error function itself.
+
+139
+00:07:34.715 --> 00:07:37.189
+We add a penalty on the size of the weights:
+
+140
+00:07:37.189 --> 00:07:40.731
+lambda over two, times the squared length of the weight vector.
+
+141
+00:07:41.231 --> 00:07:43.314
+Large weights now come at a cost.
+
+142
+00:07:43.314 --> 00:07:47.797
+The model can still use them, but only if they reduce the data error by
+
+143
+00:07:47.797 --> 00:07:49.628
+enough to pay for themselves.
+
+144
+00:07:49.628 --> 00:07:52.533
+In statistics this is called ridge regression.
+
+145
+00:07:52.533 --> 00:07:55.374
+In neural networks it is called weight decay.
+
+146
+00:07:55.874 --> 00:07:58.061
+Here is the ninth-order model again.
+
+147
+00:07:58.061 --> 00:08:02.555
+As we increase lambda, the wild oscillations are suppressed, and the curve
+
+148
+00:08:02.555 --> 00:08:04.680
+settles close to the true function.
+
+149
+00:08:05.180 --> 00:08:08.343
+Push lambda too far, though, and the penalty dominates.
+
+150
+00:08:08.343 --> 00:08:12.138
+The weights are squeezed towards zero, and the curve flattens out.
+
+151
+00:08:12.138 --> 00:08:14.841
+We have swapped over-fitting for under-fitting.
+
+152
+00:08:15.341 --> 00:08:19.747
+Plotting the training and test errors against the logarithm of lambda shows
+
+153
+00:08:19.747 --> 00:08:20.569
+the trade-off.
+
+154
+00:08:20.569 --> 00:08:24.916
+Lambda now controls the effective complexity of the model, even though the
+
+155
+00:08:24.916 --> 00:08:26.796
+number of weights never changed.
+
+156
+00:08:28.300 --> 00:08:30.227
+M and lambda are hyperparameters.
+
+157
+00:08:30.227 --> 00:08:34.372
+They stay fixed while the weights are trained, so we cannot choose them
+
+158
+00:08:34.372 --> 00:08:38.808
+by minimising the training error, which would always prefer the most complex
+
+159
+00:08:38.808 --> 00:08:39.159
+model.
+
+160
+00:08:39.659 --> 00:08:44.078
+The standard approach is to hold out part of the data as a validation set.
+
+161
+00:08:44.078 --> 00:08:48.318
+We train on the rest, compare candidate settings on the validation set,
+
+162
+00:08:48.318 --> 00:08:52.260
+and keep a separate test set, untouched, for the final assessment.
+
+163
+00:08:52.760 --> 00:08:56.731
+When data are scarce, holding out a large chunk is wasteful.
+
+164
+00:08:56.731 --> 00:09:00.305
+S-fold cross-validation splits the data into S groups.
+
+165
+00:09:00.305 --> 00:09:05.004
+We train on S minus one of them, evaluate on the group left out, rotate
+
+166
+00:09:05.004 --> 00:09:07.983
+through every group, and average the results.
+
+167
+00:09:08.483 --> 00:09:11.917
+The extreme case, where S equals N, is called leave-one-out.
+
+168
+00:09:12.417 --> 00:09:17.833
+The cost is that training must be repeated S times, and with several hyperparameters,
+
+169
+00:09:17.833 --> 00:09:21.529
+the number of combinations to explore grows exponentially.
+
+170
+00:09:21.529 --> 00:09:26.180
+Large neural networks therefore rely on cheaper strategies, which we will
+
+171
+00:09:26.180 --> 00:09:26.881
+meet later.
+
+172
+00:09:28.400 --> 00:09:30.539
+Where did neural networks come from?
+
+173
+00:09:30.539 --> 00:09:32.857
+The original inspiration was the brain:
+
+174
+00:09:32.857 --> 00:09:37.433
+around one hundred billion neurons, each linked through synapses to thousands
+
+175
+00:09:37.433 --> 00:09:40.880
+of others, with synapse strengths that change as we learn.
+
+176
+00:09:41.380 --> 00:09:45.302
+An artificial neuron is a simple mathematical abstraction.
+
+177
+00:09:45.302 --> 00:09:50.170
+It forms a weighted sum of its inputs, called the pre-activation, a, and
+
+178
+00:09:50.170 --> 00:09:53.753
+passes it through a nonlinear activation function, f.
+
+179
+00:09:54.253 --> 00:09:58.803
+In Rosenblatt's perceptron, from the late nineteen fifties, f is a step
+
+180
+00:09:58.803 --> 00:09:59.380
+function.
+
+181
+00:09:59.380 --> 00:10:03.225
+The neuron outputs one if a is positive, and zero otherwise.
+
+182
+00:10:03.225 --> 00:10:08.032
+Its learning rule is guaranteed to find a solution whenever the two classes
+
+183
+00:10:08.032 --> 00:10:10.339
+can be separated by a straight line.
+
+184
+00:10:10.839 --> 00:10:14.330
+But many simple problems are not linearly separable.
+
+185
+00:10:14.330 --> 00:10:19.298
+Here, no single straight line can put both red points on one side and both
+
+186
+00:10:19.298 --> 00:10:20.976
+blue points on the other.
+
+187
+00:10:20.976 --> 00:10:26.012
+Limitations like this, analysed by Minsky and Papert, led to a long decline
+
+188
+00:10:26.012 --> 00:10:26.817
+in interest.
+
+189
+00:10:27.317 --> 00:10:31.851
+The way forward was to add hidden units between the inputs and the outputs.
+
+190
+00:10:31.851 --> 00:10:36.142
+Each hidden unit draws its own line, and the output unit combines them,
+
+191
+00:10:36.142 --> 00:10:38.983
+carving out a region that no single line could.
+
+192
+00:10:39.483 --> 00:10:43.906
+To train such networks, the step is replaced by a smooth activation, so
+
+193
+00:10:43.906 --> 00:10:48.578
+that the gradient of the error with respect to every weight can be computed
+
+194
+00:10:48.578 --> 00:10:50.883
+efficiently by error backpropagation.
+
+195
+00:10:50.883 --> 00:10:55.057
+All the weights are then updated using stochastic gradient descent.
+
+196
+00:10:56.567 --> 00:11:00.830
+Through the nineteen nineties, most networks had a single hidden layer.
+
+197
+00:11:00.830 --> 00:11:05.093
+Deeper networks were hard to train, and practitioners relied heavily on
+
+198
+00:11:05.093 --> 00:11:08.336
+hand-crafted features fed into a simple learned model.
+
+199
+00:11:08.836 --> 00:11:11.310
+In principle, one hidden layer is enough.
+
+200
+00:11:11.310 --> 00:11:15.596
+With enough hidden units, such a network can approximate any continuous
+
+201
+00:11:15.596 --> 00:11:19.580
+function, and here you can see the fit improve as units are added.
+
+202
+00:11:19.580 --> 00:11:21.934
+But enough can mean impractically many.
+
+203
+00:11:22.434 --> 00:11:27.039
+From around twenty twelve, much deeper networks began to win decisively,
+
+204
+00:11:27.039 --> 00:11:28.829
+driven by three ingredients:
+
+205
+00:11:28.829 --> 00:11:33.434
+very large data sets, massively parallel graphics processors, and better
+
+206
+00:11:33.434 --> 00:11:35.992
+methods for training deep architectures.
+
+207
+00:11:36.492 --> 00:11:39.754
+Deep networks learn hierarchies of representations.
+
+208
+00:11:39.754 --> 00:11:44.551
+Early layers respond to simple patterns such as edges, later layers combine
+
+209
+00:11:44.551 --> 00:11:48.708
+them into parts, and the deepest layers respond to whole objects.
+
+210
+00:11:49.208 --> 00:11:53.833
+The compute used to train the largest models has grown at a staggering rate,
+
+211
+00:11:53.833 --> 00:11:57.241
+far faster than the historical doubling every two years.
+
+212
+00:11:57.241 --> 00:12:01.987
+Scaling up models, data and compute has delivered steady gains in performance.
+
+213
+00:12:02.487 --> 00:12:07.263
+Today, a single very large model, pre-trained on broad data, can be adapted
+
+214
+00:12:07.263 --> 00:12:08.792
+to many different tasks.
+
+215
+00:12:08.792 --> 00:12:11.020
+These are called foundation models.
+
+216
+00:12:12.533 --> 00:12:14.264
+Let us pull the ideas together.
+
+217
+00:12:14.764 --> 00:12:18.983
+Learning means choosing a model with adjustable weights, defining an error
+
+218
+00:12:18.983 --> 00:12:21.548
+function, and minimising it on training data.
+
+219
+00:12:22.048 --> 00:12:26.673
+What matters is generalisation, measured on data the model has never seen.
+
+220
+00:12:26.673 --> 00:12:28.797
+Too little flexibility under-fits;
+
+221
+00:12:28.797 --> 00:12:29.984
+too much over-fits.
+
+222
+00:12:30.484 --> 00:12:35.129
+We control complexity through the model's structure, through regularisation,
+
+223
+00:12:35.129 --> 00:12:39.651
+and by gathering more data, and we choose hyperparameters using validation
+
+224
+00:12:39.651 --> 00:12:39.956
+data.
+
+225
+00:12:40.456 --> 00:12:45.071
+Deep learning replaces fixed, hand-designed features with features learned
+
+226
+00:12:45.071 --> 00:12:48.065
+from data, and scale has made it transformative.
+
+227
+00:12:48.565 --> 00:12:52.793
+In the next chapter, we develop the language that sits underneath all of
+
+228
+00:12:52.793 --> 00:12:53.087
+this:
+
+229
+00:12:53.087 --> 00:12:53.791
+probability.
+
+230
+00:12:55.300 --> 00:12:57.497
+Before moving on, try these questions.
+
+231
+00:12:57.997 --> 00:12:58.240
+One.
+
+232
+00:12:58.240 --> 00:13:01.273
+Why is the polynomial model called a linear model?
+
+233
+00:13:01.773 --> 00:13:01.994
+Two.
+
+234
+00:13:01.994 --> 00:13:05.591
+Why can't we choose the order M by minimising the training error?
+
+235
+00:13:06.091 --> 00:13:06.463
+Three.
+
+236
+00:13:06.463 --> 00:13:10.175
+How do weight decay and extra data each reduce over-fitting?
+
+237
+00:13:10.675 --> 00:13:11.183
+And four.
+
+238
+00:13:11.183 --> 00:13:15.195
+How does a hidden layer overcome the limitation of a single perceptron?
+
+239
+00:13:15.695 --> 00:13:19.555
+Pause the video, work through your answers, and then continue to Chapter
+
+240
+00:13:19.555 --> 00:13:19.769
+Two.

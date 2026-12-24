@@ -7,27 +7,311 @@
     {
       "id": "PLFLOTIoYJS1Q",
       "kind": "playlist",
+      "slug": "deep-learning-foundations",
       "title": "Deep Learning: Foundation — Full Lecture Series",
-      "url": "https://www.youtube.com/playlist?list=PLFLOTIoYJS1Q",
+      "url": "/videos/deep-learning-foundations/",
+      "youtube": "https://www.youtube.com/playlist?list=PLFLOTIoYJS1Q",
       "thumbnail": "/img/videos/PLFLOTIoYJS1Q.webp",
+      "textbook": {
+        "title": "Deep Learning: Foundations and Concepts",
+        "authors": "Christopher M. Bishop and Hugh Bishop",
+        "publisher": "Springer",
+        "year": 2024,
+        "doi": "10.1007/978-3-031-45468-4",
+        "url": "https://www.bishopbook.com/"
+      },
+      "updated": "2026-12-24",
       "videos": [
         {
+          "chapter": 1,
           "id": "KWe2lbOcjmo",
-          "title": "Chapter 1: The Deep Learning Revolution",
-          "date": "2026-12-24"
+          "title": "The Deep Learning Revolution",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter01_The_Deep_Learning_Revolution.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch01.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch01.webp",
+          "duration": 799.7,
+          "review": {
+            "t": 795.7,
+            "start": 775.3,
+            "questions": [
+              "Why is the polynomial model called a linear model?",
+              "Why can't we choose the order M by minimising the training error?",
+              "How do weight decay and extra data each reduce over-fitting?",
+              "How does a hidden layer overcome the limitation of a single perceptron?"
+            ]
+          }
         },
         {
+          "chapter": 2,
           "id": "LtF4MXmm-oI",
-          "title": "Chapter 2: Probabilities",
-          "date": "2026-12-24"
+          "title": "Probabilities",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter02_Probabilities.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch02.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch02.webp",
+          "duration": 1154.0,
+          "review": {
+            "t": 1149.94,
+            "start": 1120.3,
+            "questions": [
+              "Redo the screening calculation with a prevalence of ten percent. How does the answer change?",
+              "Why can a probability density be larger than one, when a probability cannot?",
+              "Why is the maximum likelihood estimate of the variance biased?",
+              "Why is the KL divergence never negative, and why is it not a true distance?",
+              "Which prior gives weight decay, and what does lambda correspond to?"
+            ]
+          }
         },
         {
+          "chapter": 3,
           "id": "7cF5G5rbQPg",
-          "title": "Chapter 3: Standard Distributions",
-          "date": "2026-12-24"
+          "title": "Standard Distributions",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter03_Standard_Distributions.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch03.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch03.webp",
+          "duration": 1035.3,
+          "review": {
+            "t": 1031.22,
+            "start": 999.57,
+            "questions": [
+              "Derive the maximum likelihood estimate of mu for the Bernoulli distribution.",
+              "How many free parameters does a full-covariance Gaussian have in one hundred dimensions?",
+              "Why is the conditional mean of a Gaussian a linear function of the variables we condition on?",
+              "Why does averaging angles directly fail, and what is the fix?",
+              "Which quantity is held fixed in kernel density estimation, and which in nearest neighbours?"
+            ]
+          }
+        },
+        {
+          "chapter": 4,
+          "id": "mVuf-QWeerM",
+          "title": "Single-layer Networks: Regression",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter04_Single-layer_Networks_Regression.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch04.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch04.webp",
+          "duration": 676.9,
+          "review": {
+            "t": 672.76,
+            "start": 645.77,
+            "questions": [
+              "Why is this model called linear, when its basis functions are nonlinear?",
+              "Derive the normal equations from the sum-of-squares error.",
+              "Describe least squares geometrically. Which direction does the residual point?",
+              "Why does the lasso produce sparse solutions, while ridge regression does not?",
+              "How do bias and variance change as lambda decreases?"
+            ]
+          }
+        },
+        {
+          "chapter": 5,
+          "id": "PI0W_hz2Pio",
+          "title": "Single-layer Networks: Classification",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter05_Single-layer_Networks_Classification.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch05.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch05.webp",
+          "duration": 880.9,
+          "review": {
+            "t": 876.79,
+            "start": 849.3,
+            "questions": [
+              "Why is the weight vector perpendicular to the decision boundary?",
+              "Why do one-versus-the-rest classifiers leave ambiguous regions?",
+              "Why can a classifier with ninety-nine percent accuracy be useless?",
+              "Show that Gaussian classes with a shared covariance give a linear boundary.",
+              "What happens to logistic regression on linearly separable data, and why?"
+            ]
+          }
+        },
+        {
+          "chapter": 6,
+          "id": "BnoXftpk8b0",
+          "title": "Deep Neural Networks",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter06_Deep_Neural_Networks.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch06.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch06.webp",
+          "duration": 826.6,
+          "review": {
+            "t": 822.36,
+            "start": 792.7,
+            "questions": [
+              "Why does the curse of dimensionality hurt models built on fixed basis functions?",
+              "Why does a stack of linear layers add no extra power?",
+              "How many linear pieces can L layers of two ReLU units produce?",
+              "In transfer learning, which parts of the network are reused, and which are retrained?",
+              "Why does least squares fail on inverse problems, and how does a mixture density network help?"
+            ]
+          }
+        },
+        {
+          "chapter": 7,
+          "id": "zM-W0ERZtaQ",
+          "title": "Gradient Descent",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter07_Gradient_Descent.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch07.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch07.webp",
+          "duration": 625.6,
+          "review": {
+            "t": 621.5,
+            "start": 596.77,
+            "questions": [
+              "What does the spread of the Hessian's eigenvalues mean for gradient descent?",
+              "Why must the learning rate be less than two over the largest eigenvalue?",
+              "Why can't all the weights start with the same value?",
+              "How does momentum speed up progress along a narrow valley?",
+              "How do batch normalisation and layer normalisation differ?"
+            ]
+          }
+        },
+        {
+          "chapter": 8,
+          "id": "-bnEkbhHY4w",
+          "title": "Backpropagation",
+          "date": "2026-12-24",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter08_Backpropagation.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch08.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch08.webp",
+          "duration": 694.1,
+          "review": {
+            "t": 690.0,
+            "start": 663.17,
+            "questions": [
+              "Why is the derivative for each weight a product of a delta and an activation?",
+              "Write down the backpropagation formula, and explain where each term comes from.",
+              "Why are central differences more accurate than one-sided differences?",
+              "When is forward-mode automatic differentiation better than reverse mode?",
+              "Why does reverse mode need more memory?"
+            ]
+          }
         }
       ],
-      "updated": "2026-12-24"
+      "slides": [
+        {
+          "chapter": 1,
+          "title": "The Deep Learning Revolution",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch01.pdf",
+          "slides": 31
+        },
+        {
+          "chapter": 2,
+          "title": "Probabilities",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch02.pdf",
+          "slides": 42
+        },
+        {
+          "chapter": 3,
+          "title": "Standard Distributions",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch03.pdf",
+          "slides": 36
+        },
+        {
+          "chapter": 4,
+          "title": "Single-layer Networks: Regression",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch04.pdf",
+          "slides": 25
+        },
+        {
+          "chapter": 5,
+          "title": "Single-layer Networks: Classification",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch05.pdf",
+          "slides": 31
+        },
+        {
+          "chapter": 6,
+          "title": "Deep Neural Networks",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch06.pdf",
+          "slides": 31
+        },
+        {
+          "chapter": 7,
+          "title": "Gradient Descent",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch07.pdf",
+          "slides": 24
+        },
+        {
+          "chapter": 8,
+          "title": "Backpropagation",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch08.pdf",
+          "slides": 20
+        },
+        {
+          "chapter": 9,
+          "title": "Regularization",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch09.pdf",
+          "slides": 27
+        },
+        {
+          "chapter": 10,
+          "title": "Convolutional Networks",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch10.pdf",
+          "slides": 34
+        },
+        {
+          "chapter": 11,
+          "title": "Structured Distributions",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch11.pdf",
+          "slides": 26
+        },
+        {
+          "chapter": 12,
+          "title": "Transformers",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch12.pdf",
+          "slides": 36
+        },
+        {
+          "chapter": 13,
+          "title": "Graph Neural Networks",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch13.pdf",
+          "slides": 21
+        },
+        {
+          "chapter": 14,
+          "title": "Sampling",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch14.pdf",
+          "slides": 24
+        },
+        {
+          "chapter": 15,
+          "title": "Discrete Latent Variables",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch15.pdf",
+          "slides": 25
+        },
+        {
+          "chapter": 16,
+          "title": "Continuous Latent Variables",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch16.pdf",
+          "slides": 27
+        },
+        {
+          "chapter": 17,
+          "title": "Generative Adversarial Networks",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch17.pdf",
+          "slides": 18
+        },
+        {
+          "chapter": 18,
+          "title": "Normalizing Flows",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch18.pdf",
+          "slides": 17
+        },
+        {
+          "chapter": 19,
+          "title": "Autoencoders",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch19.pdf",
+          "slides": 20
+        },
+        {
+          "chapter": 20,
+          "title": "Diffusion Models",
+          "pdf": "/data/videos/deep-learning-foundations/slides/ch20.pdf",
+          "slides": 23
+        }
+      ]
     },
     {
       "id": "too-many-robot-cooks-lecture",

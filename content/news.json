@@ -1,5 +1,10 @@
 [
   {
+    "id": "deep-learning-foundation-lectures",
+    "date": "2026-12",
+    "text": "Started “Deep Learning: Foundation”, a lecture series with one narrated lecture per chapter of Bishop and Bishop’s “Deep Learning: Foundations and Concepts”: eight chapters so far, with captions, review questions and slides for all twenty chapters."
+  },
+  {
     "id": "book-too-many-robot-cooks",
     "date": "2026-12",
     "text": "Published my first book, “Too Many Robot Cooks: An Engineer’s Cookbook for Building AI Agents That Find Facts, Use Tools and Work Together” (first edition, Zenodo), with a 55-minute lecture and slides on the book’s page."
