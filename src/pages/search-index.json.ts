@@ -63,7 +63,7 @@ export const GET: APIRoute = async () => {
     const page = v.slug ? `/videos/${v.slug}/` : v.url;
     const tb = v.textbook ? `${v.textbook.authors}, ${v.textbook.title} (${v.textbook.publisher}, ${v.textbook.year})` : null;
     items.push({
-      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters`, url: page, external: /^https?:/.test(page),
+      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.total && (v.videos?.length ?? 0) < v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters`, url: page, external: /^https?:/.test(page),
       keywords: "youtube playlist lecture series course videos deep learning textbook",
       text: sentence(`${v.title}, a lecture series by Nagur Shareef Shaik`, tb && `Textbook: ${tb}`, v.videos?.length ? `Chapters: ${v.videos.map((x) => x.title).join("; ")}` : null),
     });
@@ -88,7 +88,7 @@ export const GET: APIRoute = async () => {
     items.push({
       type: "Book", title: x.title, subtitle: `${x.edition} · ${x.publisher}, ${x.date.slice(0, 4)}`, url: `/publications/${b.id}/`,
       keywords: x.keywords.join(" "), year: Number(x.date.slice(0, 4)),
-      text: sentence(`${x.title}: ${x.subtitle}`, `Book by Nagur Shareef Shaik, ${x.edition.toLowerCase()}, ${x.publisher}, ${x.date.slice(0, 4)}`, x.summary, `Parts: ${x.parts.join("; ")}`, `Topics: ${x.keywords.join(", ")}`),
+      text: sentence(`${x.title}: ${x.subtitle}`, `Book by ${x.authors.split(";").map((a) => a.split(",").map((s) => s.trim()).reverse().join(" ")).join(" and ")}, ${x.edition.toLowerCase()}, ${x.publisher}, ${x.date.slice(0, 4)}`, x.summary, `Parts: ${x.parts.join("; ")}`, `Topics: ${x.keywords.join(", ")}`),
     });
     if (x.lecture) {
       const lec = JSON.parse(readFileSync(join(process.cwd(), x.lecture.data), "utf8")) as { chapters: { title: string; part: boolean }[] };

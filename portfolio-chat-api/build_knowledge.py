@@ -254,7 +254,7 @@ def books() -> str:
     items = json.loads((ROOT / "data/books.json").read_text())
     lines = []
     for b in items:
-        lines.append(f"- {b['title']}: {b['subtitle']}. Book by Nagur Shareef Shaik, {b['edition'].lower()}, {b['publisher']}, published {b['date']}, {b['pages']} pages. "
+        lines.append(f"- {b['title']}: {b['subtitle']}. Book by {' and '.join(' '.join(reversed([x.strip() for x in a.split(',')])) for a in b['authors'].split(';'))}, {b['edition'].lower()}, {b['publisher']}, published {b['date']}, {b['pages']} pages. "
                      f"DOI {b['doi']} ({b['url']}); PDF: {b.get('pdf', b['url'])}. {b['summary']} Parts: {'; '.join(b['parts'])}. {b['facts']}. "
                      f"Book page: {SITE}/publications/{b['id']}/"
                      + (f". Recorded lecture ({b['lecture']['minutes']} minutes, chapter by chapter, with captions and review questions): {SITE}/publications/{b['id']}/#lecture-h"
@@ -272,7 +272,7 @@ def videos() -> str:
             titles = "; ".join(f"{x.get('chapter', '')}. {x['title']}".lstrip(". ") for x in v.get("videos", []))
             page = f"{SITE}/videos/{v['slug']}/" if v.get("slug") else v["url"]
             tb = v.get("textbook")
-            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))}{' of ' + str(v['total']) if v.get('total') else ''} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
+            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))}{' of ' + str(v['total']) if v.get('total') and len(v.get('videos', [])) < v['total'] else ''} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
                          + (f"; YouTube playlist: {v['youtube']}" if v.get("youtube") else "")
                          + (f". Textbook: {tb['authors']}, {tb['title']} ({tb['publisher']}, {tb['year']}), doi:{tb['doi']}" if tb else "")
                          + (f". Slides for all {len(v['slides'])} chapters: {page}#slides-h" if v.get("slides") else ""))

@@ -1,0 +1,565 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.433
+Welcome to Chapter Nineteen:
+
+2
+00:00:02.433 --> 00:00:03.284
+Autoencoders.
+
+3
+00:00:03.784 --> 00:00:04.150
+First:
+
+4
+00:00:04.150 --> 00:00:08.664
+what does a network learn when its only job is to reproduce its own input?
+
+5
+00:00:09.164 --> 00:00:09.582
+Second:
+
+6
+00:00:09.582 --> 00:00:13.769
+how do sparsity, noise and masking force it to learn something useful?
+
+7
+00:00:14.269 --> 00:00:14.881
+And third:
+
+8
+00:00:14.881 --> 00:00:19.529
+how does the variational autoencoder turn this idea into a proper generative
+
+9
+00:00:19.529 --> 00:00:19.896
+model?
+
+10
+00:00:20.396 --> 00:00:24.293
+Every model in this video was trained on real handwritten digits.
+
+11
+00:00:25.800 --> 00:00:30.704
+An autoencoder is a network trained to reproduce its input at its output.
+
+12
+00:00:30.704 --> 00:00:35.676
+An encoder maps the input to a hidden representation z, and a decoder maps
+
+13
+00:00:35.676 --> 00:00:37.423
+z back to the input space.
+
+14
+00:00:37.923 --> 00:00:42.643
+Training minimises the reconstruction error, the squared difference between
+
+15
+00:00:42.643 --> 00:00:43.713
+output and input.
+
+16
+00:00:43.713 --> 00:00:45.035
+No labels are needed:
+
+17
+00:00:45.035 --> 00:00:46.797
+the input is its own target.
+
+18
+00:00:47.297 --> 00:00:51.554
+Of course, a big enough network could learn to copy perfectly and learn
+
+19
+00:00:51.554 --> 00:00:52.033
+nothing.
+
+20
+00:00:52.033 --> 00:00:56.350
+So we constrain it, most simply by making z much smaller than the input:
+
+21
+00:00:56.350 --> 00:01:01.206
+a bottleneck that forces the network to keep only the most important information.
+
+22
+00:01:02.733 --> 00:01:07.883
+If the encoder and decoder are linear, and the error is squared, the autoencoder
+
+23
+00:01:07.883 --> 00:01:11.166
+is closely related to principal component analysis.
+
+24
+00:01:11.166 --> 00:01:15.736
+The optimal solution projects the data onto the subspace spanned by the
+
+25
+00:01:15.736 --> 00:01:17.603
+first M principal components.
+
+26
+00:01:18.103 --> 00:01:22.831
+Here a linear autoencoder with a two-dimensional bottleneck was trained
+
+27
+00:01:22.831 --> 00:01:25.096
+on the digits by gradient descent.
+
+28
+00:01:25.096 --> 00:01:30.025
+Its reconstruction error matches PCA with two components, and the subspace
+
+29
+00:01:30.025 --> 00:01:34.820
+it found is the same as the PCA subspace, to within a couple of degrees.
+
+30
+00:01:35.320 --> 00:01:40.380
+The individual decoder directions are not the principal components themselves,
+
+31
+00:01:40.380 --> 00:01:44.144
+since any rotation within the subspace works equally well.
+
+32
+00:01:44.144 --> 00:01:47.907
+To go beyond PCA, we need nonlinear encoders and decoders.
+
+33
+00:01:49.433 --> 00:01:54.307
+With several nonlinear layers in the encoder and decoder, the code can follow
+
+34
+00:01:54.307 --> 00:01:56.143
+curved structure in the data.
+
+35
+00:01:56.143 --> 00:02:00.764
+On the left, held-out digits are projected onto two principal components.
+
+36
+00:02:00.764 --> 00:02:04.815
+The colours show the true labels, which neither method ever saw.
+
+37
+00:02:05.315 --> 00:02:09.972
+On the right are the two-dimensional codes of a deep autoencoder trained
+
+38
+00:02:09.972 --> 00:02:11.071
+on the same data.
+
+39
+00:02:11.071 --> 00:02:16.375
+Some classes, such as zero, form noticeably tighter groups, and the reconstruction
+
+40
+00:02:16.375 --> 00:02:19.221
+error is more than a third lower than PCA's.
+
+41
+00:02:19.721 --> 00:02:24.322
+With only two numbers per image, both reconstructions lose detail, but the
+
+42
+00:02:24.322 --> 00:02:27.742
+deep autoencoder keeps much more of each digit's shape.
+
+43
+00:02:29.267 --> 00:02:33.594
+A bottleneck isn't the only way to stop an autoencoder from copying.
+
+44
+00:02:33.594 --> 00:02:38.240
+A sparse autoencoder can have many hidden units, even more than there are
+
+45
+00:02:38.240 --> 00:02:42.759
+inputs, but adds a penalty on their activations, so that only a few are
+
+46
+00:02:42.759 --> 00:02:44.477
+active for any given input.
+
+47
+00:02:44.977 --> 00:02:49.419
+Trained on the digits with one hundred hidden units, only about a fifth
+
+48
+00:02:49.419 --> 00:02:53.861
+of them respond to any particular digit, such as this one, and the rest
+
+49
+00:02:53.861 --> 00:02:55.174
+stay exactly at zero.
+
+50
+00:02:55.674 --> 00:02:59.865
+Each hidden unit's decoder weights show what it contributes to the output.
+
+51
+00:02:59.865 --> 00:03:04.056
+They look like strokes and parts of digits, combined in different ways for
+
+52
+00:03:04.056 --> 00:03:05.018
+different inputs.
+
+53
+00:03:06.533 --> 00:03:11.208
+A denoising autoencoder corrupts each input, here by adding Gaussian noise,
+
+54
+00:03:11.208 --> 00:03:15.010
+and trains the network to output the original, clean version.
+
+55
+00:03:15.010 --> 00:03:19.498
+Copying the input is no longer a solution, so the network must learn the
+
+56
+00:03:19.498 --> 00:03:20.869
+structure of the data.
+
+57
+00:03:21.369 --> 00:03:25.647
+Here are held-out digits with heavy noise, and the network's outputs.
+
+58
+00:03:25.647 --> 00:03:27.445
+The noise is largely removed.
+
+59
+00:03:27.945 --> 00:03:31.897
+Compared with the clean originals, the error falls dramatically.
+
+60
+00:03:31.897 --> 00:03:36.281
+In effect, the network learns to move corrupted points back towards the
+
+61
+00:03:36.281 --> 00:03:41.221
+data, which is closely related to estimating the score of the data distribution,
+
+62
+00:03:41.221 --> 00:03:43.753
+an idea at the heart of diffusion models.
+
+63
+00:03:45.267 --> 00:03:47.658
+A masked autoencoder takes this further.
+
+64
+00:03:47.658 --> 00:03:52.201
+Most of the input is hidden, here three quarters of the image, in two-by-two
+
+65
+00:03:52.201 --> 00:03:56.744
+patches, and the network must reconstruct the missing parts from the visible
+
+66
+00:03:56.744 --> 00:03:57.043
+ones.
+
+67
+00:03:57.543 --> 00:04:01.722
+Even from a quarter of the pixels, the network fills in plausible strokes,
+
+68
+00:04:01.722 --> 00:04:05.281
+with about half the error of simply guessing the average digit.
+
+69
+00:04:05.781 --> 00:04:10.804
+With vision transformers, masking around seventy-five percent of image patches
+
+70
+00:04:10.804 --> 00:04:15.699
+and reconstructing them is a powerful way to pre-train on unlabelled images,
+
+71
+00:04:15.699 --> 00:04:19.498
+just as BERT pre-trains on text by predicting masked words.
+
+72
+00:04:21.000 --> 00:04:25.931
+The variational autoencoder turns the autoencoder into a generative model.
+
+73
+00:04:25.931 --> 00:04:30.595
+It starts from the nonlinear latent variable model of chapter sixteen:
+
+74
+00:04:30.595 --> 00:04:35.659
+a Gaussian prior over z, and a decoder network that defines the distribution
+
+75
+00:04:35.659 --> 00:04:36.525
+of x given z.
+
+76
+00:04:36.525 --> 00:04:40.456
+As we saw, the likelihood requires an intractable integral.
+
+77
+00:04:40.956 --> 00:04:44.212
+So instead we maximise the evidence lower bound.
+
+78
+00:04:44.212 --> 00:04:45.366
+It has two terms:
+
+79
+00:04:45.366 --> 00:04:50.250
+the expected log likelihood of the data under the decoder, and minus the
+
+80
+00:04:50.250 --> 00:04:54.524
+KL divergence between an approximate posterior q and the prior.
+
+81
+00:04:55.024 --> 00:04:59.709
+The approximate posterior is a Gaussian whose mean and variance are produced
+
+82
+00:04:59.709 --> 00:05:01.065
+by an encoder network.
+
+83
+00:05:01.065 --> 00:05:03.222
+This is called amortised inference:
+
+84
+00:05:03.222 --> 00:05:07.968
+rather than fitting a separate distribution for every data point, one network
+
+85
+00:05:07.968 --> 00:05:10.064
+learns to output it for any input.
+
+86
+00:05:10.564 --> 00:05:13.441
+The first term rewards accurate reconstructions.
+
+87
+00:05:13.441 --> 00:05:17.876
+The second keeps each posterior close to the prior, which makes the latent
+
+88
+00:05:17.876 --> 00:05:20.993
+space smooth and fills it, so we can sample from it.
+
+89
+00:05:22.500 --> 00:05:23.873
+There's one obstacle.
+
+90
+00:05:23.873 --> 00:05:28.514
+The bound involves an expectation over z drawn from q, and q depends on
+
+91
+00:05:28.514 --> 00:05:30.148
+the encoder's parameters.
+
+92
+00:05:30.148 --> 00:05:34.789
+If we simply sample z, we can't backpropagate through the sampling step
+
+93
+00:05:34.789 --> 00:05:35.769
+to the encoder.
+
+94
+00:05:36.269 --> 00:05:39.036
+The reparameterization trick solves this.
+
+95
+00:05:39.036 --> 00:05:43.896
+Draw a standard Gaussian noise vector epsilon, and compute z as the mean
+
+96
+00:05:43.896 --> 00:05:46.730
+plus the standard deviation times epsilon.
+
+97
+00:05:46.730 --> 00:05:51.522
+The randomness now sits in epsilon, which has no parameters, and z is a
+
+98
+00:05:51.522 --> 00:05:54.829
+differentiable function of the encoder's outputs.
+
+99
+00:05:55.329 --> 00:05:59.763
+So gradients flow from the bound back through z to the mean and standard
+
+100
+00:05:59.763 --> 00:06:01.919
+deviation, and on into the encoder.
+
+101
+00:06:02.419 --> 00:06:07.333
+The KL term can be computed exactly for Gaussians, and a single sample of
+
+102
+00:06:07.333 --> 00:06:12.113
+epsilon per data point gives an unbiased estimate of the reconstruction
+
+103
+00:06:12.113 --> 00:06:12.450
+term.
+
+104
+00:06:12.450 --> 00:06:16.691
+The whole model trains by ordinary stochastic gradient descent.
+
+105
+00:06:18.200 --> 00:06:23.339
+Here is a variational autoencoder with a two-dimensional latent space, trained
+
+106
+00:06:23.339 --> 00:06:24.261
+on the digits.
+
+107
+00:06:24.261 --> 00:06:27.226
+Each held-out digit is encoded as a Gaussian:
+
+108
+00:06:27.226 --> 00:06:31.311
+the dots are the means, and the ellipses show the uncertainty.
+
+109
+00:06:31.311 --> 00:06:36.120
+Thanks to the KL term, the codes fill a compact region around the origin.
+
+110
+00:06:36.620 --> 00:06:41.353
+Because the latent space is smooth, decoding a regular grid of latent points
+
+111
+00:06:41.353 --> 00:06:45.899
+gives a continuous map of digit shapes, morphing gradually from one class
+
+112
+00:06:45.899 --> 00:06:46.647
+to the next.
+
+113
+00:06:47.147 --> 00:06:51.358
+And to generate new digits, we just sample z from the standard Gaussian
+
+114
+00:06:51.358 --> 00:06:52.544
+prior and decode it.
+
+115
+00:06:53.044 --> 00:06:56.351
+The images shown are the decoder's mean outputs.
+
+116
+00:06:56.351 --> 00:07:01.657
+VAE samples are often blurrier than those of GANs or diffusion models, partly
+
+117
+00:07:01.657 --> 00:07:05.929
+because of the simple, independent pixel model in the decoder.
+
+118
+00:07:07.433 --> 00:07:08.434
+Let us recap.
+
+119
+00:07:08.934 --> 00:07:13.759
+An autoencoder learns a representation by reconstructing its own input.
+
+120
+00:07:13.759 --> 00:07:18.923
+A linear autoencoder finds the PCA subspace, while deep autoencoders capture
+
+121
+00:07:18.923 --> 00:07:20.079
+curved structure.
+
+122
+00:07:20.079 --> 00:07:25.244
+Sparsity, noise and masking stop the network from simply copying, and masked
+
+123
+00:07:25.244 --> 00:07:28.642
+reconstruction is now a major pre-training method.
+
+124
+00:07:28.642 --> 00:07:33.467
+The variational autoencoder adds a prior and an encoder that outputs an
+
+125
+00:07:33.467 --> 00:07:38.292
+approximate posterior, and is trained on the evidence lower bound using
+
+126
+00:07:38.292 --> 00:07:40.262
+the reparameterization trick.
+
+127
+00:07:40.762 --> 00:07:45.243
+In the final chapter, we'll meet diffusion models, which build on denoising,
+
+128
+00:07:45.243 --> 00:07:48.485
+score estimation and the evidence lower bound together.
+
+129
+00:07:50.000 --> 00:07:52.197
+Before moving on, try these questions.
+
+130
+00:07:52.697 --> 00:07:52.938
+One.
+
+131
+00:07:52.938 --> 00:07:56.006
+Why must an autoencoder be constrained in some way?
+
+132
+00:07:56.506 --> 00:07:56.731
+Two.
+
+133
+00:07:56.731 --> 00:07:58.810
+What does a linear autoencoder learn?
+
+134
+00:07:59.310 --> 00:07:59.662
+Three.
+
+135
+00:07:59.662 --> 00:08:02.941
+Why does a denoising autoencoder learn useful structure?
+
+136
+00:08:03.441 --> 00:08:03.765
+Four.
+
+137
+00:08:03.765 --> 00:08:06.746
+What does the KL term in the VAE objective do?
+
+138
+00:08:07.246 --> 00:08:07.803
+And five.
+
+139
+00:08:07.803 --> 00:08:10.464
+Why is the reparameterization trick needed?
+
+140
+00:08:10.964 --> 00:08:14.852
+Pause the video, work through your answers, and then continue to Chapter
+
+141
+00:08:14.852 --> 00:08:15.231
+Twenty.

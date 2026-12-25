@@ -1,0 +1,717 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.305
+Welcome to Chapter Sixteen:
+
+2
+00:00:02.305 --> 00:00:04.072
+Continuous Latent Variables.
+
+3
+00:00:04.572 --> 00:00:04.947
+First:
+
+4
+00:00:04.947 --> 00:00:09.570
+how can high-dimensional data be described by just a few hidden continuous
+
+5
+00:00:09.570 --> 00:00:10.070
+numbers?
+
+6
+00:00:10.570 --> 00:00:10.983
+Second:
+
+7
+00:00:10.983 --> 00:00:15.179
+how does principal component analysis become a probabilistic model, and
+
+8
+00:00:15.179 --> 00:00:16.479
+what does that buy us?
+
+9
+00:00:16.979 --> 00:00:17.625
+And third:
+
+10
+00:00:17.625 --> 00:00:22.210
+how do related models separate mixed signals, track moving objects, and
+
+11
+00:00:22.210 --> 00:00:24.147
+extend to nonlinear manifolds?
+
+12
+00:00:24.647 --> 00:00:29.085
+We'll work with real handwritten digits, real geyser data, and real recorded
+
+13
+00:00:29.085 --> 00:00:29.493
+speech.
+
+14
+00:00:31.000 --> 00:00:35.707
+Principal component analysis finds the directions along which data vary
+
+15
+00:00:35.707 --> 00:00:36.304
+the most.
+
+16
+00:00:36.304 --> 00:00:39.619
+Here again is the Old Faithful data, standardised.
+
+17
+00:00:40.119 --> 00:00:44.769
+Project every point onto a line through the mean, and measure the variance
+
+18
+00:00:44.769 --> 00:00:45.964
+of the projections.
+
+19
+00:00:45.964 --> 00:00:48.603
+As the line rotates, the variance changes.
+
+20
+00:00:48.603 --> 00:00:51.117
+We want the direction that maximises it.
+
+21
+00:00:51.617 --> 00:00:56.347
+With a Lagrange multiplier to keep the direction a unit vector, the answer
+
+22
+00:00:56.347 --> 00:01:01.268
+is the eigenvector of the data covariance matrix with the largest eigenvalue,
+
+23
+00:01:01.268 --> 00:01:04.080
+and the eigenvalue is the variance captured.
+
+24
+00:01:04.080 --> 00:01:08.554
+Here, one direction carries about ninety-five percent of the variance.
+
+25
+00:01:09.054 --> 00:01:14.033
+The next principal component is the direction of greatest remaining variance,
+
+26
+00:01:14.033 --> 00:01:16.296
+orthogonal to the first, and so on:
+
+27
+00:01:16.296 --> 00:01:19.593
+the eigenvectors in order of decreasing eigenvalue.
+
+28
+00:01:21.100 --> 00:01:23.820
+PCA can also be derived in a second way:
+
+29
+00:01:23.820 --> 00:01:28.717
+find the M-dimensional subspace that minimises the average squared error
+
+30
+00:01:28.717 --> 00:01:31.846
+when each point is replaced by its projection.
+
+31
+00:01:31.846 --> 00:01:37.287
+The answer is the same subspace, and the error equals the sum of the eigenvalues
+
+32
+00:01:37.287 --> 00:01:38.035
+we discard.
+
+33
+00:01:38.535 --> 00:01:43.077
+Here PCA is applied to real handwritten digits, sixty-four pixels each.
+
+34
+00:01:43.077 --> 00:01:47.172
+These are the first eight principal components, shown as images:
+
+35
+00:01:47.172 --> 00:01:51.650
+red and blue mark pixels that increase together and decrease together.
+
+36
+00:01:52.150 --> 00:01:56.471
+Reconstructing digits from just a few components gives blurry blobs;
+
+37
+00:01:56.471 --> 00:01:59.585
+with ten or twenty, they become clearly readable.
+
+38
+00:01:59.585 --> 00:02:04.350
+Each image is compressed to M numbers, plus the shared mean and components.
+
+39
+00:02:04.850 --> 00:02:07.404
+The fraction of variance kept rises quickly:
+
+40
+00:02:07.404 --> 00:02:11.176
+ten components out of sixty-four keep about three quarters of it.
+
+41
+00:02:12.700 --> 00:02:14.673
+PCA can also normalise data.
+
+42
+00:02:14.673 --> 00:02:20.452
+Rotating onto the eigenvectors and dividing by the square roots of the eigenvalues
+
+43
+00:02:20.452 --> 00:02:24.680
+gives whitened data, with zero mean and identity covariance:
+
+44
+00:02:24.680 --> 00:02:27.076
+the elongated cloud becomes round.
+
+45
+00:02:27.576 --> 00:02:32.142
+Keeping just two components is a powerful way to look at high-dimensional
+
+46
+00:02:32.142 --> 00:02:32.454
+data.
+
+47
+00:02:32.454 --> 00:02:37.207
+Here all the digits are projected onto their first two principal components,
+
+48
+00:02:37.207 --> 00:02:40.397
+coloured by their true labels, which PCA never saw.
+
+49
+00:02:40.397 --> 00:02:43.149
+Several digits already form distinct groups.
+
+50
+00:02:43.649 --> 00:02:47.960
+When there are fewer data points than dimensions, as with images, we can
+
+51
+00:02:47.960 --> 00:02:52.450
+compute the same principal components from the much smaller matrix of inner
+
+52
+00:02:52.450 --> 00:02:56.342
+products between data points, saving a great deal of computation.
+
+53
+00:02:57.867 --> 00:03:00.876
+PCA can be recast as a probabilistic model.
+
+54
+00:03:00.876 --> 00:03:05.985
+A low-dimensional latent variable z has a standard Gaussian distribution.
+
+55
+00:03:05.985 --> 00:03:11.164
+The observed vector is a linear function of z, plus a mean, plus isotropic
+
+56
+00:03:11.164 --> 00:03:12.214
+Gaussian noise.
+
+57
+00:03:12.214 --> 00:03:15.783
+Points along a latent line are smeared into a band.
+
+58
+00:03:16.283 --> 00:03:21.255
+Integrating out z, the data distribution is a Gaussian whose covariance
+
+59
+00:03:21.255 --> 00:03:25.107
+is W W transpose plus sigma squared times the identity:
+
+60
+00:03:25.107 --> 00:03:29.168
+a full-rank covariance captured with far fewer parameters.
+
+61
+00:03:29.668 --> 00:03:32.905
+Maximum likelihood has a closed-form solution:
+
+62
+00:03:32.905 --> 00:03:37.902
+the columns of W span the principal subspace, scaled by the eigenvalues
+
+63
+00:03:37.902 --> 00:03:42.899
+minus the noise, and the noise variance is the average of the discarded
+
+64
+00:03:42.899 --> 00:03:43.743
+eigenvalues.
+
+65
+00:03:43.743 --> 00:03:47.051
+As sigma goes to zero, we recover standard PCA.
+
+66
+00:03:47.551 --> 00:03:52.219
+Because it's a proper probability model, we can now generate new data.
+
+67
+00:03:52.219 --> 00:03:57.020
+These digits were sampled from probabilistic PCA fitted to the real data
+
+68
+00:03:57.020 --> 00:03:58.820
+with ten latent dimensions.
+
+69
+00:04:00.333 --> 00:04:02.664
+Factor analysis is closely related.
+
+70
+00:04:02.664 --> 00:04:04.594
+The only change is the noise:
+
+71
+00:04:04.594 --> 00:04:09.322
+instead of the same variance for every variable, each observed variable
+
+72
+00:04:09.322 --> 00:04:12.651
+gets its own, so the noise covariance is diagonal.
+
+73
+00:04:13.151 --> 00:04:17.842
+Fitted to the digits with ten factors, the learned noise varies strongly
+
+74
+00:04:17.842 --> 00:04:18.754
+across pixels:
+
+75
+00:04:18.754 --> 00:04:23.511
+almost zero at the edges, which are nearly always blank, and large in the
+
+76
+00:04:23.511 --> 00:04:23.967
+centre.
+
+77
+00:04:23.967 --> 00:04:27.160
+Probabilistic PCA would use one value everywhere.
+
+78
+00:04:27.660 --> 00:04:32.180
+Factor analysis has no closed-form solution and is fitted by EM.
+
+79
+00:04:32.180 --> 00:04:37.548
+It is unaffected by rescaling individual variables, but like PCA, the latent
+
+80
+00:04:37.548 --> 00:04:40.937
+space can be rotated without changing the model.
+
+81
+00:04:42.467 --> 00:04:45.958
+Independent component analysis separates mixed signals.
+
+82
+00:04:45.958 --> 00:04:48.243
+Here are two real speech recordings:
+
+83
+00:04:48.243 --> 00:04:50.910
+two sentences from this series' narration.
+
+84
+00:04:51.410 --> 00:04:55.909
+We mix them linearly, as if two microphones each picked up both voices at
+
+85
+00:04:55.909 --> 00:04:57.141
+different strengths.
+
+86
+00:04:57.141 --> 00:05:00.716
+Each mixture contains both sentences on top of each other.
+
+87
+00:05:01.216 --> 00:05:06.342
+ICA assumes the hidden sources are independent and non-Gaussian, and finds
+
+88
+00:05:06.342 --> 00:05:11.121
+an unmixing matrix that makes the outputs as independent as possible.
+
+89
+00:05:11.121 --> 00:05:12.992
+It recovers both sentences.
+
+90
+00:05:13.492 --> 00:05:18.296
+The recovered signals match the originals almost perfectly, up to scaling
+
+91
+00:05:18.296 --> 00:05:20.797
+and order, which ICA cannot determine.
+
+92
+00:05:20.797 --> 00:05:25.732
+With Gaussian sources, this would be impossible, because a rotated Gaussian
+
+93
+00:05:25.732 --> 00:05:26.720
+looks the same:
+
+94
+00:05:26.720 --> 00:05:30.339
+non-Gaussianity is what makes the sources identifiable.
+
+95
+00:05:31.867 --> 00:05:34.632
+Latent variables can also evolve over time.
+
+96
+00:05:34.632 --> 00:05:39.713
+In a linear dynamical system, a hidden state, such as the position and velocity
+
+97
+00:05:39.713 --> 00:05:44.407
+of an object, changes linearly from step to step with Gaussian noise, and
+
+98
+00:05:44.407 --> 00:05:47.044
+we observe it through noisy measurements.
+
+99
+00:05:47.544 --> 00:05:52.083
+Here an object moves along a smooth path, in green, but we only see very
+
+100
+00:05:52.083 --> 00:05:54.794
+noisy measurements of its position, in red.
+
+101
+00:05:55.294 --> 00:05:58.821
+The Kalman filter combines the two sources of information.
+
+102
+00:05:58.821 --> 00:06:03.138
+At each step it predicts the new state from the dynamics, then corrects
+
+103
+00:06:03.138 --> 00:06:07.760
+the prediction using the new measurement, weighting each by its uncertainty.
+
+104
+00:06:07.760 --> 00:06:12.198
+The amber estimate follows the true path closely, with an ellipse showing
+
+105
+00:06:12.198 --> 00:06:13.171
+its uncertainty.
+
+106
+00:06:13.671 --> 00:06:17.924
+Its error is about a third smaller than that of the raw measurements.
+
+107
+00:06:17.924 --> 00:06:22.484
+This model is the continuous-state version of the hidden Markov model, and
+
+108
+00:06:22.484 --> 00:06:26.429
+the same ideas power navigation and tracking systems everywhere.
+
+109
+00:06:27.933 --> 00:06:32.797
+Probabilistic PCA can also be fitted by EM, which turns out to be useful
+
+110
+00:06:32.797 --> 00:06:35.027
+even though a closed form exists.
+
+111
+00:06:35.027 --> 00:06:40.093
+In the limit of zero noise, the E step projects each point onto the current
+
+112
+00:06:40.093 --> 00:06:44.552
+subspace, and the M step refits the subspace to those projections.
+
+113
+00:06:45.052 --> 00:06:49.546
+Starting from a poor direction, the line swings round to the principal axis,
+
+114
+00:06:49.546 --> 00:06:51.793
+shown dashed, within a few iterations.
+
+115
+00:06:52.293 --> 00:06:57.661
+Each iteration costs only order N times D times M, never forming the D by
+
+116
+00:06:57.661 --> 00:07:01.999
+D covariance matrix, which matters in very high dimensions.
+
+117
+00:07:01.999 --> 00:07:04.940
+EM also handles missing data gracefully.
+
+118
+00:07:05.440 --> 00:07:10.549
+Factor analysis is fitted by an EM algorithm with the same structure, with
+
+119
+00:07:10.549 --> 00:07:13.932
+the diagonal noise matrix updated in each M step.
+
+120
+00:07:15.433 --> 00:07:19.782
+The evidence lower bound from the last chapter carries over directly to
+
+121
+00:07:19.782 --> 00:07:23.519
+continuous latent variables, with sums replaced by integrals.
+
+122
+00:07:24.019 --> 00:07:28.687
+For linear-Gaussian models such as probabilistic PCA, the posterior over
+
+123
+00:07:28.687 --> 00:07:33.485
+the latent variables is itself Gaussian, with a mean and covariance we can
+
+124
+00:07:33.485 --> 00:07:35.754
+write down, so the E step is exact.
+
+125
+00:07:36.254 --> 00:07:40.923
+When the posterior can't be computed, as in nonlinear models, we can use
+
+126
+00:07:40.923 --> 00:07:46.110
+an approximate q instead, and maximise the bound over both q and the parameters.
+
+127
+00:07:46.110 --> 00:07:50.844
+This is the idea behind the variational autoencoders of chapter nineteen.
+
+128
+00:07:52.367 --> 00:07:56.688
+Real data often lie near curved manifolds, not flat subspaces.
+
+129
+00:07:56.688 --> 00:08:02.264
+For data along this spiral, the best straight line from PCA misses the structure
+
+130
+00:08:02.264 --> 00:08:03.031
+completely.
+
+131
+00:08:03.531 --> 00:08:06.892
+So we replace the linear map with a neural network:
+
+132
+00:08:06.892 --> 00:08:11.967
+a simple latent variable z, transformed by a flexible function g, plus noise.
+
+133
+00:08:11.967 --> 00:08:16.580
+A one-dimensional latent variable can then trace out the whole spiral.
+
+134
+00:08:17.080 --> 00:08:18.916
+The price is the likelihood.
+
+135
+00:08:18.916 --> 00:08:24.030
+The distribution of x requires integrating over z through a nonlinear network,
+
+136
+00:08:24.030 --> 00:08:29.079
+which has no closed form, and in high dimensions, random guesses for z almost
+
+137
+00:08:29.079 --> 00:08:31.374
+never land close to the observed x.
+
+138
+00:08:31.874 --> 00:08:36.672
+For discrete data, such as pixels or tokens, the Gaussian output is simply
+
+139
+00:08:36.672 --> 00:08:40.044
+replaced by a Bernoulli or categorical distribution.
+
+140
+00:08:41.567 --> 00:08:46.855
+The difficulty of that integral has led to four main families of deep generative
+
+141
+00:08:46.855 --> 00:08:47.318
+models.
+
+142
+00:08:47.318 --> 00:08:52.606
+Generative adversarial networks avoid likelihoods entirely, training a generator
+
+143
+00:08:52.606 --> 00:08:54.193
+against a discriminator.
+
+144
+00:08:54.193 --> 00:08:59.217
+Variational autoencoders maximise the evidence lower bound, using an encoder
+
+145
+00:08:59.217 --> 00:09:01.663
+network to approximate the posterior.
+
+146
+00:09:02.163 --> 00:09:06.925
+Normalizing flows use invertible networks, so the exact likelihood can be
+
+147
+00:09:06.925 --> 00:09:09.144
+computed by a change of variables.
+
+148
+00:09:09.144 --> 00:09:13.776
+And diffusion models learn to reverse a gradual process that turns data
+
+149
+00:09:13.776 --> 00:09:14.493
+into noise.
+
+150
+00:09:14.993 --> 00:09:19.621
+All four start from simple random latent variables and use a deep network
+
+151
+00:09:19.621 --> 00:09:21.397
+to transform them into data.
+
+152
+00:09:21.397 --> 00:09:23.996
+The remaining chapters take each in turn.
+
+153
+00:09:25.500 --> 00:09:26.500
+Let us recap.
+
+154
+00:09:27.000 --> 00:09:31.754
+Principal component analysis finds the directions of greatest variance,
+
+155
+00:09:31.754 --> 00:09:36.575
+equivalently the subspace of least reconstruction error, and is used for
+
+156
+00:09:36.575 --> 00:09:39.321
+compression, whitening and visualisation.
+
+157
+00:09:39.321 --> 00:09:44.477
+Probabilistic PCA turns it into a generative model with a closed-form maximum
+
+158
+00:09:44.477 --> 00:09:45.816
+likelihood solution.
+
+159
+00:09:45.816 --> 00:09:50.905
+Factor analysis, independent component analysis and Kalman filters are close
+
+160
+00:09:50.905 --> 00:09:53.583
+relatives, and EM fits them efficiently.
+
+161
+00:09:53.583 --> 00:09:58.471
+Nonlinear decoders make these models far more powerful, at the cost of an
+
+162
+00:09:58.471 --> 00:10:03.560
+intractable likelihood, which motivates the four families of deep generative
+
+163
+00:10:03.560 --> 00:10:04.029
+models.
+
+164
+00:10:04.529 --> 00:10:07.207
+In the next chapter, we meet the first of them:
+
+165
+00:10:07.207 --> 00:10:09.030
+generative adversarial networks.
+
+166
+00:10:10.533 --> 00:10:12.731
+Before moving on, try these questions.
+
+167
+00:10:13.231 --> 00:10:13.496
+One.
+
+168
+00:10:13.496 --> 00:10:18.275
+Why do the maximum-variance and minimum-error views of PCA give the same
+
+169
+00:10:18.275 --> 00:10:18.872
+subspace?
+
+170
+00:10:19.372 --> 00:10:19.599
+Two.
+
+171
+00:10:19.599 --> 00:10:21.697
+What does whitening do to a data set?
+
+172
+00:10:22.197 --> 00:10:22.618
+Three.
+
+173
+00:10:22.618 --> 00:10:26.476
+How does probabilistic PCA differ from factor analysis?
+
+174
+00:10:26.976 --> 00:10:27.295
+Four.
+
+175
+00:10:27.295 --> 00:10:30.104
+Why must the sources in ICA be non-Gaussian?
+
+176
+00:10:30.604 --> 00:10:31.178
+And five.
+
+177
+00:10:31.178 --> 00:10:35.957
+Why is the likelihood of a nonlinear latent variable model hard to compute?
+
+178
+00:10:36.457 --> 00:10:40.409
+Pause the video, work through your answers, and then continue to Chapter
+
+179
+00:10:40.409 --> 00:10:40.958
+Seventeen.

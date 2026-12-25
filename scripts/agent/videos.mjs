@@ -25,8 +25,9 @@ async function entries(q) {
   return [...xml.matchAll(/<entry>[\s\S]*?<yt:videoId>(.*?)<\/yt:videoId>[\s\S]*?<title>(.*?)<\/title>[\s\S]*?<published>(.*?)<\/published>[\s\S]*?<\/entry>/g)]
     .map((m) => {
       const raw = decode(m[2]).trim();
-      const ch = raw.match(/^Chapter\s*0*(\d+)[\s:._-]+(.*)$/i);
-      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, title: ch ? ch[2].replace(/_/g, " ").trim() : raw, date: m[3].slice(0, 10) };
+      const ch = raw.match(/\bCh(?:apter)?\s*0*(\d+)\b/i);
+      const rest = raw.match(/^Chapter\s*0*\d+[\s:._-]+(.*)$/i)?.[1];
+      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, title: (rest ?? raw).replace(/_/g, " ").trim(), raw, date: m[3].slice(0, 10) };
     });
 }
 
@@ -46,10 +47,19 @@ export async function run(ctx) {
   if (!data) return;
   let dirty = false;
   const listed = new Set();
+  const norm = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  // YouTube feeds return at most 15 entries: long series also look at the channel's newest uploads.
+  const channel = await entries(`channel_id=${data.channel.id}`);
 
   for (const p of data.items.filter((i) => i.kind === "playlist")) {
-    const vids = await entries(`playlist_id=${p.id}`);
-    if (!vids.length) { review.push(`YouTube playlist "${p.title}" returned no videos (removed or made private?).`); continue; }
+    const inFeed = await entries(`playlist_id=${p.id}`);
+    if (!inFeed.length) { review.push(`YouTube playlist "${p.title}" returned no videos (removed or made private?).`); continue; }
+    const titleOf = (n) => p.slides?.find((d) => d.chapter === n)?.title ?? p.videos?.find((x) => x.chapter === n)?.title;
+    // A channel upload belongs to the series if it names a chapter number and that chapter's title.
+    const extra = p.slug && inFeed.length >= 15
+      ? channel.filter((v) => v.chapter && !inFeed.some((x) => x.id === v.id) && titleOf(v.chapter) && norm(v.raw).includes(norm(titleOf(v.chapter))))
+      : [];
+    const vids = [...inFeed, ...extra];
     vids.forEach((v) => listed.add(v.id));
     p.videos ??= [];
     const added = [];
@@ -60,7 +70,7 @@ export async function run(ctx) {
         if (!have.id) { have.id = v.id; dirty = true; changes.push(`"${p.title}": chapter ${have.chapter} linked to YouTube (${v.id})`); }
         continue;
       }
-      const entry = p.slug && v.chapter ? { chapter: v.chapter, id: v.id, title: v.title, date: v.date } : { id: v.id, title: v.title, date: v.date };
+      const entry = p.slug && v.chapter ? { chapter: v.chapter, id: v.id, title: titleOf(v.chapter) ?? v.title, date: v.date } : { id: v.id, title: v.title, date: v.date };
       if (p.slug && v.chapter && !dryRun) {
         // The series' own chapter artwork when it exists, else YouTube's thumbnail saved on the site.
         const own = `img/videos/${p.slug}/ch${String(v.chapter).padStart(2, "0")}.webp`;
@@ -72,7 +82,8 @@ export async function run(ctx) {
     }
     if (p.slug) p.videos.sort((a, b) => (a.chapter ?? 999) - (b.chapter ?? 999));
 
-    for (const x of p.videos) {
+    // Only a playlist feed below the 15-entry cap is complete enough to say a video was removed.
+    for (const x of inFeed.length < 15 ? p.videos : []) {
       if (x.id && !listed.has(x.id)) review.push(`"${p.title}": "${x.title}" (https://youtu.be/${x.id}) is no longer in the YouTube playlist; it is still on the site.`);
     }
     if (added.length) {
@@ -96,7 +107,7 @@ export async function run(ctx) {
 
   // Uploads on the channel that no listed playlist or lecture covers.
   const covered = new Set([...listed, ...data.items.map((i) => i.youtube?.match(/(?:youtu\.be\/|v=)([\w-]{11})/)?.[1]).filter(Boolean)]);
-  const recent = (await entries(`channel_id=${data.channel.id}`)).filter((v) => v.date >= "2026-12-01" && !covered.has(v.id));
+  const recent = channel.filter((v) => v.date >= "2026-12-01" && !covered.has(v.id));
   for (const v of recent) review.push(`New YouTube upload not on the site: "${v.title}" (${v.date}, https://youtu.be/${v.id}). Add it to a playlist or to content/videos.json.`);
 
   if (dirty && !dryRun) writeJson(FILE, data);

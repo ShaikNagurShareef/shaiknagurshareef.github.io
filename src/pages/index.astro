@@ -17,7 +17,7 @@ const featuredPubs = pubs.filter((p) => p.data.status === "published" && p.data.
 const videos = (await getEntry("videos", "videos"))!.data;
 const videoMeta = (v: (typeof videos.items)[number]) =>
   v.kind === "playlist"
-    ? `Lecture series · ${v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters · captions, review questions and slides${v.textbook ? ` · textbook: ${v.textbook.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${v.textbook.title}` : ""}`
+    ? `Lecture series · ${v.total && (v.videos?.length ?? 0) < v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters · captions, review questions and slides${v.textbook ? ` · textbook: ${v.textbook.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${v.textbook.title}` : ""}`
     : `Lecture · ${v.minutes} min · chapters, captions and review questions`;
 const projects = (await getCollection("projects")).filter((p) => p.data.featured).sort((a, b) => b.data.date.localeCompare(a.data.date)).slice(0, 3);
 // Year-only dates ("2026") sort after dated months of the same year.

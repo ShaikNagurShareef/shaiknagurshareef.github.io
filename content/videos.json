@@ -28,10 +28,73 @@
           "id": "KWe2lbOcjmo",
           "title": "The Deep Learning Revolution",
           "date": "2026-12-24",
+          "summary": "What is deep learning, what does it mean for a machine to learn from data, and how do we stop a model from just memorising? This first lecture builds the core ideas from one small example: fitting a curve to ten noisy points.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter01_The_Deep_Learning_Revolution.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch01.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch01.webp",
           "duration": 799.7,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 28,
+              "title": "From rules to examples"
+            },
+            {
+              "t": 90,
+              "title": "Three ways to learn"
+            },
+            {
+              "t": 161,
+              "title": "Polynomial curve fitting"
+            },
+            {
+              "t": 206,
+              "title": "A model that is linear in its weights"
+            },
+            {
+              "t": 260,
+              "title": "The sum-of-squares error"
+            },
+            {
+              "t": 307,
+              "title": "Choosing the order M"
+            },
+            {
+              "t": 353,
+              "title": "Measuring generalisation"
+            },
+            {
+              "t": 410,
+              "title": "More data tames complexity"
+            },
+            {
+              "t": 447,
+              "title": "Regularisation"
+            },
+            {
+              "t": 507,
+              "title": "Choosing hyperparameters"
+            },
+            {
+              "t": 567,
+              "title": "From neurons to networks"
+            },
+            {
+              "t": 655,
+              "title": "Why deep learning took off"
+            },
+            {
+              "t": 731,
+              "title": "Summary"
+            },
+            {
+              "t": 774,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 795.7,
             "start": 775.3,
@@ -48,10 +111,97 @@
           "id": "LtF4MXmm-oI",
           "title": "Probabilities",
           "date": "2026-12-24",
+          "summary": "Probability is the language of deep learning. This lecture covers the sum and product rules, Bayes’ theorem, densities, the Gaussian, maximum likelihood and its bias, change of variables, entropy, KL divergence and mutual information.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter02_Probabilities.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch02.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch02.webp",
           "duration": 1154.0,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "Why probability?"
+            },
+            {
+              "t": 94,
+              "title": "A screening puzzle"
+            },
+            {
+              "t": 142,
+              "title": "Joint, marginal and conditional"
+            },
+            {
+              "t": 194,
+              "title": "Bayes' theorem"
+            },
+            {
+              "t": 244,
+              "title": "Solving the puzzle"
+            },
+            {
+              "t": 309,
+              "title": "From probabilities to densities"
+            },
+            {
+              "t": 373,
+              "title": "A gallery of densities"
+            },
+            {
+              "t": 416,
+              "title": "Expectations"
+            },
+            {
+              "t": 460,
+              "title": "Variance and covariance"
+            },
+            {
+              "t": 516,
+              "title": "The Gaussian distribution"
+            },
+            {
+              "t": 559,
+              "title": "Likelihood and maximum likelihood"
+            },
+            {
+              "t": 633,
+              "title": "The bias of maximum likelihood"
+            },
+            {
+              "t": 685,
+              "title": "Curve fitting, revisited"
+            },
+            {
+              "t": 739,
+              "title": "Transformation of densities"
+            },
+            {
+              "t": 811,
+              "title": "Entropy"
+            },
+            {
+              "t": 887,
+              "title": "KL divergence"
+            },
+            {
+              "t": 957,
+              "title": "Mutual information"
+            },
+            {
+              "t": 1004,
+              "title": "Bayesian probabilities"
+            },
+            {
+              "t": 1085,
+              "title": "Summary"
+            },
+            {
+              "t": 1119,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 1149.94,
             "start": 1120.3,
@@ -69,10 +219,97 @@
           "id": "7cF5G5rbQPg",
           "title": "Standard Distributions",
           "date": "2026-12-24",
+          "summary": "The building blocks of every probabilistic model. This lecture covers the Bernoulli, binomial and multinomial distributions, the multivariate Gaussian, mixtures of Gaussians, the von Mises distribution for angles, the exponential family, and nonparametric methods.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter03_Standard_Distributions.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch03.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch03.webp",
           "duration": 1035.3,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 26,
+              "title": "Density estimation"
+            },
+            {
+              "t": 79,
+              "title": "The Bernoulli distribution"
+            },
+            {
+              "t": 134,
+              "title": "The binomial distribution"
+            },
+            {
+              "t": 176,
+              "title": "The multinomial"
+            },
+            {
+              "t": 226,
+              "title": "The multivariate Gaussian"
+            },
+            {
+              "t": 266,
+              "title": "Geometry of the Gaussian"
+            },
+            {
+              "t": 326,
+              "title": "Forms of the covariance"
+            },
+            {
+              "t": 378,
+              "title": "Conditional and marginal Gaussians"
+            },
+            {
+              "t": 428,
+              "title": "Linear-Gaussian models"
+            },
+            {
+              "t": 476,
+              "title": "Maximum likelihood and sequential estimation"
+            },
+            {
+              "t": 525,
+              "title": "Mixtures of Gaussians"
+            },
+            {
+              "t": 586,
+              "title": "Building a density from parts"
+            },
+            {
+              "t": 609,
+              "title": "Periodic variables"
+            },
+            {
+              "t": 675,
+              "title": "The exponential family"
+            },
+            {
+              "t": 737,
+              "title": "Sufficient statistics"
+            },
+            {
+              "t": 789,
+              "title": "Histograms and local density estimates"
+            },
+            {
+              "t": 854,
+              "title": "Kernel density estimation"
+            },
+            {
+              "t": 889,
+              "title": "Nearest neighbours"
+            },
+            {
+              "t": 962,
+              "title": "Summary"
+            },
+            {
+              "t": 998,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 1031.22,
             "start": 999.57,
@@ -90,10 +327,81 @@
           "id": "mVuf-QWeerM",
           "title": "Single-layer Networks: Regression",
           "date": "2026-12-24",
+          "summary": "Linear regression as a one-layer network, from first principles. We cover basis functions, maximum likelihood and the normal equations, the geometry of least squares as a projection, sequential learning, ridge and lasso, decision theory, and the bias-variance trade-off.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter04_Single-layer_Networks_Regression.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch04.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch04.webp",
           "duration": 676.9,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 30,
+              "title": "Linear models with basis functions"
+            },
+            {
+              "t": 74,
+              "title": "Choosing the basis functions"
+            },
+            {
+              "t": 114,
+              "title": "Likelihood and least squares"
+            },
+            {
+              "t": 151,
+              "title": "The normal equations"
+            },
+            {
+              "t": 200,
+              "title": "The bias and the noise variance"
+            },
+            {
+              "t": 225,
+              "title": "The geometry of least squares"
+            },
+            {
+              "t": 261,
+              "title": "Sequential learning"
+            },
+            {
+              "t": 301,
+              "title": "Regularised least squares"
+            },
+            {
+              "t": 360,
+              "title": "Multiple outputs"
+            },
+            {
+              "t": 390,
+              "title": "Decision theory for regression"
+            },
+            {
+              "t": 433,
+              "title": "Noise, and other loss functions"
+            },
+            {
+              "t": 489,
+              "title": "Bias and variance"
+            },
+            {
+              "t": 533,
+              "title": "Bias and variance, made visible"
+            },
+            {
+              "t": 581,
+              "title": "The trade-off"
+            },
+            {
+              "t": 614,
+              "title": "Summary"
+            },
+            {
+              "t": 645,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 672.76,
             "start": 645.77,
@@ -111,10 +419,97 @@
           "id": "PI0W_hz2Pio",
           "title": "Single-layer Networks: Classification",
           "date": "2026-12-24",
+          "summary": "Linear classifiers from three angles: discriminant functions, generative models and logistic regression. We cover the geometry of linear boundaries, decision theory with loss matrices and the reject option, confusion matrices, precision, recall and ROC curves, and where the sigmoid, softmax and cross-entropy come from.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter05_Single-layer_Networks_Classification.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch05.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch05.webp",
           "duration": 880.9,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 30,
+              "title": "The classification problem"
+            },
+            {
+              "t": 77,
+              "title": "Two classes: the linear discriminant"
+            },
+            {
+              "t": 132,
+              "title": "More than two classes"
+            },
+            {
+              "t": 169,
+              "title": "Why least squares fails for classification"
+            },
+            {
+              "t": 216,
+              "title": "Minimising the misclassification rate"
+            },
+            {
+              "t": 256,
+              "title": "Expected loss"
+            },
+            {
+              "t": 306,
+              "title": "The reject option"
+            },
+            {
+              "t": 345,
+              "title": "Three approaches"
+            },
+            {
+              "t": 401,
+              "title": "Measuring classifier performance"
+            },
+            {
+              "t": 447,
+              "title": "The ROC curve"
+            },
+            {
+              "t": 489,
+              "title": "Posteriors as sigmoids"
+            },
+            {
+              "t": 526,
+              "title": "Gaussian classes give linear boundaries"
+            },
+            {
+              "t": 567,
+              "title": "Fitting generative classifiers"
+            },
+            {
+              "t": 611,
+              "title": "Fixed nonlinear features"
+            },
+            {
+              "t": 653,
+              "title": "Logistic regression"
+            },
+            {
+              "t": 711,
+              "title": "Multi-class logistic regression"
+            },
+            {
+              "t": 741,
+              "title": "Probit regression and label noise"
+            },
+            {
+              "t": 778,
+              "title": "Canonical link functions"
+            },
+            {
+              "t": 813,
+              "title": "Summary"
+            },
+            {
+              "t": 848,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 876.79,
             "start": 849.3,
@@ -132,10 +527,97 @@
           "id": "BnoXftpk8b0",
           "title": "Deep Neural Networks",
           "date": "2026-12-24",
+          "summary": "Why fixed features fail in high dimensions, and how multilayer networks learn their own. We cover the curse of dimensionality, data manifolds, two-layer networks, universal approximation, activation functions, weight-space symmetries, why depth helps, transfer and contrastive learning, error functions and mixture density networks.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter06_Deep_Neural_Networks.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch06.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch06.webp",
           "duration": 826.6,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 22,
+              "title": "The curse of dimensionality"
+            },
+            {
+              "t": 66,
+              "title": "Strange geometry in high dimensions"
+            },
+            {
+              "t": 101,
+              "title": "Data live on manifolds"
+            },
+            {
+              "t": 155,
+              "title": "The two-layer network"
+            },
+            {
+              "t": 205,
+              "title": "What three hidden units can do"
+            },
+            {
+              "t": 236,
+              "title": "Universal approximation"
+            },
+            {
+              "t": 272,
+              "title": "Activation functions"
+            },
+            {
+              "t": 319,
+              "title": "Weight-space symmetries"
+            },
+            {
+              "t": 355,
+              "title": "Learning a curved boundary"
+            },
+            {
+              "t": 383,
+              "title": "Why depth helps"
+            },
+            {
+              "t": 431,
+              "title": "Distributed, hierarchical features"
+            },
+            {
+              "t": 468,
+              "title": "Representation and transfer learning"
+            },
+            {
+              "t": 519,
+              "title": "Contrastive learning"
+            },
+            {
+              "t": 562,
+              "title": "General architectures and tensors"
+            },
+            {
+              "t": 598,
+              "title": "Error functions"
+            },
+            {
+              "t": 640,
+              "title": "When one input has several answers"
+            },
+            {
+              "t": 681,
+              "title": "Mixture density networks"
+            },
+            {
+              "t": 724,
+              "title": "Using the predictive distribution"
+            },
+            {
+              "t": 756,
+              "title": "Summary"
+            },
+            {
+              "t": 792,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 822.36,
             "start": 792.7,
@@ -153,10 +635,73 @@
           "id": "zM-W0ERZtaQ",
           "title": "Gradient Descent",
           "date": "2026-12-24",
+          "summary": "How networks are trained. We cover error surfaces and the local quadratic approximation, why gradients matter, batch and stochastic gradient descent, mini-batches, parameter initialization, momentum, learning-rate schedules, AdaGrad, RMSProp and Adam, and input, batch and layer normalization.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter07_Gradient_Descent.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch07.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch07.webp",
           "duration": 625.6,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 23,
+              "title": "The error surface"
+            },
+            {
+              "t": 77,
+              "title": "Local quadratic approximation"
+            },
+            {
+              "t": 125,
+              "title": "Why gradients are worth having"
+            },
+            {
+              "t": 167,
+              "title": "Batch gradient descent"
+            },
+            {
+              "t": 220,
+              "title": "Stochastic gradient descent"
+            },
+            {
+              "t": 267,
+              "title": "Parameter initialization"
+            },
+            {
+              "t": 315,
+              "title": "Momentum"
+            },
+            {
+              "t": 357,
+              "title": "Learning-rate schedules"
+            },
+            {
+              "t": 391,
+              "title": "AdaGrad, RMSProp and Adam"
+            },
+            {
+              "t": 444,
+              "title": "Normalizing the inputs"
+            },
+            {
+              "t": 487,
+              "title": "Batch normalization"
+            },
+            {
+              "t": 531,
+              "title": "Layer normalization"
+            },
+            {
+              "t": 554,
+              "title": "Summary"
+            },
+            {
+              "t": 596,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 621.5,
             "start": 596.77,
@@ -174,10 +719,81 @@
           "id": "-bnEkbhHY4w",
           "title": "Backpropagation",
           "date": "2026-12-24",
+          "summary": "How gradients are computed efficiently. We derive backpropagation from the chain rule, run it by hand on a small network, check it with finite differences, extend it to Jacobians and Hessians, and show how forward-mode and reverse-mode automatic differentiation generalise it to almost any program.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter08_Backpropagation.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch08.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch08.webp",
           "duration": 694.1,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 24,
+              "title": "The idea"
+            },
+            {
+              "t": 64,
+              "title": "Single-layer networks"
+            },
+            {
+              "t": 97,
+              "title": "General feed-forward networks"
+            },
+            {
+              "t": 140,
+              "title": "The backpropagation formula"
+            },
+            {
+              "t": 181,
+              "title": "The algorithm"
+            },
+            {
+              "t": 213,
+              "title": "A worked example"
+            },
+            {
+              "t": 259,
+              "title": "Why it is efficient"
+            },
+            {
+              "t": 297,
+              "title": "Numerical differentiation"
+            },
+            {
+              "t": 349,
+              "title": "The Jacobian matrix"
+            },
+            {
+              "t": 393,
+              "title": "The Hessian matrix"
+            },
+            {
+              "t": 446,
+              "title": "Four ways to differentiate"
+            },
+            {
+              "t": 488,
+              "title": "Evaluation traces"
+            },
+            {
+              "t": 526,
+              "title": "Forward-mode automatic differentiation"
+            },
+            {
+              "t": 568,
+              "title": "Reverse-mode automatic differentiation"
+            },
+            {
+              "t": 620,
+              "title": "Summary"
+            },
+            {
+              "t": 662,
+              "title": "Check your understanding"
+            }
+          ],
           "review": {
             "t": 690.0,
             "start": 663.17,
@@ -187,6 +803,1026 @@
               "Why are central differences more accurate than one-sided differences?",
               "When is forward-mode automatic differentiation better than reverse mode?",
               "Why does reverse mode need more memory?"
+            ]
+          }
+        },
+        {
+          "chapter": 9,
+          "id": "L-WzThwuYMQ",
+          "title": "Regularization",
+          "date": "2026-12-24",
+          "summary": "How networks are made to generalise. We cover inductive bias and the no free lunch theorem, invariance and equivariance, weight decay and its consistent and generalised forms, early stopping, double descent, soft weight sharing, residual connections, ensembles and dropout.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter09_Regularization.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch09.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch09.webp",
+          "duration": 706.0,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 24,
+              "title": "Inductive bias"
+            },
+            {
+              "t": 64,
+              "title": "No free lunch"
+            },
+            {
+              "t": 114,
+              "title": "Symmetry and invariance"
+            },
+            {
+              "t": 160,
+              "title": "Equivariance"
+            },
+            {
+              "t": 197,
+              "title": "Weight decay"
+            },
+            {
+              "t": 256,
+              "title": "Consistent regularizers"
+            },
+            {
+              "t": 296,
+              "title": "Generalized weight decay"
+            },
+            {
+              "t": 340,
+              "title": "Early stopping"
+            },
+            {
+              "t": 391,
+              "title": "Double descent"
+            },
+            {
+              "t": 447,
+              "title": "Soft weight sharing"
+            },
+            {
+              "t": 485,
+              "title": "Residual connections"
+            },
+            {
+              "t": 546,
+              "title": "Model averaging"
+            },
+            {
+              "t": 589,
+              "title": "Dropout"
+            },
+            {
+              "t": 639,
+              "title": "Summary"
+            },
+            {
+              "t": 679,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 701.85,
+            "start": 680.53,
+            "questions": [
+              "Why can't the data alone determine the right function?",
+              "Which directions in weight space does weight decay shrink the most?",
+              "Why is early stopping similar to weight decay?",
+              "Where does the peak in double descent occur, and why?",
+              "Why does dropout behave like an ensemble?"
+            ]
+          }
+        },
+        {
+          "chapter": 10,
+          "id": "h5Vtbld2DaQ",
+          "title": "Convolutional Networks",
+          "date": "2026-12-25",
+          "summary": "Convolutional networks on real photographs, with a real trained network. We cover convolution as feature detection, translation equivariance, padding and strides, multi-channel filters, pooling, receptive fields and classic architectures, then look inside a trained CNN with learned filters, saliency maps, adversarial examples and synthetic images, before moving on to object detection, segmentation with U-nets, and style transfer.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter10_Convolutional_Networks.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch10.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch10.webp",
+          "duration": 880.3,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "Image data"
+            },
+            {
+              "t": 86,
+              "title": "Convolution as a feature detector"
+            },
+            {
+              "t": 141,
+              "title": "Translation equivariance"
+            },
+            {
+              "t": 181,
+              "title": "Padding and strides"
+            },
+            {
+              "t": 231,
+              "title": "Multi-channel convolutions"
+            },
+            {
+              "t": 269,
+              "title": "Pooling"
+            },
+            {
+              "t": 296,
+              "title": "Multilayer convolutions"
+            },
+            {
+              "t": 342,
+              "title": "Example architectures"
+            },
+            {
+              "t": 393,
+              "title": "The visual cortex"
+            },
+            {
+              "t": 429,
+              "title": "Visualizing trained filters"
+            },
+            {
+              "t": 470,
+              "title": "Saliency maps"
+            },
+            {
+              "t": 507,
+              "title": "Adversarial attacks"
+            },
+            {
+              "t": 550,
+              "title": "Synthetic images"
+            },
+            {
+              "t": 584,
+              "title": "Bounding boxes and IoU"
+            },
+            {
+              "t": 624,
+              "title": "Sliding windows and non-max suppression"
+            },
+            {
+              "t": 680,
+              "title": "Segmentation and up-sampling"
+            },
+            {
+              "t": 727,
+              "title": "Fully convolutional networks and U-net"
+            },
+            {
+              "t": 761,
+              "title": "Style transfer"
+            },
+            {
+              "t": 807,
+              "title": "Summary"
+            },
+            {
+              "t": 848,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 876.03,
+            "start": 849.43,
+            "questions": [
+              "Why does weight sharing make a convolution equivariant to translation?",
+              "A thirty-two by thirty-two input is convolved with a five-by-five filter, with padding two and stride two. What is the output size?",
+              "What exactly does a saliency map compute?",
+              "How does non-max suppression work?",
+              "Why does the U-net need skip connections?"
+            ]
+          }
+        },
+        {
+          "chapter": 11,
+          "id": "q6tT4Vo_qEs",
+          "title": "Structured Distributions",
+          "date": "2026-12-25",
+          "summary": "Graphical models, the language of probabilistic modelling. We cover directed graphs and factorization, parameter counting, linear-Gaussian models, plates, conditional independence, explaining away, d-separation, naive Bayes, ancestral sampling, Markov blankets, graphs as filters, and sequence models from Markov chains to hidden Markov models.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter11_Structured_Distributions.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch11.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch11.webp",
+          "duration": 768.7,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "Directed graphs and factorization"
+            },
+            {
+              "t": 97,
+              "title": "Discrete variables"
+            },
+            {
+              "t": 149,
+              "title": "Linear-Gaussian models"
+            },
+            {
+              "t": 193,
+              "title": "Parameters, observations and plates"
+            },
+            {
+              "t": 236,
+              "title": "Bayes' theorem on a graph"
+            },
+            {
+              "t": 280,
+              "title": "Three example graphs"
+            },
+            {
+              "t": 329,
+              "title": "Explaining away"
+            },
+            {
+              "t": 370,
+              "title": "D-separation"
+            },
+            {
+              "t": 432,
+              "title": "Naive Bayes"
+            },
+            {
+              "t": 477,
+              "title": "Generative models and ancestral sampling"
+            },
+            {
+              "t": 521,
+              "title": "The Markov blanket"
+            },
+            {
+              "t": 555,
+              "title": "Graphs as filters"
+            },
+            {
+              "t": 593,
+              "title": "Sequence models"
+            },
+            {
+              "t": 649,
+              "title": "Hidden variables"
+            },
+            {
+              "t": 700,
+              "title": "Summary"
+            },
+            {
+              "t": 735,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 764.54,
+            "start": 736.0,
+            "questions": [
+              "Write down the factorization for a graph where a and b both point to c.",
+              "Why does observing c make a and b dependent in a head-to-head graph?",
+              "What is the Markov blanket of a node, and why do the co-parents belong in it?",
+              "How many parameters does a second-order Markov chain with K states need?",
+              "Why are the observations of a hidden Markov model not themselves Markov?"
+            ]
+          }
+        },
+        {
+          "chapter": 12,
+          "id": "VaSkWkcHDcI",
+          "title": "Transformers",
+          "date": "2026-12-25",
+          "summary": "The architecture behind modern AI, built up step by step. Attention, queries, keys and values, multi-head attention, positional encoding, tokenization, and language models from n-grams and RNNs to GPT, BERT and multimodal transformers. Includes a tiny GPT trained from scratch for this video.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter12_Transformers.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch12.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch12.webp",
+          "duration": 1123.8,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 30,
+              "title": "The idea of attention"
+            },
+            {
+              "t": 67,
+              "title": "Transformer processing"
+            },
+            {
+              "t": 100,
+              "title": "Attention coefficients"
+            },
+            {
+              "t": 123,
+              "title": "Self-attention"
+            },
+            {
+              "t": 163,
+              "title": "Queries, keys and values"
+            },
+            {
+              "t": 199,
+              "title": "Scaled self-attention"
+            },
+            {
+              "t": 237,
+              "title": "Multi-head attention"
+            },
+            {
+              "t": 279,
+              "title": "The transformer layer"
+            },
+            {
+              "t": 319,
+              "title": "Computational complexity"
+            },
+            {
+              "t": 355,
+              "title": "Positional encoding"
+            },
+            {
+              "t": 404,
+              "title": "Word embeddings"
+            },
+            {
+              "t": 443,
+              "title": "Tokenization"
+            },
+            {
+              "t": 492,
+              "title": "Bag of words"
+            },
+            {
+              "t": 528,
+              "title": "Autoregressive models"
+            },
+            {
+              "t": 566,
+              "title": "Recurrent neural networks"
+            },
+            {
+              "t": 607,
+              "title": "Backpropagation through time"
+            },
+            {
+              "t": 666,
+              "title": "Decoder transformers"
+            },
+            {
+              "t": 718,
+              "title": "Sampling strategies"
+            },
+            {
+              "t": 774,
+              "title": "Encoder transformers"
+            },
+            {
+              "t": 822,
+              "title": "Sequence-to-sequence transformers"
+            },
+            {
+              "t": 856,
+              "title": "Large language models"
+            },
+            {
+              "t": 922,
+              "title": "Vision transformers"
+            },
+            {
+              "t": 959,
+              "title": "Generative image transformers"
+            },
+            {
+              "t": 998,
+              "title": "Audio, speech, and multimodal models"
+            },
+            {
+              "t": 1045,
+              "title": "Summary"
+            },
+            {
+              "t": 1094,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 1119.52,
+            "start": 1095.57,
+            "questions": [
+              "Why does self-attention need positional encodings?",
+              "Why are the attention scores divided by the square root of D k?",
+              "What does a causal mask do, and why does a decoder need one?",
+              "How do top-k and top-p sampling differ?",
+              "Why do transformers train faster than recurrent networks on long sequences?"
+            ]
+          }
+        },
+        {
+          "chapter": 13,
+          "id": "VdSd4kSlKyw",
+          "title": "Graph Neural Networks",
+          "date": "2026-12-25",
+          "summary": "How do you learn from data made of nodes and connections? This chapter builds graph neural networks from the ground up and trains them on a real social network, Zachary’s karate club.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter13_Graph_Neural_Networks.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch13.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch13.webp",
+          "duration": 603.5,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "Graph-structured data"
+            },
+            {
+              "t": 66,
+              "title": "The adjacency matrix"
+            },
+            {
+              "t": 109,
+              "title": "From convolution to message passing"
+            },
+            {
+              "t": 146,
+              "title": "Graph convolutional networks"
+            },
+            {
+              "t": 184,
+              "title": "Aggregation and update operators"
+            },
+            {
+              "t": 225,
+              "title": "Node classification"
+            },
+            {
+              "t": 268,
+              "title": "Edge classification"
+            },
+            {
+              "t": 315,
+              "title": "Graph classification"
+            },
+            {
+              "t": 352,
+              "title": "Graph attention networks"
+            },
+            {
+              "t": 399,
+              "title": "Edge and graph embeddings"
+            },
+            {
+              "t": 436,
+              "title": "Over-smoothing"
+            },
+            {
+              "t": 480,
+              "title": "Regularization and geometric deep learning"
+            },
+            {
+              "t": 529,
+              "title": "Summary"
+            },
+            {
+              "t": 573,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 599.06,
+            "start": 573.83,
+            "questions": [
+              "Why must a graph network that makes node-level predictions be permutation equivariant?",
+              "How does a sum aggregation differ from a mean, and when does it matter?",
+              "Write one graph convolutional layer in matrix form.",
+              "What is over-smoothing, and how can it be reduced?",
+              "How is a transformer related to a graph attention network?"
+            ]
+          }
+        },
+        {
+          "chapter": 14,
+          "id": "-W0FEt06rsc",
+          "title": "Sampling",
+          "date": "2026-12-25",
+          "summary": "How do we draw samples from complicated distributions, and why does it matter for deep learning? This chapter runs every algorithm live: Monte Carlo estimates, rejection and importance sampling, Markov chain Monte Carlo, and Langevin dynamics for energy-based models.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter14_Sampling.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch14.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch14.webp",
+          "duration": 672.1,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "Expectations and Monte Carlo"
+            },
+            {
+              "t": 73,
+              "title": "Sampling standard distributions"
+            },
+            {
+              "t": 116,
+              "title": "Rejection sampling"
+            },
+            {
+              "t": 172,
+              "title": "Adaptive rejection sampling"
+            },
+            {
+              "t": 206,
+              "title": "Importance sampling"
+            },
+            {
+              "t": 261,
+              "title": "The Metropolis algorithm"
+            },
+            {
+              "t": 329,
+              "title": "Markov chains"
+            },
+            {
+              "t": 381,
+              "title": "The Metropolis-Hastings algorithm"
+            },
+            {
+              "t": 425,
+              "title": "Gibbs sampling"
+            },
+            {
+              "t": 469,
+              "title": "Ancestral sampling"
+            },
+            {
+              "t": 501,
+              "title": "Energy-based models and Langevin dynamics"
+            },
+            {
+              "t": 556,
+              "title": "Training energy-based models"
+            },
+            {
+              "t": 598,
+              "title": "Summary"
+            },
+            {
+              "t": 642,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 667.79,
+            "start": 643.3,
+            "questions": [
+              "Why does the Monte Carlo error not depend on the dimension?",
+              "Why does rejection sampling fail in high dimensions?",
+              "What goes wrong with a badly chosen importance-sampling proposal?",
+              "Why can Markov chain Monte Carlo ignore the normalising constant?",
+              "What does Langevin dynamics need from the model?"
+            ]
+          }
+        },
+        {
+          "chapter": 15,
+          "id": "oOQNvZkzIy0",
+          "title": "Discrete Latent Variables",
+          "date": "2026-12-25",
+          "summary": "Hidden discrete choices behind the data: K-means clustering, mixtures of Gaussians, and the expectation-maximization algorithm, all run on real data, ending with the evidence lower bound that underpins modern generative models.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter15_Discrete_Latent_Variables.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch15.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch15.webp",
+          "duration": 519.6,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 27,
+              "title": "K-means clustering"
+            },
+            {
+              "t": 74,
+              "title": "Image segmentation and compression"
+            },
+            {
+              "t": 110,
+              "title": "Mixtures of Gaussians"
+            },
+            {
+              "t": 159,
+              "title": "The likelihood and its pitfalls"
+            },
+            {
+              "t": 207,
+              "title": "EM for Gaussian mixtures"
+            },
+            {
+              "t": 254,
+              "title": "Relation to K-means"
+            },
+            {
+              "t": 288,
+              "title": "Mixtures of Bernoulli distributions"
+            },
+            {
+              "t": 325,
+              "title": "The evidence lower bound"
+            },
+            {
+              "t": 382,
+              "title": "Variants of EM"
+            },
+            {
+              "t": 447,
+              "title": "Summary"
+            },
+            {
+              "t": 491,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 515.21,
+            "start": 492.47,
+            "questions": [
+              "Why does each step of K-means never increase the objective J?",
+              "What is a responsibility, and how is it computed?",
+              "Why can maximum likelihood fail for Gaussian mixtures?",
+              "How does K-means arise as a limit of EM?",
+              "Why can EM never decrease the log-likelihood?"
+            ]
+          }
+        },
+        {
+          "chapter": 16,
+          "id": "QjBQhf8VILI",
+          "title": "Continuous Latent Variables",
+          "date": "2026-12-24",
+          "summary": "How can high-dimensional data be described by a few hidden continuous numbers? From principal component analysis to probabilistic PCA, factor analysis, independent component analysis and Kalman filters, and on to the nonlinear latent variable models behind modern generative AI.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter16_Continuous_Latent_Variables.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch16.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch16.webp",
+          "duration": 640.9,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 30,
+              "title": "PCA: maximum variance"
+            },
+            {
+              "t": 80,
+              "title": "Minimum error and data compression"
+            },
+            {
+              "t": 132,
+              "title": "Whitening, visualisation and high dimensions"
+            },
+            {
+              "t": 177,
+              "title": "Probabilistic PCA"
+            },
+            {
+              "t": 239,
+              "title": "Factor analysis"
+            },
+            {
+              "t": 281,
+              "title": "Independent component analysis"
+            },
+            {
+              "t": 331,
+              "title": "Kalman filters"
+            },
+            {
+              "t": 387,
+              "title": "EM for PCA and factor analysis"
+            },
+            {
+              "t": 434,
+              "title": "The evidence lower bound, continued"
+            },
+            {
+              "t": 471,
+              "title": "Nonlinear latent variable models"
+            },
+            {
+              "t": 520,
+              "title": "Four approaches to generative modelling"
+            },
+            {
+              "t": 564,
+              "title": "Summary"
+            },
+            {
+              "t": 609,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 636.46,
+            "start": 610.53,
+            "questions": [
+              "Why do the maximum-variance and minimum-error views of PCA give the same subspace?",
+              "What does whitening do to a data set?",
+              "How does probabilistic PCA differ from factor analysis?",
+              "Why must the sources in ICA be non-Gaussian?",
+              "Why is the likelihood of a nonlinear latent variable model hard to compute?"
+            ]
+          }
+        },
+        {
+          "chapter": 17,
+          "title": "Generative Adversarial Networks",
+          "date": "2026-12-24",
+          "summary": "Two networks in competition: a generator that creates data and a discriminator that tries to catch it. Every GAN in this video was trained for it, from a 1-D toy to handwritten digits and a CycleGAN.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter17_Generative_Adversarial_Networks.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch17.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch17.webp",
+          "duration": 585.6,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 28,
+              "title": "Two networks in competition"
+            },
+            {
+              "t": 66,
+              "title": "The adversarial loss"
+            },
+            {
+              "t": 131,
+              "title": "GAN training in practice"
+            },
+            {
+              "t": 185,
+              "title": "Watching a GAN train"
+            },
+            {
+              "t": 229,
+              "title": "Wasserstein GANs and gradient penalty"
+            },
+            {
+              "t": 295,
+              "title": "A GAN for images"
+            },
+            {
+              "t": 338,
+              "title": "The latent space"
+            },
+            {
+              "t": 376,
+              "title": "Image GAN architectures"
+            },
+            {
+              "t": 427,
+              "title": "CycleGAN"
+            },
+            {
+              "t": 477,
+              "title": "A CycleGAN in two dimensions"
+            },
+            {
+              "t": 512,
+              "title": "Summary"
+            },
+            {
+              "t": 557,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 581.29,
+            "start": 557.63,
+            "questions": [
+              "Why does the generator try to maximise the discriminator's error?",
+              "What is the optimal discriminator for a fixed generator?",
+              "Why is minus log d used for the generator instead of log of one minus d?",
+              "What is mode collapse?",
+              "Why does CycleGAN need a cycle-consistency loss?"
+            ]
+          }
+        },
+        {
+          "chapter": 18,
+          "title": "Normalizing Flows",
+          "date": "2026-12-24",
+          "summary": "Generative models with an exact likelihood. The change-of-variables formula, coupling flows, autoregressive flows, neural ODEs and continuous normalizing flows, with three different flows trained from scratch for this video.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter18_Normalizing_Flows.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch18.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch18.webp",
+          "duration": 463.3,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 26,
+              "title": "The change of variables"
+            },
+            {
+              "t": 96,
+              "title": "Coupling layers"
+            },
+            {
+              "t": 144,
+              "title": "A coupling flow in action"
+            },
+            {
+              "t": 184,
+              "title": "Autoregressive flows"
+            },
+            {
+              "t": 243,
+              "title": "Neural differential equations"
+            },
+            {
+              "t": 302,
+              "title": "Continuous normalizing flows"
+            },
+            {
+              "t": 363,
+              "title": "Trade-offs"
+            },
+            {
+              "t": 397,
+              "title": "Summary"
+            },
+            {
+              "t": 429,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 458.91,
+            "start": 430.1,
+            "questions": [
+              "Why must the latent space of a flow have the same dimension as the data?",
+              "Why is the Jacobian determinant of a coupling layer cheap to compute?",
+              "Which direction is fast for a masked autoregressive flow, and which for an inverse autoregressive flow?",
+              "How is a residual network related to a neural ODE?",
+              "Why does a continuous flow need only the trace of the Jacobian?"
+            ]
+          }
+        },
+        {
+          "chapter": 19,
+          "title": "Autoencoders",
+          "date": "2026-12-24",
+          "summary": "What does a network learn when it has to reproduce its own input? Linear, deep, sparse, denoising and masked autoencoders, then the variational autoencoder, all trained on real handwritten digits.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter19_Autoencoders.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch19.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch19.webp",
+          "duration": 495.2,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 25,
+              "title": "The autoencoder"
+            },
+            {
+              "t": 62,
+              "title": "Linear autoencoders and PCA"
+            },
+            {
+              "t": 108,
+              "title": "Deep autoencoders"
+            },
+            {
+              "t": 148,
+              "title": "Sparse autoencoders"
+            },
+            {
+              "t": 185,
+              "title": "Denoising autoencoders"
+            },
+            {
+              "t": 224,
+              "title": "Masked autoencoders"
+            },
+            {
+              "t": 260,
+              "title": "Variational autoencoders"
+            },
+            {
+              "t": 321,
+              "title": "The reparameterization trick"
+            },
+            {
+              "t": 377,
+              "title": "A trained VAE"
+            },
+            {
+              "t": 426,
+              "title": "Summary"
+            },
+            {
+              "t": 469,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 490.96,
+            "start": 470.0,
+            "questions": [
+              "Why must an autoencoder be constrained in some way?",
+              "What does a linear autoencoder learn?",
+              "Why does a denoising autoencoder learn useful structure?",
+              "What does the KL term in the VAE objective do?",
+              "Why is the reparameterization trick needed?"
+            ]
+          }
+        },
+        {
+          "chapter": 20,
+          "title": "Diffusion Models",
+          "date": "2026-12-24",
+          "summary": "The final chapter: how gradually adding noise teaches a network to create data. The forward and reverse processes, the noise-prediction objective, score matching, SDEs and guided generation, with two diffusion models trained from scratch, including one that draws the digit you ask for.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter20_Diffusion_Models.mp4",
+          "captions": "/data/videos/deep-learning-foundations/ch20.en.vtt",
+          "thumbnail": "/img/videos/deep-learning-foundations/ch20.webp",
+          "duration": 537.6,
+          "sections": [
+            {
+              "t": 0,
+              "title": "Introduction"
+            },
+            {
+              "t": 28,
+              "title": "The forward process"
+            },
+            {
+              "t": 61,
+              "title": "The diffusion kernel"
+            },
+            {
+              "t": 100,
+              "title": "Reversing the process"
+            },
+            {
+              "t": 149,
+              "title": "Predicting the noise"
+            },
+            {
+              "t": 202,
+              "title": "Generating samples"
+            },
+            {
+              "t": 248,
+              "title": "Score matching"
+            },
+            {
+              "t": 308,
+              "title": "Noise variance and SDEs"
+            },
+            {
+              "t": 366,
+              "title": "Guided diffusion"
+            },
+            {
+              "t": 426,
+              "title": "Watching a digit appear"
+            },
+            {
+              "t": 458,
+              "title": "Summary"
+            },
+            {
+              "t": 507,
+              "title": "Check your understanding"
+            }
+          ],
+          "review": {
+            "t": 532.5,
+            "start": 508.47,
+            "questions": [
+              "Why can we jump directly to any noise level t, without simulating the chain?",
+              "Why does the evidence lower bound reduce to a noise-prediction loss?",
+              "How is a noise-prediction network related to the score?",
+              "Why do diffusion models use many noise levels instead of one?",
+              "How does classifier-free guidance work?"
             ]
           }
         }

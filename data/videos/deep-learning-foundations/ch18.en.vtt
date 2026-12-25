@@ -1,0 +1,549 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.478
+Welcome to Chapter Eighteen:
+
+2
+00:00:02.478 --> 00:00:03.686
+Normalizing Flows.
+
+3
+00:00:04.186 --> 00:00:04.552
+First:
+
+4
+00:00:04.552 --> 00:00:09.193
+how can a deep generative model give an exact likelihood for any data point?
+
+5
+00:00:09.693 --> 00:00:10.128
+Second:
+
+6
+00:00:10.128 --> 00:00:14.536
+which invertible network designs keep that likelihood cheap to compute?
+
+7
+00:00:15.036 --> 00:00:15.605
+And third:
+
+8
+00:00:15.605 --> 00:00:19.815
+what happens when we let the number of layers go to infinity, and the flow
+
+9
+00:00:19.815 --> 00:00:21.351
+becomes continuous in time?
+
+10
+00:00:21.851 --> 00:00:25.101
+We'll train three different flows from scratch and watch them work.
+
+11
+00:00:26.633 --> 00:00:31.611
+A normalizing flow starts from a simple distribution, a standard Gaussian
+
+12
+00:00:31.611 --> 00:00:36.794
+over a latent variable z, and passes it through an invertible neural network
+
+13
+00:00:36.794 --> 00:00:37.817
+f to produce x.
+
+14
+00:00:37.817 --> 00:00:41.908
+The inverse function, g, maps data back to the latent space.
+
+15
+00:00:42.408 --> 00:00:47.185
+Because the mapping is invertible, the density of x can be computed exactly:
+
+16
+00:00:47.185 --> 00:00:51.961
+it's the Gaussian density at the corresponding z, multiplied by the absolute
+
+17
+00:00:51.961 --> 00:00:56.612
+determinant of the Jacobian of the inverse mapping, which accounts for how
+
+18
+00:00:56.612 --> 00:00:58.749
+volumes are stretched or squeezed.
+
+19
+00:00:59.249 --> 00:01:00.941
+Here it is in one dimension.
+
+20
+00:01:00.941 --> 00:01:05.776
+Twenty thousand Gaussian samples are pushed through a fixed invertible function,
+
+21
+00:01:05.776 --> 00:01:08.011
+giving a heavier-tailed distribution.
+
+22
+00:01:08.511 --> 00:01:13.295
+The change-of-variables formula, in amber, matches the histogram exactly.
+
+23
+00:01:13.295 --> 00:01:18.143
+Training a flow simply means maximising this exact log likelihood over the
+
+24
+00:01:18.143 --> 00:01:19.519
+network's parameters.
+
+25
+00:01:20.019 --> 00:01:21.778
+There are two requirements.
+
+26
+00:01:21.778 --> 00:01:26.665
+The function must be invertible, so the latent space has the same dimension
+
+27
+00:01:26.665 --> 00:01:27.447
+as the data.
+
+28
+00:01:27.447 --> 00:01:30.248
+And the Jacobian determinant must be cheap:
+
+29
+00:01:30.248 --> 00:01:35.004
+for a general D by D matrix it costs order D cubed, which is far too slow
+
+30
+00:01:35.004 --> 00:01:35.721
+for images.
+
+31
+00:01:37.233 --> 00:01:40.122
+Coupling flows achieve this with a clever split.
+
+32
+00:01:40.122 --> 00:01:42.770
+The latent vector is divided into two parts.
+
+33
+00:01:42.770 --> 00:01:45.297
+The first part is copied straight through.
+
+34
+00:01:45.797 --> 00:01:50.425
+The second part is scaled and shifted, element by element, with scale and
+
+35
+00:01:50.425 --> 00:01:54.989
+shift values computed by a neural network that sees only the first part.
+
+36
+00:01:55.489 --> 00:01:56.736
+The inverse is easy:
+
+37
+00:01:56.736 --> 00:02:00.476
+copy the first part back, then undo the shift and the scale.
+
+38
+00:02:00.476 --> 00:02:05.153
+The networks never need to be inverted, so they can be arbitrarily complex.
+
+39
+00:02:05.653 --> 00:02:10.635
+And the Jacobian is triangular, so its determinant is just the product of
+
+40
+00:02:10.635 --> 00:02:11.523
+the diagonal:
+
+41
+00:02:11.523 --> 00:02:15.482
+the log determinant is minus the sum of the scale outputs.
+
+42
+00:02:15.482 --> 00:02:20.396
+Stacking layers that alternate which half is updated lets every variable
+
+43
+00:02:20.396 --> 00:02:21.420
+be transformed.
+
+44
+00:02:21.420 --> 00:02:23.741
+This is the real NVP architecture.
+
+45
+00:02:25.267 --> 00:02:30.186
+Here is a real NVP flow with eight coupling layers, trained on two-dimensional
+
+46
+00:02:30.186 --> 00:02:32.709
+data shaped like two interlocking moons.
+
+47
+00:02:32.709 --> 00:02:37.692
+Gaussian samples enter on the left, and each coupling layer bends and stretches
+
+48
+00:02:37.692 --> 00:02:41.603
+them, one coordinate at a time, until they form the two moons.
+
+49
+00:02:42.103 --> 00:02:46.521
+Because the flow gives an exact density, we can also plot it everywhere.
+
+50
+00:02:46.521 --> 00:02:50.878
+The learned density, shown as brightness, sits right on top of held-out
+
+51
+00:02:50.878 --> 00:02:52.412
+data the model never saw.
+
+52
+00:02:52.912 --> 00:02:55.275
+Training is plain maximum likelihood.
+
+53
+00:02:55.275 --> 00:02:57.703
+And the network is exactly invertible:
+
+54
+00:02:57.703 --> 00:03:02.238
+mapping held-out points to the latent space and back reproduces them to
+
+55
+00:03:02.238 --> 00:03:03.643
+within rounding error.
+
+56
+00:03:05.167 --> 00:03:09.508
+Autoregressive flows take a different route to a triangular Jacobian.
+
+57
+00:03:09.508 --> 00:03:14.038
+Each variable is an invertible function of its own latent variable, with
+
+58
+00:03:14.038 --> 00:03:19.196
+parameters that depend on all the variables before it, just like an autoregressive
+
+59
+00:03:19.196 --> 00:03:20.140
+language model.
+
+60
+00:03:20.640 --> 00:03:22.399
+This creates an asymmetry.
+
+61
+00:03:22.399 --> 00:03:27.203
+In a masked autoregressive flow, evaluating the density of a data point
+
+62
+00:03:27.203 --> 00:03:32.481
+needs one parallel pass, because all of x is known, but sampling must generate
+
+63
+00:03:32.481 --> 00:03:34.646
+the variables one after another.
+
+64
+00:03:34.646 --> 00:03:37.623
+The inverse autoregressive flow swaps these:
+
+65
+00:03:37.623 --> 00:03:41.142
+fast sampling, slow density evaluation for new data.
+
+66
+00:03:41.642 --> 00:03:46.411
+In practice, all the conditioning functions are computed by a single network,
+
+67
+00:03:46.411 --> 00:03:50.808
+with some connections masked out so each output depends only on earlier
+
+68
+00:03:50.808 --> 00:03:51.242
+inputs.
+
+69
+00:03:51.742 --> 00:03:55.656
+Here is a masked autoregressive flow trained on the same data.
+
+70
+00:03:55.656 --> 00:04:00.139
+Its density and its samples both capture the two moons, with a held-out
+
+71
+00:04:00.139 --> 00:04:02.664
+likelihood similar to the coupling flow.
+
+72
+00:04:04.167 --> 00:04:08.958
+A residual network updates its hidden state by adding a small learned function
+
+73
+00:04:08.958 --> 00:04:09.818
+at each layer.
+
+74
+00:04:09.818 --> 00:04:14.609
+That's exactly one step of Euler's method for solving a differential equation.
+
+75
+00:04:14.609 --> 00:04:19.216
+If we make the steps smaller and the number of layers larger without limit,
+
+76
+00:04:19.216 --> 00:04:24.192
+the hidden state evolves continuously in time, following an ordinary differential
+
+77
+00:04:24.192 --> 00:04:27.325
+equation whose right-hand side is a neural network.
+
+78
+00:04:27.325 --> 00:04:28.615
+This is a neural ODE.
+
+79
+00:04:29.115 --> 00:04:33.561
+The network defines a vector field, and each input follows a smooth trajectory
+
+80
+00:04:33.561 --> 00:04:34.189
+through it.
+
+81
+00:04:34.689 --> 00:04:39.502
+A residual network with a handful of layers follows the same field with
+
+82
+00:04:39.502 --> 00:04:41.061
+coarse, discrete steps.
+
+83
+00:04:41.061 --> 00:04:45.875
+In a neural ODE, an adaptive numerical solver decides how many steps to
+
+84
+00:04:45.875 --> 00:04:48.790
+take, trading accuracy against computation.
+
+85
+00:04:49.290 --> 00:04:52.236
+To train it, we need gradients through the solver.
+
+86
+00:04:52.236 --> 00:04:56.595
+The adjoint method computes them by solving a second differential equation
+
+87
+00:04:56.595 --> 00:05:00.837
+backwards in time, so memory cost doesn't grow with the number of solver
+
+88
+00:05:00.837 --> 00:05:01.191
+steps.
+
+89
+00:05:02.700 --> 00:05:05.565
+A neural ODE is automatically invertible:
+
+90
+00:05:05.565 --> 00:05:07.242
+just run time backwards.
+
+91
+00:05:07.242 --> 00:05:10.317
+And it makes the density surprisingly cheap.
+
+92
+00:05:10.317 --> 00:05:15.418
+As a sample moves along its trajectory, its log density changes at a rate
+
+93
+00:05:15.418 --> 00:05:19.680
+given by minus the trace of the Jacobian of the vector field.
+
+94
+00:05:19.680 --> 00:05:23.244
+A trace needs only the diagonal, not a determinant.
+
+95
+00:05:23.744 --> 00:05:26.965
+Here is a continuous flow trained on the two moons.
+
+96
+00:05:26.965 --> 00:05:29.428
+At time zero, the samples are Gaussian.
+
+97
+00:05:29.428 --> 00:05:34.038
+As time runs forward, the learned vector field carries them smoothly into
+
+98
+00:05:34.038 --> 00:05:34.923
+the two moons.
+
+99
+00:05:35.423 --> 00:05:38.322
+The purple lines trace individual trajectories.
+
+100
+00:05:38.322 --> 00:05:42.950
+Unlike coupling layers, the vector field needs no special structure at all.
+
+101
+00:05:43.450 --> 00:05:47.679
+We integrated it with sixteen fixed steps of a Runge-Kutta solver.
+
+102
+00:05:47.679 --> 00:05:52.292
+Large-scale versions estimate the trace with random projections, and use
+
+103
+00:05:52.292 --> 00:05:53.381
+adaptive solvers.
+
+104
+00:05:53.381 --> 00:05:58.315
+This idea of a smooth, continuous transport from noise to data leads directly
+
+105
+00:05:58.315 --> 00:06:02.159
+to the flow matching and diffusion models of chapter twenty.
+
+106
+00:06:03.667 --> 00:06:06.265
+Each family makes a different trade-off.
+
+107
+00:06:06.265 --> 00:06:11.073
+Coupling flows are fast in both directions, but each layer transforms only
+
+108
+00:06:11.073 --> 00:06:12.307
+half the variables.
+
+109
+00:06:12.307 --> 00:06:16.725
+Autoregressive flows are more expressive, but slow in one direction.
+
+110
+00:06:16.725 --> 00:06:21.403
+Continuous flows allow free-form dynamics, but every evaluation requires
+
+111
+00:06:21.403 --> 00:06:23.482
+solving a differential equation.
+
+112
+00:06:23.982 --> 00:06:26.016
+All flows share one limitation:
+
+113
+00:06:26.016 --> 00:06:30.872
+the latent space must have the same dimension as the data, and every layer
+
+114
+00:06:30.872 --> 00:06:32.382
+must remain invertible.
+
+115
+00:06:32.382 --> 00:06:36.910
+Variational autoencoders, in the next chapter, drop that requirement.
+
+116
+00:06:38.433 --> 00:06:39.434
+Let us recap.
+
+117
+00:06:39.934 --> 00:06:44.507
+Normalizing flows build an invertible network from a simple Gaussian to
+
+118
+00:06:44.507 --> 00:06:49.531
+the data, and use the change-of-variables formula to give an exact likelihood.
+
+119
+00:06:49.531 --> 00:06:54.104
+Coupling layers and autoregressive layers make the Jacobian triangular,
+
+120
+00:06:54.104 --> 00:06:55.907
+so its determinant is cheap.
+
+121
+00:06:55.907 --> 00:07:00.674
+Neural ODEs take residual networks to the continuous limit, and continuous
+
+122
+00:07:00.674 --> 00:07:03.379
+flows need only the trace of the Jacobian.
+
+123
+00:07:03.879 --> 00:07:08.572
+In the next chapter, we turn to autoencoders, and the variational autoencoder.
+
+124
+00:07:10.100 --> 00:07:12.297
+Before moving on, try these questions.
+
+125
+00:07:12.797 --> 00:07:13.035
+One.
+
+126
+00:07:13.035 --> 00:07:17.312
+Why must the latent space of a flow have the same dimension as the data?
+
+127
+00:07:17.812 --> 00:07:18.054
+Two.
+
+128
+00:07:18.054 --> 00:07:22.228
+Why is the Jacobian determinant of a coupling layer cheap to compute?
+
+129
+00:07:22.728 --> 00:07:23.087
+Three.
+
+130
+00:07:23.087 --> 00:07:27.345
+Which direction is fast for a masked autoregressive flow, and which for
+
+131
+00:07:27.345 --> 00:07:29.204
+an inverse autoregressive flow?
+
+132
+00:07:29.704 --> 00:07:30.041
+Four.
+
+133
+00:07:30.041 --> 00:07:33.413
+How is a residual network related to a neural ODE?
+
+134
+00:07:33.913 --> 00:07:34.476
+And five.
+
+135
+00:07:34.476 --> 00:07:38.411
+Why does a continuous flow need only the trace of the Jacobian?
+
+136
+00:07:38.911 --> 00:07:42.798
+Pause the video, work through your answers, and then continue to Chapter
+
+137
+00:07:42.798 --> 00:07:43.284
+Nineteen.

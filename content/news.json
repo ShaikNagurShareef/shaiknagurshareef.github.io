@@ -1,8 +1,13 @@
 [
   {
+    "id": "book-robots-on-a-rope",
+    "date": "2026-12",
+    "text": "Published my second book, “Robots on a Rope: Building, Training, Testing and Securing AI Agents, from Transformers to Teams”, with Teja Krishna Cherukuri (first edition, Zenodo): a textbook on language models and agents, from the transformer to teams of agents."
+  },
+  {
     "id": "deep-learning-foundation-lectures",
     "date": "2026-12",
-    "text": "Started “Deep Learning: Foundation”, a lecture series with one narrated lecture per chapter of Bishop and Bishop’s “Deep Learning: Foundations and Concepts”: eight chapters so far, with captions, review questions and slides for all twenty chapters."
+    "text": "Released “Deep Learning: Foundation”, a lecture series with one narrated lecture for each of the twenty chapters of Bishop and Bishop’s “Deep Learning: Foundations and Concepts”, with captions, review questions and slides."
   },
   {
     "id": "book-too-many-robot-cooks",

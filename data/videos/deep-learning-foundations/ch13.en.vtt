@@ -1,0 +1,713 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.353
+Welcome to Chapter Thirteen:
+
+2
+00:00:02.353 --> 00:00:03.731
+Graph Neural Networks.
+
+3
+00:00:04.231 --> 00:00:04.562
+First:
+
+4
+00:00:04.562 --> 00:00:08.641
+how can we learn from data made of nodes and the connections between them?
+
+5
+00:00:09.141 --> 00:00:09.614
+Second:
+
+6
+00:00:09.614 --> 00:00:14.752
+how does the idea of convolution generalise from images to arbitrary graphs?
+
+7
+00:00:15.252 --> 00:00:15.849
+And third:
+
+8
+00:00:15.849 --> 00:00:20.210
+how do we make predictions about individual nodes, about connections, and
+
+9
+00:00:20.210 --> 00:00:21.405
+about entire graphs?
+
+10
+00:00:21.905 --> 00:00:26.266
+We'll work throughout with a real social network, and train real graph networks
+
+11
+00:00:26.266 --> 00:00:26.597
+on it.
+
+12
+00:00:28.100 --> 00:00:30.920
+Many kinds of data are naturally graphs:
+
+13
+00:00:30.920 --> 00:00:33.388
+a set of nodes, connected by edges.
+
+14
+00:00:33.388 --> 00:00:35.927
+Molecules are atoms joined by bonds.
+
+15
+00:00:35.927 --> 00:00:39.382
+Social networks are people joined by friendships.
+
+16
+00:00:39.382 --> 00:00:43.471
+Road maps, citation networks and 3D meshes are graphs too.
+
+17
+00:00:43.971 --> 00:00:47.602
+Formally, a graph has a set of nodes and a set of edges.
+
+18
+00:00:47.602 --> 00:00:52.334
+Each node can carry a vector of features, and edges can carry features of
+
+19
+00:00:52.334 --> 00:00:52.982
+their own.
+
+20
+00:00:52.982 --> 00:00:55.316
+Edges can be directed or undirected.
+
+21
+00:00:55.816 --> 00:00:58.675
+Our running example is a famous real data set:
+
+22
+00:00:58.675 --> 00:01:03.213
+the thirty-four members of a university karate club, with an edge between
+
+23
+00:01:03.213 --> 00:01:05.948
+two members who interacted outside the club.
+
+24
+00:01:07.467 --> 00:01:12.203
+A graph's connections can be stored in an adjacency matrix, with a one wherever
+
+25
+00:01:12.203 --> 00:01:13.462
+two nodes are joined.
+
+26
+00:01:13.462 --> 00:01:17.719
+Here is the matrix for the karate club, with the members numbered as in
+
+27
+00:01:17.719 --> 00:01:18.859
+the original study.
+
+28
+00:01:19.359 --> 00:01:22.746
+But the numbering of the nodes is completely arbitrary.
+
+29
+00:01:22.746 --> 00:01:27.304
+Renumber the members, and we get a very different-looking matrix, permuted
+
+30
+00:01:27.304 --> 00:01:31.924
+along both its rows and its columns, that describes exactly the same graph.
+
+31
+00:01:32.424 --> 00:01:35.564
+So a graph network must not depend on the numbering.
+
+32
+00:01:35.564 --> 00:01:39.186
+Predictions for each node should be permutation equivariant:
+
+33
+00:01:39.186 --> 00:01:43.232
+renumber the input, and the outputs are renumbered in the same way.
+
+34
+00:01:43.232 --> 00:01:47.096
+Predictions for the whole graph should be permutation invariant:
+
+35
+00:01:47.096 --> 00:01:48.183
+not change at all.
+
+36
+00:01:49.700 --> 00:01:54.048
+In a convolutional network, each pixel is updated from a fixed neighbourhood,
+
+37
+00:01:54.048 --> 00:01:57.380
+and each neighbour has its own position and its own weight.
+
+38
+00:01:57.880 --> 00:02:02.121
+On a graph, neighbourhoods have no fixed size and no natural order.
+
+39
+00:02:02.121 --> 00:02:06.869
+In the karate club, member zero has sixteen friends, while others have only
+
+40
+00:02:06.869 --> 00:02:07.565
+one or two.
+
+41
+00:02:08.065 --> 00:02:10.484
+The solution is neural message passing.
+
+42
+00:02:10.484 --> 00:02:15.136
+Each node gathers messages from its neighbours with an aggregation function
+
+43
+00:02:15.136 --> 00:02:20.159
+that doesn't depend on their order or number, then updates its own representation
+
+44
+00:02:20.159 --> 00:02:21.585
+using what it gathered.
+
+45
+00:02:21.585 --> 00:02:25.431
+Stacking such layers lets information spread across the graph.
+
+46
+00:02:26.933 --> 00:02:30.479
+The best-known example is the graph convolutional network.
+
+47
+00:02:30.479 --> 00:02:35.002
+Each node sums the representations of its neighbours and itself, with each
+
+48
+00:02:35.002 --> 00:02:39.342
+term scaled by the square roots of the two nodes' degrees, then applies
+
+49
+00:02:39.342 --> 00:02:41.909
+a shared weight matrix and a nonlinearity.
+
+50
+00:02:42.409 --> 00:02:47.453
+In matrix form, a whole layer is just the normalised adjacency matrix, times
+
+51
+00:02:47.453 --> 00:02:50.175
+the node features, times a weight matrix.
+
+52
+00:02:50.675 --> 00:02:55.324
+Every node uses the same weights, like a convolutional filter shared across
+
+53
+00:02:55.324 --> 00:02:55.882
+an image.
+
+54
+00:02:55.882 --> 00:03:00.469
+Adding self-loops keeps each node's own information, and the normalisation
+
+55
+00:03:00.469 --> 00:03:03.816
+stops well-connected nodes from overwhelming the rest.
+
+56
+00:03:05.333 --> 00:03:09.670
+There are many choices of aggregation, as long as they don't depend on the
+
+57
+00:03:09.670 --> 00:03:11.077
+order of the neighbours.
+
+58
+00:03:11.077 --> 00:03:14.066
+A sum keeps track of how many neighbours there are.
+
+59
+00:03:14.066 --> 00:03:15.589
+A mean ignores the degree.
+
+60
+00:03:15.589 --> 00:03:18.813
+An element-wise maximum picks out the strongest signal.
+
+61
+00:03:18.813 --> 00:03:23.032
+And a learned function, built from one network applied to each neighbour
+
+62
+00:03:23.032 --> 00:03:27.779
+followed by another applied to their sum, can represent any permutation-invariant
+
+63
+00:03:27.779 --> 00:03:28.307
+function.
+
+64
+00:03:28.807 --> 00:03:33.622
+The update step combines a node's previous state with its aggregated message,
+
+65
+00:03:33.622 --> 00:03:38.187
+for example with separate weight matrices for the node itself and for its
+
+66
+00:03:38.187 --> 00:03:40.813
+neighbourhood, followed by a nonlinearity.
+
+67
+00:03:40.813 --> 00:03:44.252
+Gated updates and residual connections are also common.
+
+68
+00:03:45.767 --> 00:03:48.687
+Let's train a real graph convolutional network.
+
+69
+00:03:48.687 --> 00:03:52.291
+The club famously split into two factions after a dispute.
+
+70
+00:03:52.291 --> 00:03:56.702
+Suppose we know the faction of just four members, two on each side, and
+
+71
+00:03:56.702 --> 00:03:58.566
+want to predict everyone else.
+
+72
+00:03:59.066 --> 00:04:03.576
+The network has two layers, with a two-dimensional output embedding so we
+
+73
+00:04:03.576 --> 00:04:04.379
+can watch it.
+
+74
+00:04:04.379 --> 00:04:07.653
+Each node starts with only its identity as a feature.
+
+75
+00:04:07.653 --> 00:04:12.286
+As training proceeds, the embeddings of the two factions pull apart, guided
+
+76
+00:04:12.286 --> 00:04:15.684
+by the four labels and by the friendships in the graph.
+
+77
+00:04:16.184 --> 00:04:20.802
+In the end, the network classifies nearly every member correctly, from just
+
+78
+00:04:20.802 --> 00:04:24.803
+four labels, because the graph structure carries the information.
+
+79
+00:04:24.803 --> 00:04:27.512
+This is semi-supervised learning on a graph.
+
+80
+00:04:29.033 --> 00:04:31.634
+We can also make predictions about edges.
+
+81
+00:04:31.634 --> 00:04:33.727
+A common task is link prediction:
+
+82
+00:04:33.727 --> 00:04:37.089
+is there likely to be a connection between two nodes?
+
+83
+00:04:37.089 --> 00:04:41.593
+It's used to recommend friends or products, and to suggest interactions
+
+84
+00:04:41.593 --> 00:04:43.305
+between drugs and proteins.
+
+85
+00:04:43.805 --> 00:04:48.182
+To test this honestly, we hide fifteen percent of the real friendships,
+
+86
+00:04:48.182 --> 00:04:51.512
+and pick an equal number of pairs who are not friends.
+
+87
+00:04:51.512 --> 00:04:55.642
+A graph network is trained to reconstruct only the remaining edges.
+
+88
+00:04:56.142 --> 00:05:00.514
+Each pair is scored by the dot product of the two nodes' learned embeddings.
+
+89
+00:05:00.514 --> 00:05:04.771
+The hidden real friendships mostly score higher than the non-friend pairs,
+
+90
+00:05:04.771 --> 00:05:09.086
+ranked correctly about three times out of four, where guessing would manage
+
+91
+00:05:09.086 --> 00:05:09.661
+only half:
+
+92
+00:05:09.661 --> 00:05:13.975
+the network has inferred missing connections from the structure of the rest
+
+93
+00:05:13.975 --> 00:05:14.723
+of the graph.
+
+94
+00:05:16.233 --> 00:05:20.772
+Sometimes we want one prediction for an entire graph, such as whether a
+
+95
+00:05:20.772 --> 00:05:24.415
+molecule is toxic, or how strongly it binds to a protein.
+
+96
+00:05:24.915 --> 00:05:29.434
+After several message-passing layers, the node representations are pooled
+
+97
+00:05:29.434 --> 00:05:33.952
+into a single vector for the whole graph, by summing, averaging or taking
+
+98
+00:05:33.952 --> 00:05:34.694
+the maximum.
+
+99
+00:05:34.694 --> 00:05:39.089
+This readout is permutation invariant, so the prediction doesn't depend
+
+100
+00:05:39.089 --> 00:05:40.946
+on how the nodes are numbered.
+
+101
+00:05:40.946 --> 00:05:44.164
+A final network maps the graph vector to the output.
+
+102
+00:05:44.664 --> 00:05:49.098
+Training uses a data set of many graphs, each with its own label, and graphs
+
+103
+00:05:49.098 --> 00:05:51.491
+of different sizes are handled naturally.
+
+104
+00:05:53.000 --> 00:05:57.092
+In a graph convolutional network, the weight given to each neighbour is
+
+105
+00:05:57.092 --> 00:05:58.591
+fixed by the node degrees.
+
+106
+00:05:58.591 --> 00:06:01.127
+A graph attention network learns it instead:
+
+107
+00:06:01.127 --> 00:06:05.220
+the weight on each neighbour comes from a small learned function of the
+
+108
+00:06:05.220 --> 00:06:09.254
+two nodes' features, normalised with a softmax over the neighbourhood.
+
+109
+00:06:09.754 --> 00:06:13.467
+Here is a real graph attention layer trained on the karate club.
+
+110
+00:06:13.467 --> 00:06:17.992
+The line widths show how strongly member thirty-three, one of the two leaders,
+
+111
+00:06:17.992 --> 00:06:19.965
+attends to each of its neighbours:
+
+112
+00:06:19.965 --> 00:06:22.576
+some friendships matter far more than others.
+
+113
+00:06:23.076 --> 00:06:27.410
+Different neighbours get different weights, decided by the data, and multiple
+
+114
+00:06:27.410 --> 00:06:30.393
+attention heads can be used, just as in transformers.
+
+115
+00:06:30.893 --> 00:06:35.151
+In fact, a transformer is a graph attention network on a fully connected
+
+116
+00:06:35.151 --> 00:06:38.167
+graph, where every token can attend to every other.
+
+117
+00:06:39.700 --> 00:06:44.397
+More general graph networks give edges their own learned representations
+
+118
+00:06:44.397 --> 00:06:44.658
+too.
+
+119
+00:06:44.658 --> 00:06:49.355
+At each layer, an edge vector is updated from its previous value and the
+
+120
+00:06:49.355 --> 00:06:54.313
+two nodes it connects, and nodes then aggregate the updated vectors of their
+
+121
+00:06:54.313 --> 00:06:54.704
+edges.
+
+122
+00:06:54.704 --> 00:06:57.770
+In a molecule, edges might start as bond types;
+
+123
+00:06:57.770 --> 00:06:59.988
+in physical systems, as distances.
+
+124
+00:07:00.488 --> 00:07:04.907
+We can also keep a vector for the whole graph, updated at every layer from
+
+125
+00:07:04.907 --> 00:07:09.147
+the sums of all node and edge vectors, and fed back into their updates.
+
+126
+00:07:09.147 --> 00:07:13.566
+This acts like a hub connected to every node, letting distant parts of the
+
+127
+00:07:13.566 --> 00:07:15.656
+graph exchange information quickly.
+
+128
+00:07:17.167 --> 00:07:21.905
+Why not stack dozens of graph layers, as we do with convolutional networks?
+
+129
+00:07:21.905 --> 00:07:26.960
+Each layer averages over neighbourhoods, and repeated averaging blurs everything
+
+130
+00:07:26.960 --> 00:07:27.528
+together.
+
+131
+00:07:27.528 --> 00:07:32.456
+Here, random features on the karate club are propagated through the normalised
+
+132
+00:07:32.456 --> 00:07:34.541
+adjacency matrix again and again.
+
+133
+00:07:35.041 --> 00:07:39.150
+The average similarity between nodes climbs rapidly towards one:
+
+134
+00:07:39.150 --> 00:07:44.094
+after a few dozen layers, every node has essentially the same representation,
+
+135
+00:07:44.094 --> 00:07:47.047
+and the network can no longer tell them apart.
+
+136
+00:07:47.047 --> 00:07:48.524
+This is over-smoothing.
+
+137
+00:07:49.024 --> 00:07:53.706
+Practical graph networks therefore use only a few layers, or add residual
+
+138
+00:07:53.706 --> 00:07:58.324
+connections, or combine the outputs of every layer, so that local detail
+
+139
+00:07:58.324 --> 00:07:59.157
+is preserved.
+
+140
+00:08:00.667 --> 00:08:05.681
+Graph networks are regularised with the usual tools, weight decay and dropout,
+
+141
+00:08:05.681 --> 00:08:10.373
+plus graph-specific ones such as randomly removing edges during training.
+
+142
+00:08:10.873 --> 00:08:16.176
+Graph networks are one example of a broader idea called geometric deep learning.
+
+143
+00:08:16.176 --> 00:08:18.894
+Each kind of data has its own symmetries.
+
+144
+00:08:18.894 --> 00:08:23.467
+Images on grids have translations, handled by convolutional networks.
+
+145
+00:08:23.467 --> 00:08:27.577
+Sets have permutations, handled by deep sets and transformers.
+
+146
+00:08:27.577 --> 00:08:29.764
+Graphs have relabelling of nodes.
+
+147
+00:08:29.764 --> 00:08:34.404
+And objects in three-dimensional space have rotations and reflections.
+
+148
+00:08:34.904 --> 00:08:37.357
+The principle is the same in every case:
+
+149
+00:08:37.357 --> 00:08:40.852
+build the symmetries of the domain into the architecture.
+
+150
+00:08:40.852 --> 00:08:45.389
+For example, a network predicting the energy of a molecule should give the
+
+151
+00:08:45.389 --> 00:08:48.639
+same answer however the molecule is rotated in space.
+
+152
+00:08:50.167 --> 00:08:51.167
+Let us recap.
+
+153
+00:08:51.667 --> 00:08:56.497
+Graphs describe data made of nodes and connections, and because the numbering
+
+154
+00:08:56.497 --> 00:09:01.075
+of nodes is arbitrary, graph networks must be permutation equivariant for
+
+155
+00:09:01.075 --> 00:09:03.898
+node outputs and invariant for graph outputs.
+
+156
+00:09:03.898 --> 00:09:08.790
+Message passing achieves this by aggregating neighbours with order-independent
+
+157
+00:09:08.790 --> 00:09:13.118
+functions and updating each node, as in graph convolutional networks.
+
+158
+00:09:13.118 --> 00:09:17.634
+The same machinery classifies nodes, predicts links and classifies whole
+
+159
+00:09:17.634 --> 00:09:18.073
+graphs.
+
+160
+00:09:18.073 --> 00:09:22.652
+Graph attention learns neighbour weights, edge and graph embeddings carry
+
+161
+00:09:22.652 --> 00:09:26.541
+extra information, and care is needed to avoid over-smoothing.
+
+162
+00:09:27.041 --> 00:09:31.391
+In the next chapter, we turn to a different tool that underpins generative
+
+163
+00:09:31.391 --> 00:09:31.803
+models:
+
+164
+00:09:31.803 --> 00:09:32.332
+sampling.
+
+165
+00:09:33.833 --> 00:09:36.031
+Before moving on, try these questions.
+
+166
+00:09:36.531 --> 00:09:36.792
+One.
+
+167
+00:09:36.792 --> 00:09:41.565
+Why must a graph network that makes node-level predictions be permutation
+
+168
+00:09:41.565 --> 00:09:42.350
+equivariant?
+
+169
+00:09:42.850 --> 00:09:43.062
+Two.
+
+170
+00:09:43.062 --> 00:09:46.818
+How does a sum aggregation differ from a mean, and when does it matter?
+
+171
+00:09:47.318 --> 00:09:47.678
+Three.
+
+172
+00:09:47.678 --> 00:09:50.740
+Write one graph convolutional layer in matrix form.
+
+173
+00:09:51.240 --> 00:09:51.503
+Four.
+
+174
+00:09:51.503 --> 00:09:54.135
+What is over-smoothing, and how can it be reduced?
+
+175
+00:09:54.635 --> 00:09:55.162
+And five.
+
+176
+00:09:55.162 --> 00:09:58.557
+How is a transformer related to a graph attention network?
+
+177
+00:09:59.057 --> 00:10:03.001
+Pause the video, work through your answers, and then continue to Chapter
+
+178
+00:10:03.001 --> 00:10:03.494
+Fourteen.

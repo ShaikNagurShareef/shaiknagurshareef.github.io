@@ -1,0 +1,625 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.201
+Welcome to Chapter Twenty:
+
+2
+00:00:02.201 --> 00:00:04.419
+Diffusion Models, the final chapter.
+
+3
+00:00:04.919 --> 00:00:05.288
+First:
+
+4
+00:00:05.288 --> 00:00:09.960
+how can the simple act of gradually adding noise teach a network to generate
+
+5
+00:00:09.960 --> 00:00:10.267
+data?
+
+6
+00:00:10.767 --> 00:00:11.167
+Second:
+
+7
+00:00:11.167 --> 00:00:15.226
+why does predicting the noise lead to such a simple training objective?
+
+8
+00:00:15.726 --> 00:00:16.315
+And third:
+
+9
+00:00:16.315 --> 00:00:20.676
+how do score functions, stochastic differential equations and guidance fit
+
+10
+00:00:20.676 --> 00:00:21.678
+into the picture?
+
+11
+00:00:22.178 --> 00:00:26.228
+We'll train two diffusion models from scratch, including one that draws
+
+12
+00:00:26.228 --> 00:00:27.255
+digits on request.
+
+13
+00:00:28.767 --> 00:00:32.454
+A diffusion model starts with a process that destroys data.
+
+14
+00:00:32.454 --> 00:00:36.892
+At each step, the image is scaled down very slightly and a small amount
+
+15
+00:00:36.892 --> 00:00:38.580
+of Gaussian noise is added.
+
+16
+00:00:39.080 --> 00:00:42.953
+Here is a real photograph going through a thousand such steps.
+
+17
+00:00:42.953 --> 00:00:45.326
+Early on, the noise is barely visible.
+
+18
+00:00:45.326 --> 00:00:49.761
+By a few hundred steps the image is hard to make out, and by the end it
+
+19
+00:00:49.761 --> 00:00:51.197
+is pure Gaussian noise.
+
+20
+00:00:51.697 --> 00:00:55.040
+This forward process has no learnable parameters at all.
+
+21
+00:00:55.040 --> 00:00:57.487
+The noise levels follow a fixed schedule.
+
+22
+00:00:57.487 --> 00:01:00.113
+All of the learning happens in reversing it.
+
+23
+00:01:01.633 --> 00:01:05.851
+Because every step is Gaussian, we can skip straight to any step.
+
+24
+00:01:05.851 --> 00:01:10.653
+The distribution of the noisy variable at step t, given the original data,
+
+25
+00:01:10.653 --> 00:01:11.886
+is itself Gaussian:
+
+26
+00:01:11.886 --> 00:01:16.494
+the data scaled by the square root of alpha t, plus noise with variance
+
+27
+00:01:16.494 --> 00:01:21.296
+one minus alpha t, where alpha t is the product of all the earlier scaling
+
+28
+00:01:21.296 --> 00:01:21.815
+factors.
+
+29
+00:01:22.315 --> 00:01:26.895
+Alpha t starts at one and decays towards zero, so the signal fades and the
+
+30
+00:01:26.895 --> 00:01:27.947
+noise takes over.
+
+31
+00:01:28.447 --> 00:01:32.990
+Applied to a whole data set, here the two moons, the distribution gradually
+
+32
+00:01:32.990 --> 00:01:36.928
+blurs out until it is indistinguishable from a standard Gaussian.
+
+33
+00:01:36.928 --> 00:01:39.412
+That's the starting point for generation.
+
+34
+00:01:40.933 --> 00:01:44.309
+To generate data we need to run the process backwards.
+
+35
+00:01:44.309 --> 00:01:49.498
+The true reverse step depends on the entire data distribution, so it's intractable.
+
+36
+00:01:49.498 --> 00:01:54.311
+But if we also condition on the original data point, the reverse step becomes
+
+37
+00:01:54.311 --> 00:01:58.125
+a simple Gaussian, whose mean and variance we can write down.
+
+38
+00:01:58.625 --> 00:02:03.425
+So we approximate each reverse step with a Gaussian whose mean is predicted
+
+39
+00:02:03.425 --> 00:02:04.705
+by a neural network.
+
+40
+00:02:04.705 --> 00:02:09.313
+Because each forward step adds only a little noise, a Gaussian is a good
+
+41
+00:02:09.313 --> 00:02:10.209
+approximation.
+
+42
+00:02:10.209 --> 00:02:14.753
+A single network handles every step, taking the step number as an extra
+
+43
+00:02:14.753 --> 00:02:15.137
+input.
+
+44
+00:02:15.637 --> 00:02:21.085
+Training maximises an evidence lower bound, just as for a variational autoencoder,
+
+45
+00:02:21.085 --> 00:02:25.935
+except that here the encoder is the fixed noising process, and the latent
+
+46
+00:02:25.935 --> 00:02:28.991
+variables have the same dimension as the data.
+
+47
+00:02:30.500 --> 00:02:35.109
+The evidence lower bound can be rewritten as a sum over steps, where each
+
+48
+00:02:35.109 --> 00:02:39.591
+term is a KL divergence between the tractable reverse step, conditioned
+
+49
+00:02:39.591 --> 00:02:41.927
+on x, and the network's reverse step.
+
+50
+00:02:41.927 --> 00:02:46.788
+Both are Gaussian, so each KL divergence is just a squared difference between
+
+51
+00:02:46.788 --> 00:02:47.545
+their means.
+
+52
+00:02:48.045 --> 00:02:50.635
+There's a neat way to parameterise the mean.
+
+53
+00:02:50.635 --> 00:02:54.990
+Instead of predicting it directly, the network predicts the noise that was
+
+54
+00:02:54.990 --> 00:02:59.757
+added to get from the data to z t, and the mean is computed from that prediction.
+
+55
+00:03:00.257 --> 00:03:03.909
+The bound then becomes, up to weighting, a very simple loss.
+
+56
+00:03:03.909 --> 00:03:08.473
+Take a training example, choose a random step, add the corresponding amount
+
+57
+00:03:08.473 --> 00:03:11.759
+of noise, and train the network to predict that noise.
+
+58
+00:03:11.759 --> 00:03:15.959
+In practice, dropping the weights between steps gives better samples.
+
+59
+00:03:16.459 --> 00:03:20.980
+Here is that loss, falling as a small network learns to denoise the two-moons
+
+60
+00:03:20.980 --> 00:03:21.274
+data.
+
+61
+00:03:22.800 --> 00:03:27.391
+To generate, we draw a sample of pure Gaussian noise, then apply the learned
+
+62
+00:03:27.391 --> 00:03:32.043
+reverse step again and again, each time computing the mean from the predicted
+
+63
+00:03:32.043 --> 00:03:34.339
+noise and adding a little fresh noise.
+
+64
+00:03:34.839 --> 00:03:37.136
+Here is the trained model in action.
+
+65
+00:03:37.136 --> 00:03:40.709
+A thousand five hundred points start as a Gaussian blob.
+
+66
+00:03:40.709 --> 00:03:45.239
+As the steps count down, structure emerges, and by step zero the points
+
+67
+00:03:45.239 --> 00:03:49.004
+lie on the two moons, matching the real data shown in grey.
+
+68
+00:03:49.504 --> 00:03:52.297
+The purple lines trace individual samples.
+
+69
+00:03:52.297 --> 00:03:57.219
+Their paths wander at first, dominated by noise, then settle onto the data
+
+70
+00:03:57.219 --> 00:03:58.483
+in the final steps.
+
+71
+00:03:58.983 --> 00:04:00.747
+The main drawback is speed:
+
+72
+00:04:00.747 --> 00:04:05.516
+each sample needs one network evaluation per step, so many techniques aim
+
+73
+00:04:05.516 --> 00:04:07.346
+to take fewer, larger steps.
+
+74
+00:04:08.867 --> 00:04:11.827
+There's a second way to view diffusion models.
+
+75
+00:04:11.827 --> 00:04:15.881
+The score of a distribution is the gradient of its log density:
+
+76
+00:04:15.881 --> 00:04:19.871
+a vector field pointing towards regions of higher probability.
+
+77
+00:04:19.871 --> 00:04:24.890
+Given the score, Langevin dynamics from chapter fourteen can generate samples,
+
+78
+00:04:24.890 --> 00:04:28.429
+and the troublesome normalising constant never appears.
+
+79
+00:04:28.929 --> 00:04:31.876
+We don't know the true score, but we can learn it.
+
+80
+00:04:31.876 --> 00:04:36.179
+If we add noise to the data, the score of the noise distribution is known
+
+81
+00:04:36.179 --> 00:04:36.650
+exactly:
+
+82
+00:04:36.650 --> 00:04:38.949
+it points back towards the clean point.
+
+83
+00:04:38.949 --> 00:04:42.839
+Training a network to match it is called denoising score matching.
+
+84
+00:04:43.339 --> 00:04:48.188
+And it turns out that a noise-prediction network is exactly a score estimator:
+
+85
+00:04:48.188 --> 00:04:53.162
+the score is minus the predicted noise, divided by the noise standard deviation.
+
+86
+00:04:53.162 --> 00:04:57.576
+Here is the score field learned by our diffusion model, at a high and a
+
+87
+00:04:57.576 --> 00:04:58.571
+low noise level.
+
+88
+00:04:59.071 --> 00:05:03.379
+At both noise levels, the arrows point back towards the data from every
+
+89
+00:05:03.379 --> 00:05:03.986
+direction:
+
+90
+00:05:03.986 --> 00:05:07.263
+exactly the way a denoising step should move a sample.
+
+91
+00:05:08.767 --> 00:05:10.409
+Why use many noise levels?
+
+92
+00:05:10.409 --> 00:05:15.147
+With small noise, the learned score is accurate near the data, but far away
+
+93
+00:05:15.147 --> 00:05:19.695
+there are no training samples, so it's unreliable exactly where sampling
+
+94
+00:05:19.695 --> 00:05:20.137
+starts.
+
+95
+00:05:20.137 --> 00:05:23.738
+Large noise covers the whole space but blurs away detail.
+
+96
+00:05:23.738 --> 00:05:27.591
+Using a whole sequence of noise levels gets the best of both.
+
+97
+00:05:28.091 --> 00:05:32.618
+Taking the number of steps to infinity, the forward noising process becomes
+
+98
+00:05:32.618 --> 00:05:36.902
+a stochastic differential equation, with a drift term and a noise term.
+
+99
+00:05:37.402 --> 00:05:42.305
+Remarkably, this has a reverse-time counterpart, whose only unknown ingredient
+
+100
+00:05:42.305 --> 00:05:43.939
+is the score at each time.
+
+101
+00:05:43.939 --> 00:05:48.401
+A learned score network lets us solve it backwards, from noise to data.
+
+102
+00:05:48.901 --> 00:05:53.773
+There is even a deterministic version, the probability-flow ODE, with the
+
+103
+00:05:53.773 --> 00:05:55.975
+same distributions at every time.
+
+104
+00:05:55.975 --> 00:06:00.846
+It is a continuous normalizing flow, which connects diffusion models back
+
+105
+00:06:00.846 --> 00:06:05.584
+to chapter eighteen, and allows fast ODE solvers and exact likelihoods.
+
+106
+00:06:07.100 --> 00:06:09.849
+Often we want to control what is generated:
+
+107
+00:06:09.849 --> 00:06:13.813
+an image of a particular class, or one matching a text prompt.
+
+108
+00:06:13.813 --> 00:06:18.992
+By Bayes' theorem, the score of the conditional distribution is the unconditional
+
+109
+00:06:18.992 --> 00:06:21.550
+score plus the gradient of a classifier.
+
+110
+00:06:21.550 --> 00:06:26.345
+Classifier guidance adds this gradient, scaled up to strengthen the effect,
+
+111
+00:06:26.345 --> 00:06:29.095
+using a classifier trained on noisy images.
+
+112
+00:06:29.595 --> 00:06:33.179
+Classifier-free guidance avoids the separate classifier.
+
+113
+00:06:33.179 --> 00:06:38.043
+One network is trained both with and without the label, by randomly dropping
+
+114
+00:06:38.043 --> 00:06:38.235
+it.
+
+115
+00:06:38.235 --> 00:06:43.035
+At sampling time the two noise predictions are combined, extrapolating away
+
+116
+00:06:43.035 --> 00:06:47.515
+from the unconditional one to push harder towards the requested class.
+
+117
+00:06:48.015 --> 00:06:52.591
+Here is a conditional diffusion model trained on the real digits, asked
+
+118
+00:06:52.591 --> 00:06:54.718
+for each digit from zero to nine.
+
+119
+00:06:54.718 --> 00:06:58.134
+With a guidance weight of zero, it ignores the label.
+
+120
+00:06:58.134 --> 00:07:02.775
+As the weight increases, the samples follow the requested digit more and
+
+121
+00:07:02.775 --> 00:07:06.063
+more reliably, as checked by a separate classifier.
+
+122
+00:07:07.567 --> 00:07:12.368
+Here is the same model generating, from pure noise, a zero, two, four, six
+
+123
+00:07:12.368 --> 00:07:13.016
+and eight.
+
+124
+00:07:13.016 --> 00:07:16.195
+For most of the steps the images look like noise.
+
+125
+00:07:16.195 --> 00:07:20.996
+The digit's overall shape emerges in the second half, and fine strokes are
+
+126
+00:07:20.996 --> 00:07:22.943
+settled in the last few steps.
+
+127
+00:07:23.443 --> 00:07:28.000
+Scaled up, with convolutional U-Net or transformer denoisers, attention
+
+128
+00:07:28.000 --> 00:07:32.622
+to text embeddings, and diffusion in the latent space of an autoencoder,
+
+129
+00:07:32.622 --> 00:07:37.693
+these same ingredients power today's text-to-image, video and audio generators.
+
+130
+00:07:39.200 --> 00:07:40.200
+Let us recap.
+
+131
+00:07:40.700 --> 00:07:45.367
+A diffusion model fixes a forward process that gradually turns data into
+
+132
+00:07:45.367 --> 00:07:49.969
+Gaussian noise, and learns a reverse process that turns noise back into
+
+133
+00:07:49.969 --> 00:07:52.562
+data, one small Gaussian step at a time.
+
+134
+00:07:52.562 --> 00:07:57.423
+Training on the evidence lower bound reduces to predicting the added noise,
+
+135
+00:07:57.423 --> 00:08:01.182
+which is the same as learning the score of the noisy data.
+
+136
+00:08:01.182 --> 00:08:06.108
+In continuous time this becomes a pair of stochastic differential equations,
+
+137
+00:08:06.108 --> 00:08:10.969
+with a deterministic flow alongside, and guidance steers generation towards
+
+138
+00:08:10.969 --> 00:08:12.266
+a class or a prompt.
+
+139
+00:08:12.766 --> 00:08:16.361
+This brings us to the end of the book, and of this series.
+
+140
+00:08:16.361 --> 00:08:20.019
+Diffusion models draw together many of the ideas we've met:
+
+141
+00:08:20.019 --> 00:08:24.917
+latent variables, the evidence lower bound, denoising, score matching, sampling
+
+142
+00:08:24.917 --> 00:08:25.536
+and flows.
+
+143
+00:08:25.536 --> 00:08:26.962
+Thank you for watching.
+
+144
+00:08:28.467 --> 00:08:30.285
+To finish, try these questions.
+
+145
+00:08:30.785 --> 00:08:31.039
+One.
+
+146
+00:08:31.039 --> 00:08:35.852
+Why can we jump directly to any noise level t, without simulating the chain?
+
+147
+00:08:36.352 --> 00:08:36.574
+Two.
+
+148
+00:08:36.574 --> 00:08:40.360
+Why does the evidence lower bound reduce to a noise-prediction loss?
+
+149
+00:08:40.860 --> 00:08:41.176
+Three.
+
+150
+00:08:41.176 --> 00:08:44.073
+How is a noise-prediction network related to the score?
+
+151
+00:08:44.573 --> 00:08:44.888
+Four.
+
+152
+00:08:44.888 --> 00:08:48.727
+Why do diffusion models use many noise levels instead of one?
+
+153
+00:08:49.227 --> 00:08:49.747
+And five.
+
+154
+00:08:49.747 --> 00:08:52.000
+How does classifier-free guidance work?
+
+155
+00:08:52.500 --> 00:08:56.342
+Pause the video and work through your answers, then revisit any chapter
+
+156
+00:08:56.342 --> 00:08:57.641
+that needs another look.

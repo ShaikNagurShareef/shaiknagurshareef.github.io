@@ -66,6 +66,12 @@ export interface BookData {
   url: string;
 }
 
+/** "Shaik, Nagur Shareef; Cherukuri, Teja Krishna" -> ["Nagur Shareef Shaik", "Teja Krishna Cherukuri"]. */
+export const personNames = (authors: string): string[] =>
+  authors.split(";").map((a) => a.trim()).filter(Boolean).map((a) => { const [last, first] = a.split(",").map((x) => x.trim()); return first ? `${first} ${last}` : last; });
+/** "A", "A and B", "A, B and C". */
+export const joinNames = (names: string[]): string => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "");
+
 /** @book entry for a book from data/books.json. */
 export function bookBibtex(b: BookData): string {
   const first = ascii(b.authors.split(";")[0]?.split(",")[0]?.trim() ?? "anon").toLowerCase().replace(/[^a-z]/g, "");

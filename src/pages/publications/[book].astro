@@ -10,7 +10,7 @@ import PageHeader from "../../components/PageHeader.astro";
 import Section from "../../components/Section.astro";
 import Icon from "../../components/Icon.astro";
 import { getCollection } from "astro:content";
-import { bookBibtex } from "../../lib/bibtex";
+import { bookBibtex, personNames, joinNames } from "../../lib/bibtex";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -26,7 +26,7 @@ const monthYear = new Date(`${x.date}T12:00:00Z`).toLocaleDateString("en-US", { 
 const site = Astro.site!.toString().replace(/\/$/, "");
 const jsonLd = [
   {
-    "@context": "https://schema.org", "@type": "Book", name: `${x.title}: ${x.subtitle}`, author: { "@type": "Person", name: "Nagur Shareef Shaik" },
+    "@context": "https://schema.org", "@type": "Book", name: `${x.title}: ${x.subtitle}`, author: personNames(x.authors).map((name) => ({ "@type": "Person", name })),
     datePublished: x.date, bookEdition: x.edition, numberOfPages: x.pages, publisher: { "@type": "Organization", name: x.publisher },
     url: `${site}/publications/${b.id}/`, sameAs: [x.url, `https://doi.org/${x.doi}`], image: `${site}${x.cover}`, keywords: x.keywords.join(", "),
   },
@@ -48,7 +48,7 @@ const jsonLd = [
     <a href={x.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>
     <a href="/publications/#books-h" class="btn">All publications</a>
     <Fragment slot="meta">
-      <p class="mt-4 text-sm text-muted">Nagur Shareef Shaik · {x.edition} · {x.publisher}, {monthYear} · {x.pages} pages · <a href={`https://doi.org/${x.doi}`} target="_blank" rel="noopener" class="link-quiet">DOI {x.doi}</a></p>
+      <p class="mt-4 text-sm text-muted">{joinNames(personNames(x.authors))} · {x.edition} · {x.publisher}, {monthYear} · {x.pages} pages · <a href={`https://doi.org/${x.doi}`} target="_blank" rel="noopener" class="link-quiet">DOI {x.doi}</a></p>
     </Fragment>
   </PageHeader>
 

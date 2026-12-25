@@ -29,3 +29,7 @@ private/
 
 # unreviewed evidence drop folder: review and redact before anything is published
 data/misc/
+
+# drop folders for recordings and books (working copies live in ~/Documents/Lectures and ~/Documents/Books); never commit
+/Deep Learning/
+/Robots on a Rope/

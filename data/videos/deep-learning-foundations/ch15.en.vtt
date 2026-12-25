@@ -1,0 +1,601 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:02.304
+Welcome to Chapter Fifteen:
+
+2
+00:00:02.304 --> 00:00:03.944
+Discrete Latent Variables.
+
+3
+00:00:04.444 --> 00:00:04.824
+First:
+
+4
+00:00:04.824 --> 00:00:08.299
+how do we discover clusters in data that has no labels?
+
+5
+00:00:08.799 --> 00:00:09.281
+Second:
+
+6
+00:00:09.281 --> 00:00:13.682
+how can mixtures of simple distributions model complicated data?
+
+7
+00:00:14.182 --> 00:00:14.776
+And third:
+
+8
+00:00:14.776 --> 00:00:19.405
+why does the expectation-maximization algorithm work, and what is the evidence
+
+9
+00:00:19.405 --> 00:00:20.710
+lower bound behind it?
+
+10
+00:00:21.210 --> 00:00:23.086
+We'll use real data throughout:
+
+11
+00:00:23.086 --> 00:00:26.414
+geyser eruptions, a photograph, and handwritten digits.
+
+12
+00:00:27.933 --> 00:00:29.118
+Here are real data:
+
+13
+00:00:29.118 --> 00:00:34.104
+two hundred and seventy-two eruptions of the Old Faithful geyser, each described
+
+14
+00:00:34.104 --> 00:00:37.781
+by how long it lasted and how long people waited before it.
+
+15
+00:00:37.781 --> 00:00:41.459
+There are clearly two groups, but nobody has labelled them.
+
+16
+00:00:41.959 --> 00:00:46.932
+K-means finds K clusters by minimising J, the total squared distance from
+
+17
+00:00:46.932 --> 00:00:49.794
+each point to its assigned cluster centre.
+
+18
+00:00:49.794 --> 00:00:51.429
+It alternates two steps.
+
+19
+00:00:51.429 --> 00:00:54.631
+First, assign each point to its nearest centre.
+
+20
+00:00:55.131 --> 00:00:58.842
+Then move each centre to the mean of the points assigned to it.
+
+21
+00:00:58.842 --> 00:00:59.255
+Repeat.
+
+22
+00:00:59.255 --> 00:01:03.555
+Within a few iterations, the two clusters settle, and the objective stops
+
+23
+00:01:03.555 --> 00:01:04.027
+falling.
+
+24
+00:01:04.527 --> 00:01:09.438
+Each step can only reduce J, so the algorithm always converges, but possibly
+
+25
+00:01:09.438 --> 00:01:13.380
+to a local minimum that depends on where the centres started.
+
+26
+00:01:14.900 --> 00:01:19.291
+K-means can be applied to the pixels of an image, treating each pixel's
+
+27
+00:01:19.291 --> 00:01:22.879
+red, green and blue values as a point in three dimensions.
+
+28
+00:01:23.379 --> 00:01:28.428
+Replacing each pixel by its cluster centre gives an image with only K colours.
+
+29
+00:01:28.428 --> 00:01:32.571
+With two clusters, the scene splits into light and dark regions;
+
+30
+00:01:32.571 --> 00:01:35.549
+with three, the cup separates from the saucer;
+
+31
+00:01:35.549 --> 00:01:38.203
+with ten, it looks close to the original.
+
+32
+00:01:38.703 --> 00:01:41.334
+This is also a form of lossy compression:
+
+33
+00:01:41.334 --> 00:01:45.891
+store the K centres once, and then just a cluster index for each pixel.
+
+34
+00:01:45.891 --> 00:01:49.806
+With ten colours, the image needs about six times fewer bits.
+
+35
+00:01:51.333 --> 00:01:55.747
+K-means makes hard assignments and ignores the shapes of clusters.
+
+36
+00:01:55.747 --> 00:01:59.358
+A Gaussian mixture is a softer, probabilistic version:
+
+37
+00:01:59.358 --> 00:02:04.306
+a weighted sum of K Gaussians, each with its own mean and covariance, with
+
+38
+00:02:04.306 --> 00:02:07.248
+mixing coefficients pi k that add up to one.
+
+39
+00:02:07.748 --> 00:02:12.576
+It helps to introduce a hidden variable z, a one-of-K indicator of which
+
+40
+00:02:12.576 --> 00:02:14.655
+component generated each point.
+
+41
+00:02:14.655 --> 00:02:19.483
+The mixing coefficients are the prior probabilities of z, each component
+
+42
+00:02:19.483 --> 00:02:24.580
+is the distribution of x given z, and summing over z gives back the mixture.
+
+43
+00:02:24.580 --> 00:02:26.927
+This is a discrete latent variable.
+
+44
+00:02:27.427 --> 00:02:31.865
+Given a point x, Bayes' theorem gives the posterior probability of each
+
+45
+00:02:31.865 --> 00:02:35.115
+component, called its responsibility for that point:
+
+46
+00:02:35.115 --> 00:02:38.178
+how much each component explains the observation.
+
+47
+00:02:39.700 --> 00:02:42.798
+To fit a mixture, we maximise the log-likelihood.
+
+48
+00:02:42.798 --> 00:02:47.730
+But each term has a sum inside the logarithm, which couples all the parameters
+
+49
+00:02:47.730 --> 00:02:50.576
+together, so there's no closed-form solution.
+
+50
+00:02:51.076 --> 00:02:53.026
+There is also a serious pitfall.
+
+51
+00:02:53.026 --> 00:02:57.597
+If one component sits exactly on a data point and its width shrinks towards
+
+52
+00:02:57.597 --> 00:03:02.473
+zero, its density at that point grows without limit, and so does the likelihood.
+
+53
+00:03:02.473 --> 00:03:06.861
+Here, on the Old Faithful data, the log-likelihood keeps climbing as one
+
+54
+00:03:06.861 --> 00:03:09.482
+component collapses onto a single eruption.
+
+55
+00:03:09.482 --> 00:03:13.809
+Maximum likelihood can be fooled by these singularities, so in practice
+
+56
+00:03:13.809 --> 00:03:16.734
+we detect collapsing components, or add a prior.
+
+57
+00:03:17.234 --> 00:03:21.470
+Finally, any relabelling of the components gives the same distribution,
+
+58
+00:03:21.470 --> 00:03:24.214
+so there are K factorial equivalent solutions.
+
+59
+00:03:24.214 --> 00:03:26.958
+That doesn't matter for modelling the density.
+
+60
+00:03:28.467 --> 00:03:32.277
+The expectation-maximization algorithm solves this elegantly.
+
+61
+00:03:32.277 --> 00:03:36.649
+Starting from rough guesses, the E step computes the responsibilities:
+
+62
+00:03:36.649 --> 00:03:40.896
+for each eruption, how likely each component is to have produced it.
+
+63
+00:03:40.896 --> 00:03:45.518
+Points are coloured by their responsibilities, blending blue and red where
+
+64
+00:03:45.518 --> 00:03:46.643
+they're uncertain.
+
+65
+00:03:47.143 --> 00:03:51.676
+The M step then re-estimates each component using the responsibilities as
+
+66
+00:03:51.676 --> 00:03:52.172
+weights:
+
+67
+00:03:52.172 --> 00:03:56.830
+the effective number of points, the weighted mean, the weighted covariance,
+
+68
+00:03:56.830 --> 00:03:58.506
+and the mixing coefficient.
+
+69
+00:03:58.506 --> 00:04:03.102
+These are just the familiar maximum likelihood formulas, applied with soft
+
+70
+00:04:03.102 --> 00:04:03.847
+assignments.
+
+71
+00:04:04.347 --> 00:04:08.915
+Alternating the two steps, the Gaussians stretch and rotate to fit the two
+
+72
+00:04:08.915 --> 00:04:13.669
+clusters, and the log-likelihood rises at every iteration until it converges.
+
+73
+00:04:15.200 --> 00:04:18.268
+K-means turns out to be a limiting case of EM.
+
+74
+00:04:18.268 --> 00:04:23.538
+Give every component the same spherical covariance, epsilon times the identity,
+
+75
+00:04:23.538 --> 00:04:25.739
+and look at the responsibilities.
+
+76
+00:04:26.239 --> 00:04:31.205
+Here is the responsibility of one component for points between two centres.
+
+77
+00:04:31.205 --> 00:04:34.053
+With a large variance it changes gradually.
+
+78
+00:04:34.053 --> 00:04:39.219
+As epsilon shrinks, the transition sharpens, until each point belongs entirely
+
+79
+00:04:39.219 --> 00:04:40.676
+to its nearest centre.
+
+80
+00:04:41.176 --> 00:04:46.377
+In that limit, the E step makes hard assignments and the M step simply averages,
+
+81
+00:04:46.377 --> 00:04:48.002
+which is exactly K-means.
+
+82
+00:04:49.533 --> 00:04:53.047
+EM works for any mixture whose components we can fit.
+
+83
+00:04:53.047 --> 00:04:58.615
+For binary data, each component is a product of independent Bernoulli distributions,
+
+84
+00:04:58.615 --> 00:04:59.543
+one per pixel.
+
+85
+00:04:59.543 --> 00:05:04.316
+Here are real handwritten digits, eight pixels square, turned into black
+
+86
+00:05:04.316 --> 00:05:04.979
+and white.
+
+87
+00:05:05.479 --> 00:05:10.297
+We fit a mixture of ten Bernoulli components by EM, starting from random
+
+88
+00:05:10.297 --> 00:05:11.636
+pixel probabilities.
+
+89
+00:05:11.636 --> 00:05:16.923
+After just a few iterations, the component means become blurry digit templates.
+
+90
+00:05:17.423 --> 00:05:19.020
+No labels were used at all.
+
+91
+00:05:19.020 --> 00:05:23.220
+The model has discovered, on its own, that the data contain groups that
+
+92
+00:05:23.220 --> 00:05:24.817
+look like different digits.
+
+93
+00:05:26.333 --> 00:05:29.106
+Why does EM always increase the likelihood?
+
+94
+00:05:29.106 --> 00:05:33.942
+For any distribution q over the latent variables, the log-likelihood splits
+
+95
+00:05:33.942 --> 00:05:35.424
+exactly into two terms:
+
+96
+00:05:35.424 --> 00:05:40.067
+a quantity L, and the Kullback-Leibler divergence between q and the true
+
+97
+00:05:40.067 --> 00:05:42.388
+posterior over the latent variables.
+
+98
+00:05:42.888 --> 00:05:48.217
+Because the divergence is never negative, L is a lower bound on the log-likelihood,
+
+99
+00:05:48.217 --> 00:05:50.272
+called the evidence lower bound.
+
+100
+00:05:50.272 --> 00:05:53.932
+These bars show real values for the Old Faithful mixture:
+
+101
+00:05:53.932 --> 00:05:55.923
+blue is the bound, red the gap.
+
+102
+00:05:56.423 --> 00:06:01.351
+In the E step, we set q equal to the current posterior, the responsibilities.
+
+103
+00:06:01.351 --> 00:06:05.895
+The divergence drops to zero, and the bound touches the log-likelihood.
+
+104
+00:06:06.395 --> 00:06:11.085
+In the M step, we maximise the bound with respect to the parameters, with
+
+105
+00:06:11.085 --> 00:06:11.920
+q held fixed.
+
+106
+00:06:11.920 --> 00:06:16.675
+The bound rises, and the log-likelihood rises by at least as much, because
+
+107
+00:06:16.675 --> 00:06:18.024
+a gap opens up again.
+
+108
+00:06:18.024 --> 00:06:21.880
+Repeating these two steps can never decrease the likelihood.
+
+109
+00:06:23.400 --> 00:06:28.297
+For independent data points, the posterior over the latent variables factorizes
+
+110
+00:06:28.297 --> 00:06:32.884
+over the data, so the bound is a sum of one term per point, and the E step
+
+111
+00:06:32.884 --> 00:06:34.867
+can be done one point at a time.
+
+112
+00:06:35.367 --> 00:06:38.161
+We can also put a prior on the parameters.
+
+113
+00:06:38.161 --> 00:06:42.949
+Maximising the bound plus the log prior gives a MAP version of EM, and a
+
+114
+00:06:42.949 --> 00:06:47.937
+suitable prior, for example one that keeps component widths away from zero,
+
+115
+00:06:47.937 --> 00:06:50.663
+removes the singularities we saw earlier.
+
+116
+00:06:51.163 --> 00:06:54.492
+The M step doesn't need to find the exact maximum.
+
+117
+00:06:54.492 --> 00:06:59.418
+Generalized EM only requires that it increases the bound, for example with
+
+118
+00:06:59.418 --> 00:07:03.612
+a few gradient steps, and the likelihood still never decreases.
+
+119
+00:07:03.612 --> 00:07:06.075
+Partial E steps work in the same way.
+
+120
+00:07:06.575 --> 00:07:11.164
+Sequential EM updates the responsibilities of one data point at a time,
+
+121
+00:07:11.164 --> 00:07:15.881
+adjusting running sums and re-estimating the parameters after each point.
+
+122
+00:07:15.881 --> 00:07:20.728
+On the Old Faithful data, three incremental passes climb noticeably further
+
+123
+00:07:20.728 --> 00:07:25.317
+than three batch iterations, because the parameters improve after every
+
+124
+00:07:25.317 --> 00:07:26.157
+single point.
+
+125
+00:07:27.667 --> 00:07:28.667
+Let us recap.
+
+126
+00:07:29.167 --> 00:07:34.130
+K-means finds clusters by alternating between assigning points and moving
+
+127
+00:07:34.130 --> 00:07:34.674
+centres.
+
+128
+00:07:34.674 --> 00:07:39.637
+Gaussian mixtures soften this with a discrete latent variable, and fit by
+
+129
+00:07:39.637 --> 00:07:41.337
+expectation-maximization:
+
+130
+00:07:41.337 --> 00:07:46.572
+compute responsibilities, then re-estimate each component by weighted maximum
+
+131
+00:07:46.572 --> 00:07:47.320
+likelihood.
+
+132
+00:07:47.320 --> 00:07:52.215
+K-means is the zero-variance limit, and the same algorithm fits mixtures
+
+133
+00:07:52.215 --> 00:07:54.322
+of Bernoullis to binary images.
+
+134
+00:07:54.322 --> 00:07:59.218
+The evidence lower bound explains why EM never decreases the likelihood,
+
+135
+00:07:59.218 --> 00:08:02.889
+and leads to MAP, generalized and sequential variants.
+
+136
+00:08:03.389 --> 00:08:07.134
+In the next chapter, the latent variables become continuous:
+
+137
+00:08:07.134 --> 00:08:10.941
+principal component analysis and its probabilistic relatives.
+
+138
+00:08:12.467 --> 00:08:14.664
+Before moving on, try these questions.
+
+139
+00:08:15.164 --> 00:08:15.440
+One.
+
+140
+00:08:15.440 --> 00:08:19.642
+Why does each step of K-means never increase the objective J?
+
+141
+00:08:20.142 --> 00:08:20.374
+Two.
+
+142
+00:08:20.374 --> 00:08:23.214
+What is a responsibility, and how is it computed?
+
+143
+00:08:23.714 --> 00:08:24.073
+Three.
+
+144
+00:08:24.073 --> 00:08:27.301
+Why can maximum likelihood fail for Gaussian mixtures?
+
+145
+00:08:27.801 --> 00:08:28.135
+Four.
+
+146
+00:08:28.135 --> 00:08:30.803
+How does K-means arise as a limit of EM?
+
+147
+00:08:31.303 --> 00:08:31.872
+And five.
+
+148
+00:08:31.872 --> 00:08:34.713
+Why can EM never decrease the log-likelihood?
+
+149
+00:08:35.213 --> 00:08:39.149
+Pause the video, work through your answers, and then continue to Chapter
+
+150
+00:08:39.149 --> 00:08:39.586
+Sixteen.

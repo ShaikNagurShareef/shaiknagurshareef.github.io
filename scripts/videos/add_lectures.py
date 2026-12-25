@@ -139,18 +139,58 @@ def gh(path: str, raw: bool = False, out: Path | None = None) -> bytes:
     return body
 
 
+def chapter_notes(src: Path) -> dict[int, dict]:
+    """Per-chapter description and timestamped sections from the series' YouTube notes
+    ("### Ch N · Title" or "### Chapter N: Title", then "Description:" and a "Chapters:" code block)."""
+    f = next(src.glob("*playlist content.md"), None)
+    if not f:
+        return {}
+    out = {}
+    for part in re.split(r"^### ", f.read_text(encoding="utf-8"), flags=re.M)[1:]:
+        m = re.match(r"(?:Ch|Chapter)\s*(\d+)\b", part)
+        if not m:
+            continue
+        n, info = int(m.group(1)), {}
+        d = re.search(r"(?:\*\*)?Description:(?:\*\*)?\s*\n(.*?)(?:\n\s*\n)", part + "\n\n", re.S)
+        if d:
+            info["summary"] = re.sub(r"\\(.)", r"\1", d.group(1)).replace("**", "").strip()
+        c = re.search(r"(?:\*\*)?Chapters:(?:\*\*)?\s*```\n(.*?)```", part, re.S)
+        if c:
+            secs = []
+            for line in c.group(1).strip().splitlines():
+                t = re.match(r"(?:(\d+):)?(\d+):(\d{2})\s+(.+)", line.strip())
+                if t:
+                    secs.append({"t": int(t.group(1) or 0) * 3600 + int(t.group(2)) * 60 + int(t.group(3)), "title": t.group(4).strip()})
+            if secs:
+                info["sections"] = secs
+        out[n] = info
+    return out
+
+
 def git_blob_sha(p: Path) -> str:
     data = p.read_bytes()
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
-def youtube_ids(playlist: str) -> dict[int, dict]:
-    xml = curl(f"https://www.youtube.com/feeds/videos.xml?playlist_id={playlist}").decode()
+CHANNEL = "UCWwermfCCNVrNR6HNGKSPAw"
+norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+
+
+def youtube_ids(playlist: str, titles: dict[int, str]) -> dict[int, dict]:
+    """Chapter -> YouTube upload. YouTube's feeds return at most 15 entries, so the playlist feed is
+    combined with the channel feed (newest uploads); a channel upload counts only if its title names
+    the chapter's title."""
     out = {}
-    for m in re.finditer(r"<entry>[\s\S]*?<yt:videoId>(.*?)</yt:videoId>[\s\S]*?<title>(.*?)</title>[\s\S]*?<published>(.*?)</published>", xml):
-        n = re.match(r"Chapter\s*0*(\d+)", m.group(2), re.I)
-        if n:
-            out[int(n.group(1))] = {"id": m.group(1), "date": m.group(3)[:10]}
+    for q, strict in ((f"playlist_id={playlist}", False), (f"channel_id={CHANNEL}", True)):
+        xml = curl(f"https://www.youtube.com/feeds/videos.xml?{q}").decode()
+        for m in re.finditer(r"<entry>[\s\S]*?<yt:videoId>(.*?)</yt:videoId>[\s\S]*?<title>(.*?)</title>[\s\S]*?<published>(.*?)</published>", xml):
+            n = re.search(r"\bCh(?:apter)?\s*0*(\d+)", m.group(2), re.I)
+            if not n or int(n.group(1)) in out:
+                continue
+            k = int(n.group(1))
+            if strict and (k not in titles or norm(titles[k]) not in norm(m.group(2).replace("&amp;", "&"))):
+                continue
+            out[k] = {"id": m.group(1), "date": m.group(3)[:10]}
     return out
 
 
@@ -191,7 +231,7 @@ def main() -> None:
     data = json.loads(VIDEOS_JSON.read_text())
     series = next(i for i in data["items"] if i.get("slug") == key)
     vids = {v["chapter"]: v for v in series.get("videos", []) if v.get("chapter")}
-    yt = youtube_ids(cfg["playlist"])
+    yt = youtube_ids(cfg["playlist"], cfg["titles"])
     report = sync_slides(key, cfg, series, args.dry_run)
 
     todo = []
@@ -262,9 +302,19 @@ def main() -> None:
     for n, y in yt.items():
         v = vids.setdefault(n, {"chapter": n, "title": cfg["titles"].get(n, f"Chapter {n}")})
         v["id"], v["date"] = y["id"], v.get("date") or y["date"]
+    # Descriptions and sections from the notes (refreshed on every run; sections past the end are dropped).
+    for n, info in chapter_notes(src).items():
+        if n not in vids:
+            continue
+        v = vids[n]
+        if info.get("summary"):
+            v["summary"] = info["summary"]
+        secs = [x for x in info.get("sections", []) if not v.get("duration") or x["t"] < v["duration"]]
+        if secs:
+            v["sections"] = secs
     for v in vids.values():
         v.setdefault("date", series.get("updated"))
-    order = ["chapter", "id", "title", "date", "video", "captions", "thumbnail", "duration", "review"]
+    order = ["chapter", "id", "title", "date", "summary", "video", "captions", "thumbnail", "duration", "sections", "review"]
     series["videos"] = [{k: v[k] for k in order if k in v} for _, v in sorted(vids.items())]
 
     print("\n".join(report) or "nothing new")

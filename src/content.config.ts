@@ -182,6 +182,8 @@ const videos = defineCollection({
         /** Self-hosted copy (Hugging Face dataset) with captions; chapters without one play from YouTube. */
         video: z.url().optional(), captions: z.string().optional(), thumbnail: z.string().optional(), duration: z.number().optional(),
         review: z.object({ t: z.number(), start: z.number(), questions: z.array(z.string()).min(1) }).optional(),
+        /** Description and timestamped sections (seconds), from the series' YouTube notes. */
+        summary: z.string().optional(), sections: z.array(z.object({ t: z.number(), title: z.string() })).optional(),
       })).optional(),
     })),
   }),
