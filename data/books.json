@@ -21,7 +21,7 @@
       "Trust: evaluating agents and designing benchmarks, graders and LLM judges, and safety, security and privacy",
       "Agents at Work: coding agents, computer-use and deep-research agents, proactive agents that work with people, and open problems"
     ],
-    "facts": "32 chapters · 55 figures · 48 code listings · LangChain and LangGraph labs · 299 references",
+    "facts": "32 chapters · 55 figures · 48 code listings",
     "keywords": [
       "Large language models",
       "AI agents",
