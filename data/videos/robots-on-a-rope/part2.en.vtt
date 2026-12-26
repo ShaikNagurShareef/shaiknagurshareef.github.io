@@ -1,0 +1,3425 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:02.763
+The Single Agent. A model that can act.
+
+2
+00:00:02.763 --> 00:00:07.247
+This part builds one agent: its loop, the context it sees, the tools it
+
+3
+00:00:07.247 --> 00:00:09.899
+holds, what it remembers and how it plans.
+
+4
+00:00:10.633 --> 00:00:15.320
+Chapter 13. What an Agent Is. An agent is a model with a harness around
+
+5
+00:00:15.320 --> 00:00:20.073
+it. The model proposes; the harness decides what the model sees, what it
+
+6
+00:00:20.073 --> 00:00:22.516
+may do, and when the job is finished.
+
+7
+00:00:23.266 --> 00:00:27.575
+In this chapter you will learn to define agents precisely and place them
+
+8
+00:00:27.575 --> 00:00:30.987
+on a spectrum from fixed pipelines to autonomous systems;
+
+9
+00:00:30.987 --> 00:00:35.236
+name the parts of an agent: model, loop, tools, memory, environment and
+
+10
+00:00:35.236 --> 00:00:39.486
+checks; use the five common workflow patterns, and know when a workflow
+
+11
+00:00:39.486 --> 00:00:43.855
+beats an agent; separate model failures from harness failures, and record
+
+12
+00:00:43.855 --> 00:00:46.009
+every run so failures can be traced;
+
+13
+00:00:46.009 --> 00:00:49.421
+judge agents by cost and reliability as well as accuracy.
+
+14
+00:00:50.166 --> 00:00:51.147
+Definitions.
+
+15
+00:00:52.366 --> 00:00:56.795
+Classical AI defines an agent as anything that perceives its environment
+
+16
+00:00:56.795 --> 00:01:01.224
+and acts on it to achieve goals. For systems built on language models, a
+
+17
+00:01:01.224 --> 00:01:03.869
+narrower working definition is more useful:
+
+18
+00:01:03.869 --> 00:01:08.360
+quote An agent is a language model that decides, in a loop, which actions
+
+19
+00:01:08.360 --> 00:01:12.912
+to take with which tools, observes the results, and continues until a goal
+
+20
+00:01:12.912 --> 00:01:16.603
+is met or a limit is reached. quote The key word is decides.
+
+21
+00:01:16.603 --> 00:01:21.093
+If the sequence of steps is fixed in code, with the model filling in each
+
+22
+00:01:21.093 --> 00:01:25.584
+step, the system is a workflow. If the model chooses the next step at run
+
+23
+00:01:25.584 --> 00:01:28.721
+time, it is an agent. Both are compound AI systems:
+
+24
+00:01:28.721 --> 00:01:33.273
+systems that combine models with retrievers, tools, code and other models,
+
+25
+00:01:33.273 --> 00:01:37.640
+rather than calling one model once. Most production systems sit between
+
+26
+00:01:37.640 --> 00:01:42.131
+the two ends, and the right point depends on how predictable the task is.
+
+27
+00:01:42.866 --> 00:01:43.698
+Anatomy.
+
+28
+00:01:45.066 --> 00:01:46.666
+the figure shows the parts.
+
+29
+00:01:47.399 --> 00:01:52.007
+The model. proposes the next action, or the final answer, from the context
+
+30
+00:01:52.007 --> 00:01:52.754
+it is given.
+
+31
+00:01:53.499 --> 00:01:58.060
+The loop. calls the model, executes the action it chose, appends the result
+
+32
+00:01:58.060 --> 00:01:58.790
+and repeats.
+
+33
+00:01:59.533 --> 00:02:03.085
+Tools. let the model affect or observe the world:
+
+34
+00:02:03.085 --> 00:02:06.999
+search, code execution, databases, APIs, other agents.
+
+35
+00:02:07.733 --> 00:02:11.258
+Memory. holds what must survive beyond one model call:
+
+36
+00:02:11.258 --> 00:02:14.261
+notes, past results, user preferences, skills.
+
+37
+00:02:15.000 --> 00:02:18.068
+The environment. is everything the tools touch:
+
+38
+00:02:18.068 --> 00:02:20.418
+files, websites, a terminal, a user.
+
+39
+00:02:21.166 --> 00:02:24.439
+Checks. test outputs and actions before they count:
+
+40
+00:02:24.439 --> 00:02:28.804
+schema validation, permission rules, tests, budgets, human approval.
+
+41
+00:02:29.566 --> 00:02:33.290
+The loop, tools, memory and checks together are the harness.
+
+42
+00:02:33.290 --> 00:02:35.834
+The model is unreliable in specific ways:
+
+43
+00:02:35.834 --> 00:02:40.241
+it can be wrong with confidence, misread a tool result, or know nothing
+
+44
+00:02:40.241 --> 00:02:44.771
+past its training data. The harness exists to catch those failures and to
+
+45
+00:02:44.771 --> 00:02:48.681
+give the model the knowledge and permissions it needs, no more.
+
+46
+00:02:49.433 --> 00:02:54.262
+The parts of an agent. The model sits inside a harness of loop, tools, memory
+
+47
+00:02:54.262 --> 00:02:56.707
+and checks, and acts on an environment.
+
+48
+00:02:57.466 --> 00:02:58.234
+The loop.
+
+49
+00:02:59.666 --> 00:03:00.967
+In its simplest form:
+
+50
+00:03:01.733 --> 00:03:06.213
+put the goal, instructions, tool descriptions and history into the context;
+
+51
+00:03:06.966 --> 00:03:10.913
+call the model; it returns either tool calls or a final answer;
+
+52
+00:03:11.666 --> 00:03:14.887
+for each tool call, check it, run it, and append the result;
+
+53
+00:03:15.633 --> 00:03:17.961
+if there is a final answer, check it;
+
+54
+00:03:17.961 --> 00:03:21.862
+if it passes, stop; otherwise append the problem and continue;
+
+55
+00:03:22.599 --> 00:03:26.013
+stop anyway when a step, time or cost budget runs out.
+
+56
+00:03:26.766 --> 00:03:31.564
+the listing implements this loop in about sixty lines with a scripted stand-in
+
+57
+00:03:31.564 --> 00:03:36.053
+model, two tools, a check that refuses an answer about wind unless a tool
+
+58
+00:03:36.053 --> 00:03:38.637
+actually reported wind, and a run receipt:
+
+59
+00:03:38.637 --> 00:03:42.942
+a record of every step, the tool called, its arguments and its result.
+
+60
+00:03:42.942 --> 00:03:47.370
+Receipts are what let you answer, after the fact, why the agent did what
+
+61
+00:03:47.370 --> 00:03:47.801
+it did.
+
+62
+00:03:48.566 --> 00:03:52.972
+A minimal agent harness: loop, tools, a final-answer check, budgets and
+
+63
+00:03:52.972 --> 00:03:57.439
+receipts. Tools are registered with a decorator, so the harness can look
+
+64
+00:03:57.439 --> 00:04:02.093
+them up by name. Each returns a dictionary, or an error the model can read.
+
+65
+00:04:02.093 --> 00:04:06.498
+The model is a scripted stand-in that returns the same dictionary shape
+
+66
+00:04:06.498 --> 00:04:09.973
+a real model call would: a tool call, or a final answer.
+
+67
+00:04:09.973 --> 00:04:14.626
+The check rejects a final answer that mentions wind unless some tool result
+
+68
+00:04:14.626 --> 00:04:18.845
+actually reported wind. The loop has a step limit and a time budget.
+
+69
+00:04:18.845 --> 00:04:22.444
+When the model gives a final answer, the check runs first;
+
+70
+00:04:22.444 --> 00:04:26.850
+if it fails, the problem goes back to the model instead of to the user.
+
+71
+00:04:26.850 --> 00:04:31.379
+Otherwise the named tool is run, unknown tools return an error, and every
+
+72
+00:04:31.379 --> 00:04:35.536
+call is written to a receipt, so the run can be audited afterwards.
+
+73
+00:04:36.299 --> 00:04:40.851
+The same loop, written with Lang Chain's create agent, is the listing.
+
+74
+00:04:40.851 --> 00:04:44.037
+Its stand-in model emits the same two tool calls;
+
+75
+00:04:44.037 --> 00:04:48.784
+replacing it with a real chat model is a one-line change, and the printed
+
+76
+00:04:48.784 --> 00:04:53.661
+message sequence (human, tool call, tool result, , final answer) is exactly
+
+77
+00:04:53.661 --> 00:04:55.286
+what a real run produces.
+
+78
+00:04:56.033 --> 00:05:00.581
+Lab: the agent loop with Lang Chain's create agent, runnable offline.
+
+79
+00:05:00.581 --> 00:05:04.668
+With LangChain the tools are plain functions with a decorator.
+
+80
+00:05:04.668 --> 00:05:08.425
+Their docstrings become the descriptions the model reads.
+
+81
+00:05:08.425 --> 00:05:13.369
+A scripted chat model replays two tool calls and an answer, so the lab runs
+
+82
+00:05:13.369 --> 00:05:17.785
+offline. The comment shows the one line that swaps in a real model.
+
+83
+00:05:17.785 --> 00:05:21.872
+create agent builds the same loop as the hand-written harness.
+
+84
+00:05:21.872 --> 00:05:24.640
+Invoking it returns the full message list:
+
+85
+00:05:24.640 --> 00:05:29.584
+the user's question, each tool call, each tool result and the final answer.
+
+86
+00:05:30.333 --> 00:05:31.527
+Workflows first.
+
+87
+00:05:32.533 --> 00:05:37.187
+Agents are flexible but slower, costlier and harder to predict than fixed
+
+88
+00:05:37.187 --> 00:05:41.841
+code. Many tasks are better served by a workflow, and five patterns cover
+
+89
+00:05:41.841 --> 00:05:43.498
+most of them (the figure):
+
+90
+00:05:44.233 --> 00:05:48.673
+Prompt chaining.. Split a task into fixed steps, each a model call on the
+
+91
+00:05:48.673 --> 00:05:52.079
+previous output, with programmatic checks between steps.
+
+92
+00:05:52.079 --> 00:05:54.025
+Use it when the steps are known.
+
+93
+00:05:54.766 --> 00:05:59.811
+Routing.. Classify the input and send it to a specialized prompt, tool or
+
+94
+00:05:59.811 --> 00:06:05.064
+model. Use it when inputs fall into distinct kinds, or to send easy requests
+
+95
+00:06:05.064 --> 00:06:06.307
+to cheaper models.
+
+96
+00:06:07.066 --> 00:06:11.660
+Parallelization.. Run independent pieces at once and combine them, either
+
+97
+00:06:11.660 --> 00:06:16.443
+by splitting the work (sectioning) or by running the same task several times
+
+98
+00:06:16.443 --> 00:06:17.136
+and voting.
+
+99
+00:06:17.899 --> 00:06:22.469
+Orchestrator to workers.. A model breaks the task into sub-tasks at run
+
+100
+00:06:22.469 --> 00:06:25.816
+time, hands them to workers, and merges the results.
+
+101
+00:06:25.816 --> 00:06:29.227
+Use it when the sub-tasks cannot be known in advance.
+
+102
+00:06:29.966 --> 00:06:35.089
+Evaluator to optimizer.. One call generates, another critiques against clear
+
+103
+00:06:35.089 --> 00:06:39.267
+criteria, and the first revises until the critic is satisfied.
+
+104
+00:06:40.033 --> 00:06:43.426
+the listing implements all five with stand-in model calls.
+
+105
+00:06:43.426 --> 00:06:47.990
+The general rule is to start with the simplest design that could work, measure
+
+106
+00:06:47.990 --> 00:06:51.617
+it, and add autonomy only where the measurements show it pays.
+
+107
+00:06:52.366 --> 00:06:57.110
+Five workflow patterns. In each, the structure is fixed by the engineer;
+
+108
+00:06:57.110 --> 00:07:00.537
+only the orchestrator chooses sub-tasks at run time.
+
+109
+00:07:01.299 --> 00:07:06.426
+Prompt chaining, routing, parallelization, orchestrator to workers and evaluator
+
+110
+00:07:06.426 --> 00:07:10.976
+to optimizer. Each model call is replaced by a plain function per task,
+
+111
+00:07:10.976 --> 00:07:14.373
+so the patterns can be seen without any model at all.
+
+112
+00:07:14.373 --> 00:07:18.410
+Prompt chaining runs fixed steps with a code gate between them:
+
+113
+00:07:18.410 --> 00:07:22.960
+no names, no summary. Routing classifies the question first, then hands
+
+114
+00:07:22.960 --> 00:07:27.510
+it to a specialised handler. Parallelization runs independent summaries
+
+115
+00:07:27.510 --> 00:07:32.252
+at the same time. In orchestrator-workers, a planner decides the sub-tasks
+
+116
+00:07:32.252 --> 00:07:35.264
+while the program runs, then sends each one on.
+
+117
+00:07:35.264 --> 00:07:39.814
+Evaluator-optimizer drafts, asks a critic, and revises until the critic
+
+118
+00:07:39.814 --> 00:07:42.250
+says ok or the round limit is reached.
+
+119
+00:07:42.250 --> 00:07:45.133
+Here the critic insists on a turnaround time.
+
+120
+00:07:45.899 --> 00:07:48.012
+Model failures and harness failures.
+
+121
+00:07:48.766 --> 00:07:53.472
+When an agent fails, the first question is whether the model or the harness
+
+122
+00:07:53.472 --> 00:07:58.052
+was at fault. Model failures include fabricating facts, writing plausible
+
+123
+00:07:58.052 --> 00:08:02.632
+but wrong queries or code, agreeing with the user when the user is wrong,
+
+124
+00:08:02.632 --> 00:08:07.212
+and being overconfident. Harness failures include state that is not saved
+
+125
+00:08:07.212 --> 00:08:11.730
+when a process restarts, two workers writing the same record, steps that
+
+126
+00:08:11.730 --> 00:08:16.498
+never time out, costs that drift upwards, actions taken without the required
+
+127
+00:08:16.498 --> 00:08:20.451
+approval, and results reported as delivered when they were not.
+
+128
+00:08:20.451 --> 00:08:22.709
+Knowledge failures sit between them:
+
+129
+00:08:22.709 --> 00:08:27.227
+the harness supplied stale, conflicting or unauthorized information, and
+
+130
+00:08:27.227 --> 00:08:30.866
+the model used it. Receipts make the distinction possible:
+
+131
+00:08:30.866 --> 00:08:33.626
+compare what the model saw with what it did.
+
+132
+00:08:33.626 --> 00:08:38.144
+The fix differs: a model failure calls for better context, better tools,
+
+133
+00:08:38.144 --> 00:08:42.787
+a check or a better model; a harness failure calls for better engineering.
+
+134
+00:08:42.787 --> 00:08:45.735
+Chapter 21 covers harness reliability in depth.
+
+135
+00:08:46.499 --> 00:08:47.651
+Judging agents.
+
+136
+00:08:48.699 --> 00:08:53.384
+An agent that is 2 percent more accurate but costs ten times as much is
+
+137
+00:08:53.384 --> 00:08:58.200
+rarely the better agent. Evaluations should report accuracy together with
+
+138
+00:08:58.200 --> 00:09:01.235
+cost per task, and plot the two as a frontier:
+
+139
+00:09:01.235 --> 00:09:05.986
+one agent is only better than another if it is not worse on either axis.
+
+140
+00:09:05.986 --> 00:09:10.934
+Simple baselines, such as retrying a single model call several times, often
+
+141
+00:09:10.934 --> 00:09:14.167
+match elaborate agents at a fraction of the cost.
+
+142
+00:09:14.167 --> 00:09:17.334
+Reliability matters as much as average accuracy:
+
+143
+00:09:17.334 --> 00:09:22.282
+pass to the k (chapter 11) shows whether an agent can be trusted to succeed
+
+144
+00:09:22.282 --> 00:09:27.165
+every time. And benchmarks with small, fixed test sets invite overfitting,
+
+145
+00:09:27.165 --> 00:09:31.189
+so held-out tasks are essential. Part V develops these ideas.
+
+146
+00:09:31.933 --> 00:09:36.374
+To take away. An agent is a model choosing actions in a loop;
+
+147
+00:09:36.374 --> 00:09:41.106
+a workflow fixes the steps in code. Both are compound AI systems.
+
+148
+00:09:41.866 --> 00:09:46.015
+The harness, made of loop, tools, memory and checks, catches the model's
+
+149
+00:09:46.015 --> 00:09:48.607
+failures and controls what it can see and do.
+
+150
+00:09:49.366 --> 00:09:54.244
+Start with workflows (chaining, routing, parallelization, orchestrator to
+
+151
+00:09:54.244 --> 00:09:58.454
+workers, evaluator to optimizer) and add autonomy when it pays.
+
+152
+00:09:59.199 --> 00:10:03.336
+Keep a receipt of every step so failures can be attributed to the model,
+
+153
+00:10:03.336 --> 00:10:05.002
+the knowledge or the harness.
+
+154
+00:10:05.766 --> 00:10:10.182
+Report accuracy with cost and reliability, against simple baselines.
+
+155
+00:10:10.933 --> 00:10:15.178
+Further reading and graded exercises for chapter 13 are in the book.
+
+156
+00:10:15.933 --> 00:10:20.904
+Chapter 14. Context Engineering. A model can only use what is in front of
+
+157
+00:10:20.904 --> 00:10:25.876
+it. Context engineering is the work of deciding, at every step, what that
+
+158
+00:10:25.876 --> 00:10:26.557
+should be.
+
+159
+00:10:27.299 --> 00:10:31.938
+In this chapter you will learn to treat the context window as a budget with
+
+160
+00:10:31.938 --> 00:10:34.474
+a cost per token and a cost in attention;
+
+161
+00:10:34.474 --> 00:10:37.319
+recognize how long or cluttered contexts fail;
+
+162
+00:10:37.319 --> 00:10:41.896
+apply the four strategies of writing, selecting, compressing and isolating
+
+163
+00:10:41.896 --> 00:10:45.854
+context; design prompts and tool lists that stay cache-friendly;
+
+164
+00:10:45.854 --> 00:10:50.617
+manage context over long-running tasks with compaction, notes and sub-agents.
+
+165
+00:10:51.366 --> 00:10:52.902
+The context is a budget.
+
+166
+00:10:53.666 --> 00:10:58.235
+At every step, an agent's model sees a context assembled by the harness:
+
+167
+00:10:58.235 --> 00:11:02.931
+system instructions, tool descriptions, examples, retrieved documents, the
+
+168
+00:11:02.931 --> 00:11:05.978
+conversation so far, tool results and any notes.
+
+169
+00:11:05.978 --> 00:11:09.468
+Prompt engineering was about writing good instructions.
+
+170
+00:11:09.468 --> 00:11:14.418
+Context engineering is broader: choosing everything that goes into the window,
+
+171
+00:11:14.418 --> 00:11:16.258
+at every step of a long task.
+
+172
+00:11:17.000 --> 00:11:21.514
+Three costs make this matter. Tokens cost money and time on every call;
+
+173
+00:11:21.514 --> 00:11:24.693
+for an agent, the context is resent on every step.
+
+174
+00:11:24.693 --> 00:11:28.317
+Long contexts degrade quality, as the next section shows.
+
+175
+00:11:28.317 --> 00:11:33.022
+And every irrelevant token competes with the relevant ones for the model's
+
+176
+00:11:33.022 --> 00:11:37.537
+attention. The goal is the smallest set of high-signal tokens that lets
+
+177
+00:11:37.537 --> 00:11:39.762
+the model take the right next step.
+
+178
+00:11:40.500 --> 00:11:41.822
+How contexts fail.
+
+179
+00:11:42.700 --> 00:11:47.684
+Degradation with length.. Accuracy on the same task falls as the input grows,
+
+180
+00:11:47.684 --> 00:11:52.346
+even when the answer is present and the context is far below the model's
+
+181
+00:11:52.346 --> 00:11:57.071
+limit. Models also use information at the start and end of a long context
+
+182
+00:11:57.071 --> 00:11:59.532
+better than information in the middle.
+
+183
+00:12:00.266 --> 00:12:04.828
+Distraction.. Irrelevant but similar material leads the model off course,
+
+184
+00:12:04.828 --> 00:12:07.328
+especially when it resembles the target.
+
+185
+00:12:08.066 --> 00:12:12.843
+Poisoning.. A wrong fact or hallucination that enters the context is then
+
+186
+00:12:12.843 --> 00:12:15.853
+treated as true and reinforced in later steps.
+
+187
+00:12:16.600 --> 00:12:21.102
+Confusion.. Too many tools or overlapping instructions make the model pick
+
+188
+00:12:21.102 --> 00:12:21.954
+the wrong one.
+
+189
+00:12:22.700 --> 00:12:26.884
+Clash.. Contradictory information from different steps or sources, with
+
+190
+00:12:26.884 --> 00:12:28.417
+nothing to say which wins.
+
+191
+00:12:29.166 --> 00:12:30.361
+Four strategies.
+
+192
+00:12:31.366 --> 00:12:33.969
+the figure groups the remedies into four kinds.
+
+193
+00:12:34.733 --> 00:12:39.415
+Four ways to manage context: write information outside the window, select
+
+194
+00:12:39.415 --> 00:12:44.546
+what to bring in, compress what is there, and isolate work in separate contexts.
+
+195
+00:12:45.300 --> 00:12:48.133
+Write: keep information outside the window.
+
+196
+00:12:48.133 --> 00:12:53.142
+The agent saves notes, plans, partial results and decisions to a scratchpad,
+
+197
+00:12:53.142 --> 00:12:57.821
+a file or a memory store (chapter 17), and reads them back when needed.
+
+198
+00:12:57.821 --> 00:13:02.632
+A to-do file the agent updates as it works keeps long tasks on track, and
+
+199
+00:13:02.632 --> 00:13:05.993
+survives when the conversation itself is compacted.
+
+200
+00:13:06.733 --> 00:13:08.908
+Select: bring in only what is needed.
+
+201
+00:13:08.908 --> 00:13:13.023
+Retrieval chooses documents relevant to the current step (chapter 16).
+
+202
+00:13:13.023 --> 00:13:17.549
+The same applies to tools: with hundreds available, retrieve the few relevant
+
+203
+00:13:17.549 --> 00:13:19.783
+ones and show only their descriptions.
+
+204
+00:13:19.783 --> 00:13:23.839
+And to memories and examples. A useful habit is just-in-time loading:
+
+205
+00:13:23.839 --> 00:13:28.307
+give the agent lightweight references, such as file paths, queries or links,
+
+206
+00:13:28.307 --> 00:13:32.715
+and let it fetch the content when it decides it needs it, as a person would
+
+207
+00:13:32.715 --> 00:13:33.421
+open a file.
+
+208
+00:13:34.166 --> 00:13:36.505
+Compress: keep the gist. Compaction..
+
+209
+00:13:36.505 --> 00:13:40.994
+When the conversation nears the limit, summarize it, keeping decisions,
+
+210
+00:13:40.994 --> 00:13:45.229
+open questions and unresolved errors, and restart with the summary.
+
+211
+00:13:45.229 --> 00:13:47.695
+Deciding what to keep is the hard part;
+
+212
+00:13:47.695 --> 00:13:51.425
+losing a subtle constraint can derail the rest of the task.
+
+213
+00:13:52.166 --> 00:13:56.336
+Trimming tool results.. Old tool outputs are rarely needed in full.
+
+214
+00:13:56.336 --> 00:14:00.879
+Replace them with a short note, or keep them in a file and leave only the
+
+215
+00:14:00.879 --> 00:14:01.190
+path.
+
+216
+00:14:01.933 --> 00:14:06.460
+Token-efficient tools.. Design tools to return what the model needs and
+
+217
+00:14:06.460 --> 00:14:07.800
+no more (chapter 15).
+
+218
+00:14:08.533 --> 00:14:13.581
+Isolate: split the work. A sub-agent with its own clean context can explore
+
+219
+00:14:13.581 --> 00:14:18.494
+a side question, read many files or run many searches, and return a short
+
+220
+00:14:18.494 --> 00:14:23.341
+summary to the main agent. The main context stays small, and the cost of
+
+221
+00:14:23.341 --> 00:14:28.389
+exploration is paid elsewhere. Sandboxed tools that keep large objects such
+
+222
+00:14:28.389 --> 00:14:33.572
+as datasets or images in the environment, rather than in the context, isolate
+
+223
+00:14:33.572 --> 00:14:38.754
+in the same way. Chapter 19 discusses the trade-offs of splitting work across
+
+224
+00:14:38.754 --> 00:14:39.226
+agents.
+
+225
+00:14:39.966 --> 00:14:44.859
+the listing assembles a context under a token budget using all four ideas:
+
+226
+00:14:44.859 --> 00:14:49.753
+it keeps a stable prefix of instructions and tools, compresses older turns
+
+227
+00:14:49.753 --> 00:14:54.646
+into a summary, includes a scratchpad, and selects only relevant documents
+
+228
+00:14:54.646 --> 00:14:55.241
+that fit.
+
+229
+00:14:56.000 --> 00:14:58.262
+Assembling a context under a budget:
+
+230
+00:14:58.262 --> 00:15:01.907
+stable prefix, summary, scratchpad and selected documents.
+
+231
+00:15:01.907 --> 00:15:06.370
+Three helpers: a rough token count, a word-overlap relevance score, and
+
+232
+00:15:06.370 --> 00:15:11.083
+a stand-in summarizer. The system prompt and tool list come first and never
+
+233
+00:15:11.083 --> 00:15:13.912
+change order, so the provider can cache them.
+
+234
+00:15:13.912 --> 00:15:18.625
+Older turns are compressed into one summary, and only the last two are kept
+
+235
+00:15:18.625 --> 00:15:23.150
+word for word. A scratchpad of the agent's own notes is written into the
+
+236
+00:15:23.150 --> 00:15:25.727
+context too, kept separate from the chat.
+
+237
+00:15:25.727 --> 00:15:30.127
+Documents are ranked by relevance and added while they fit the budget.
+
+238
+00:15:30.127 --> 00:15:34.777
+Irrelevant ones, like the chili recipe, are skipped even if there is room.
+
+239
+00:15:35.533 --> 00:15:36.685
+Writing the parts.
+
+240
+00:15:37.733 --> 00:15:42.434
+System prompts. Good system prompts are specific about the goal, the constraints
+
+241
+00:15:42.434 --> 00:15:46.665
+and what good output looks like, without trying to list a rule for every
+
+242
+00:15:46.665 --> 00:15:48.957
+case. Too vague, and the model guesses;
+
+243
+00:15:48.957 --> 00:15:52.483
+too rigid, and it breaks on cases the rules did not foresee.
+
+244
+00:15:52.483 --> 00:15:56.773
+Organizing the prompt into clear sections (background, instructions, tool
+
+245
+00:15:56.773 --> 00:16:01.180
+guidance, output format) and giving a few diverse, canonical examples works
+
+246
+00:16:01.180 --> 00:16:03.354
+better than long lists of edge cases.
+
+247
+00:16:04.100 --> 00:16:08.228
+Instruction priority. Text in the context has different authority:
+
+248
+00:16:08.228 --> 00:16:12.669
+the developer's system prompt, the user's request, and content returned
+
+249
+00:16:12.669 --> 00:16:14.983
+by tools, which may come from anyone.
+
+250
+00:16:14.983 --> 00:16:19.424
+Models are trained to follow this hierarchy, but the harness must still
+
+251
+00:16:19.424 --> 00:16:22.615
+mark tool output clearly as data, not instructions.
+
+252
+00:16:22.615 --> 00:16:27.118
+This is the first line of defence against prompt injection (Chapter 28).
+
+253
+00:16:27.866 --> 00:16:32.852
+Structured output. When a program reads the model's output, request a schema
+
+254
+00:16:32.852 --> 00:16:37.707
+and enforce it with constrained decoding or validation (chapter 3), rather
+
+255
+00:16:37.707 --> 00:16:39.215
+than parsing free text.
+
+256
+00:16:39.966 --> 00:16:41.289
+Context and caching.
+
+257
+00:16:42.166 --> 00:16:46.709
+Providers cache the computed state of a prompt prefix (chapter 10), and
+
+258
+00:16:46.709 --> 00:16:50.357
+cached tokens can cost a small fraction of uncached ones.
+
+259
+00:16:50.357 --> 00:16:54.900
+An agent resends a growing context on every step, so the cache hit rate
+
+260
+00:16:54.900 --> 00:16:59.444
+dominates both cost and latency. Cache-friendly design keeps the prefix
+
+261
+00:16:59.444 --> 00:17:03.987
+stable: put fixed instructions and tool definitions first, never insert
+
+262
+00:17:03.987 --> 00:17:08.786
+timestamps or other changing values early in the prompt, append new content
+
+263
+00:17:08.786 --> 00:17:13.330
+rather than editing old content, and avoid reordering or removing tools
+
+264
+00:17:13.330 --> 00:17:17.873
+mid-task. Where tools must be hidden, masking their selection is better
+
+265
+00:17:17.873 --> 00:17:22.352
+than deleting their descriptions, because deletion changes the prefix.
+
+266
+00:17:23.100 --> 00:17:24.486
+Long-horizon tasks.
+
+267
+00:17:25.300 --> 00:17:28.497
+Tasks that run for hours exceed any context window.
+
+268
+00:17:28.497 --> 00:17:31.318
+Three techniques together make them possible:
+
+269
+00:17:31.318 --> 00:17:34.077
+compaction of the conversation at intervals;
+
+270
+00:17:34.077 --> 00:17:38.717
+structured notes the agent writes and rereads, such as a progress file and
+
+271
+00:17:38.717 --> 00:17:43.419
+a list of tests still failing; and fresh-context workers for self-contained
+
+272
+00:17:43.419 --> 00:17:48.121
+sub-tasks. A common structure for long coding tasks runs an initial session
+
+273
+00:17:48.121 --> 00:17:52.949
+that sets up the environment, writes a feature list and makes a first commit,
+
+274
+00:17:52.949 --> 00:17:57.400
+then repeated sessions that each read the notes and the version-control
+
+275
+00:17:57.400 --> 00:18:02.291
+log, do one unit of work and leave the environment clean for the next (Chapter
+
+276
+00:18:02.291 --> 00:18:02.541
+29).
+
+277
+00:18:03.300 --> 00:18:05.705
+To take away. The context is a budget:
+
+278
+00:18:05.705 --> 00:18:09.060
+aim for the fewest tokens that support the next step.
+
+279
+00:18:09.800 --> 00:18:14.152
+Contexts fail through length, distraction, poisoning, confusion and clash.
+
+280
+00:18:14.900 --> 00:18:19.546
+Write notes outside the window, select what is needed just in time, compress
+
+281
+00:18:19.546 --> 00:18:21.748
+old material, and isolate side work.
+
+282
+00:18:22.500 --> 00:18:26.951
+Mark tool output as data, request structured output, and keep the prompt
+
+283
+00:18:26.951 --> 00:18:28.558
+prefix stable for caching.
+
+284
+00:18:29.299 --> 00:18:33.523
+Long tasks need compaction, notes and fresh-context workers together.
+
+285
+00:18:34.266 --> 00:18:38.639
+Further reading and graded exercises for chapter 14 are in the book.
+
+286
+00:18:39.400 --> 00:18:44.159
+Chapter 15. Tools and Protocols. A tool is a contract between a model that
+
+287
+00:18:44.159 --> 00:18:48.853
+cannot be trusted to be careful and software that will do exactly what it
+
+288
+00:18:48.853 --> 00:18:52.584
+is told. Good tools make the careful thing the easy thing.
+
+289
+00:18:53.333 --> 00:18:57.987
+In this chapter you will learn to explain how function calling works, from
+
+290
+00:18:57.987 --> 00:19:02.515
+schema to tool call to result; describe how models learned to use tools;
+
+291
+00:19:02.515 --> 00:19:07.169
+design tools that models use well: names, descriptions, arguments, outputs
+
+292
+00:19:07.169 --> 00:19:10.125
+and errors; explain the Model Context Protocol:
+
+293
+00:19:10.125 --> 00:19:13.521
+its participants, primitives, messages and transports;
+
+294
+00:19:13.521 --> 00:19:16.352
+handle large tool sets and evaluate tool use.
+
+295
+00:19:17.100 --> 00:19:18.721
+How function calling works.
+
+296
+00:19:19.466 --> 00:19:23.963
+The developer describes each tool with a name, a description and a Jason
+
+297
+00:19:23.963 --> 00:19:27.897
+Schema for its arguments. The descriptions go into the context.
+
+298
+00:19:27.897 --> 00:19:32.581
+The model, trained for this, can respond with a structured tool call naming
+
+299
+00:19:32.581 --> 00:19:37.515
+a tool and giving arguments. The harness validates the call, runs the function,
+
+300
+00:19:37.515 --> 00:19:41.575
+and returns the result as a tool message linked to the call's id.
+
+301
+00:19:41.575 --> 00:19:46.196
+The model then continues, perhaps with more calls, perhaps with an answer.
+
+302
+00:19:46.196 --> 00:19:50.630
+Options include forcing a specific tool, forbidding tools, and allowing
+
+303
+00:19:50.630 --> 00:19:53.878
+several calls in parallel when they are independent.
+
+304
+00:19:53.878 --> 00:19:58.562
+Under the hood, the tool descriptions and calls are serialized with special
+
+305
+00:19:58.562 --> 00:20:01.060
+tokens in the chat template (chapter 8).
+
+306
+00:20:01.799 --> 00:20:03.528
+How models learned to use tools.
+
+307
+00:20:04.266 --> 00:20:08.685
+Early work showed models could teach themselves to use simple APIs:
+
+308
+00:20:08.685 --> 00:20:13.698
+generate candidate calls inside text, execute them, and keep the calls whose
+
+309
+00:20:13.698 --> 00:20:18.578
+results made the following text more predictable, then fine-tune on those.
+
+310
+00:20:18.578 --> 00:20:23.261
+Later, models were fine-tuned on large sets of real A P I documentation
+
+311
+00:20:23.261 --> 00:20:28.207
+and calls, with retrieval of the relevant documentation at call time, which
+
+312
+00:20:28.207 --> 00:20:33.682
+reduced hallucinated arguments. Today, function calling is trained in post-training
+
+313
+00:20:33.682 --> 00:20:38.628
+with demonstrations and reinforcement learning on tasks that require tools.
+
+314
+00:20:39.366 --> 00:20:40.475
+Designing tools.
+
+315
+00:20:41.566 --> 00:20:46.021
+Tools are an interface for a new kind of user, and the same care that goes
+
+316
+00:20:46.021 --> 00:20:48.308
+into a good A P I for people pays off.
+
+317
+00:20:48.308 --> 00:20:52.883
+Studies of coding agents found that a purpose-built interface, with commands
+
+318
+00:20:52.883 --> 00:20:57.458
+for viewing and editing files in chunks and clear feedback, improved results
+
+319
+00:20:57.458 --> 00:21:02.214
+far more than prompt changes; they called this the agent to computer interface.
+
+320
+00:21:02.214 --> 00:21:03.177
+Practical rules:
+
+321
+00:21:03.933 --> 00:21:09.197
+Few, well-chosen tools.. One tool that does a meaningful unit of work (schedule
+
+322
+00:21:09.197 --> 00:21:14.129
+meeting) beats three low-level ones the model must chain (list users, list
+
+323
+00:21:14.129 --> 00:21:17.394
+events, create event). Overlapping tools confuse.
+
+324
+00:21:18.133 --> 00:21:22.695
+Clear names and descriptions.. Say what the tool does, when to use it and
+
+325
+00:21:22.695 --> 00:21:26.820
+when not to, and what it returns, as you would to a new colleague.
+
+326
+00:21:26.820 --> 00:21:30.570
+Namespacing related tools (asana search, jira search) helps.
+
+327
+00:21:31.333 --> 00:21:36.253
+Unambiguous arguments.. Use precise types, enumerations for fixed choices,
+
+328
+00:21:36.253 --> 00:21:39.311
+and names that say the unit (timeout seconds).
+
+329
+00:21:40.066 --> 00:21:43.652
+Token-efficient outputs.. Return what the model needs:
+
+330
+00:21:43.652 --> 00:21:48.500
+identifiers it can use in the next call, readable names instead of opaque
+
+331
+00:21:48.500 --> 00:21:51.821
+codes, pagination and filtering for large results.
+
+332
+00:21:52.566 --> 00:21:56.514
+Helpful errors.. An error should say what went wrong and how to fix the
+
+333
+00:21:56.514 --> 00:21:59.350
+call, because the model will read it and try again.
+
+334
+00:22:00.099 --> 00:22:05.639
+Safe by design.. Separate read-only from state-changing tools, make state-changing
+
+335
+00:22:05.639 --> 00:22:10.638
+tools idempotent where possible, and require confirmation for actions that
+
+336
+00:22:10.638 --> 00:22:12.665
+are hard to undo (Chapter 21).
+
+337
+00:22:13.399 --> 00:22:17.826
+the listing builds a Jason Schema from a typed Python function, validates
+
+338
+00:22:17.826 --> 00:22:22.191
+calls against it, and returns errors that tell the model exactly what to
+
+339
+00:22:22.191 --> 00:22:22.615
+change.
+
+340
+00:22:23.366 --> 00:22:27.975
+A tool from a typed function: generated schema, validation and corrective
+
+341
+00:22:27.975 --> 00:22:31.826
+error messages. The schema is built from the function itself:
+
+342
+00:22:31.826 --> 00:22:36.371
+parameter types become JSON types, a Literal becomes an enum, parameters
+
+343
+00:22:36.371 --> 00:22:40.979
+without defaults are required, and the docstring becomes the description.
+
+344
+00:22:40.979 --> 00:22:45.651
+Validation checks missing arguments, unknown arguments, values outside the
+
+345
+00:22:45.651 --> 00:22:50.322
+enum and wrong types, and returns a message that says exactly what to fix.
+
+346
+00:22:50.322 --> 00:22:55.120
+The example tool's docstring tells the model when to use it, what it returns
+
+347
+00:22:55.120 --> 00:22:59.918
+and how it fails. Dispatch looks the tool up, validates, and only then calls
+
+348
+00:22:59.918 --> 00:23:04.463
+it. The four test calls show a success, a bad hut name, a wrong type and
+
+349
+00:23:04.463 --> 00:23:07.115
+an unknown tool, each with a useful error.
+
+350
+00:23:07.866 --> 00:23:09.594
+The Model Context Protocol.
+
+351
+00:23:10.333 --> 00:23:15.421
+Before a common protocol, every application wired every tool by hand:
+
+352
+00:23:15.421 --> 00:23:20.287
+M applications and N services needed up to M times N integrations.
+
+353
+00:23:20.287 --> 00:23:25.817
+The Model Context Protocol (M C P) is an open standard that turns this into
+
+354
+00:23:25.817 --> 00:23:31.421
+M plus N : a service is wrapped once as an M C P server, and any MCP-capable
+
+355
+00:23:31.421 --> 00:23:33.117
+application can use it.
+
+356
+00:23:33.866 --> 00:23:38.822
+Participants. A host is the application the user works in, such as a chat
+
+357
+00:23:38.822 --> 00:23:43.642
+app, an I D E or an agent. The host runs one client per connection, and
+
+358
+00:23:43.642 --> 00:23:48.394
+each client talks to one server, which exposes a service (the figure).
+
+359
+00:23:49.133 --> 00:23:52.778
+M C P participants. The host runs a client per server;
+
+360
+00:23:52.778 --> 00:23:57.367
+each server wraps a service and offers tools, resources and prompts.
+
+361
+00:23:58.133 --> 00:24:00.778
+Primitives. Servers offer three kinds of thing:
+
+362
+00:24:01.533 --> 00:24:06.121
+Tools. are functions the model may call, described with Jason Schema, as
+
+363
+00:24:06.121 --> 00:24:06.503
+above.
+
+364
+00:24:07.266 --> 00:24:12.554
+Resources. are data the host can read and put in context, such as files,
+
+365
+00:24:12.554 --> 00:24:15.565
+records or documents, identified by URIs.
+
+366
+00:24:16.299 --> 00:24:20.669
+Prompts. are reusable templates that users can invoke, such as summarize
+
+367
+00:24:20.669 --> 00:24:21.761
+this pull request.
+
+368
+00:24:22.500 --> 00:24:25.220
+Clients can offer capabilities to servers too:
+
+369
+00:24:25.220 --> 00:24:29.538
+sampling lets a server ask the host's model for a completion, elicitation
+
+370
+00:24:29.538 --> 00:24:33.797
+lets it ask the user for missing information mid-task, and roots tell it
+
+371
+00:24:33.797 --> 00:24:36.281
+which parts of the file system it may use.
+
+372
+00:24:37.033 --> 00:24:42.105
+Messages and transports. M C P messages are Jason-RPC 2.0 requests, responses
+
+373
+00:24:42.105 --> 00:24:46.848
+and notifications. A session starts with initialize, in which both sides
+
+374
+00:24:46.848 --> 00:24:50.142
+state the protocol version and their capabilities.
+
+375
+00:24:50.142 --> 00:24:54.950
+The client then lists what the server offers (tools/list, resources/list)
+
+376
+00:24:54.950 --> 00:24:57.651
+and uses it (tools/call, resources/read).
+
+377
+00:24:57.651 --> 00:25:02.460
+Servers can send notifications, for example when their tool list changes.
+
+378
+00:25:02.460 --> 00:25:07.335
+Local servers run as subprocesses and talk over standard input and output;
+
+379
+00:25:07.335 --> 00:25:12.143
+remote servers use streamable H T T P, with authorization based on OAuth.
+
+380
+00:25:12.143 --> 00:25:17.018
+the listing prints the actual message exchange for initialization, listing
+
+381
+00:25:17.018 --> 00:25:19.785
+tools, a successful call and a failed one.
+
+382
+00:25:19.785 --> 00:25:24.659
+Tool failures are returned as results with an error flag, so the model can
+
+383
+00:25:24.659 --> 00:25:29.336
+see and react to them, while protocol errors use Jason-RPC error codes.
+
+384
+00:25:30.099 --> 00:25:35.565
+M C P on the wire: the Jason-RPC exchange between a client and a small server.
+
+385
+00:25:35.565 --> 00:25:40.890
+The server advertises one tool, with a name, a description and a JSON schema
+
+386
+00:25:40.890 --> 00:25:46.075
+for its input. Initialize agrees on the protocol version and capabilities.
+
+387
+00:25:46.075 --> 00:25:49.298
+Tools slash list returns the advertised tools.
+
+388
+00:25:49.298 --> 00:25:54.343
+Tools slash call runs the tool. A tool failure is a normal result marked
+
+389
+00:25:54.343 --> 00:25:59.528
+is-error, so the model can read it; an unknown method is a JSON-RPC error.
+
+390
+00:25:59.528 --> 00:26:04.433
+The client numbers each request and prints both sides of the exchange:
+
+391
+00:26:04.433 --> 00:26:09.197
+initialize, list, a good call and a call for a peak with no station.
+
+392
+00:26:09.933 --> 00:26:15.261
+Other protocols. Where M C P connects agents to tools and data, agent-to-agent
+
+393
+00:26:15.261 --> 00:26:20.452
+protocols let independent agents, possibly built by different organizations,
+
+394
+00:26:20.452 --> 00:26:24.961
+discover each other's capabilities and exchange tasks and results.
+
+395
+00:26:24.961 --> 00:26:30.562
+They are younger and less settled; Chapter 19 discusses multi-agent communication.
+
+396
+00:26:31.299 --> 00:26:32.238
+Many tools.
+
+397
+00:26:33.499 --> 00:26:36.271
+Tool descriptions cost context and attention.
+
+398
+00:26:36.271 --> 00:26:41.014
+With dozens or hundreds of tools, quality drops as the model confuses similar
+
+399
+00:26:41.014 --> 00:26:45.387
+tools. Remedies are to retrieve the few relevant tools for each step by
+
+400
+00:26:45.387 --> 00:26:50.006
+embedding their descriptions, to group tools behind a small number of entry
+
+401
+00:26:50.006 --> 00:26:54.748
+points, or to let the model search for tools and load their full descriptions
+
+402
+00:26:54.748 --> 00:26:59.245
+on demand. Another approach lets the agent write code that calls tools as
+
+403
+00:26:59.245 --> 00:27:03.926
+functions, so intermediate results stay in the execution environment instead
+
+404
+00:27:03.926 --> 00:27:05.835
+of passing through the context.
+
+405
+00:27:06.599 --> 00:27:08.050
+Evaluating tool use.
+
+406
+00:27:08.799 --> 00:27:11.407
+Tool use is evaluated at several levels:
+
+407
+00:27:11.407 --> 00:27:16.492
+whether the right function is chosen with valid arguments, on single, multiple
+
+408
+00:27:16.492 --> 00:27:19.361
+and parallel calls and when no tool applies;
+
+409
+00:27:19.361 --> 00:27:23.729
+whether multi-step tasks are completed with real or simulated APIs;
+
+410
+00:27:23.729 --> 00:27:28.358
+and whether an agent completes tasks with a simulated user under domain
+
+411
+00:27:28.358 --> 00:27:32.074
+rules, measured over repeated trials with pass to the k .
+
+412
+00:27:32.074 --> 00:27:37.224
+Common failures are calling a tool when none is needed, wrong argument formats,
+
+413
+00:27:37.224 --> 00:27:41.071
+ignoring tool errors, and repeating failed calls unchanged.
+
+414
+00:27:41.833 --> 00:27:46.913
+To take away. Function calling: schemas in the context, structured calls
+
+415
+00:27:46.913 --> 00:27:50.089
+out, validated execution, results back by id.
+
+416
+00:27:50.833 --> 00:27:54.715
+Design tools as interfaces for a capable but careless user:
+
+417
+00:27:54.715 --> 00:27:58.598
+few, clear, typed, token-efficient, with errors that teach.
+
+418
+00:27:59.333 --> 00:28:04.960
+M C P standardizes tools, resources and prompts between hosts and servers
+
+419
+00:28:04.960 --> 00:28:06.117
+over Jason-RPC.
+
+420
+00:28:06.866 --> 00:28:10.770
+Large tool sets need retrieval, grouping or on-demand loading.
+
+421
+00:28:11.533 --> 00:28:17.014
+Evaluate tool choice, argument accuracy, multi-step completion and repeated-trial
+
+422
+00:28:17.014 --> 00:28:17.826
+reliability.
+
+423
+00:28:18.566 --> 00:28:22.897
+Further reading and graded exercises for chapter 15 are in the book.
+
+424
+00:28:23.633 --> 00:28:28.392
+Chapter 16. Retrieval for Agents. A model knows what it read in training.
+
+425
+00:28:28.392 --> 00:28:31.065
+Retrieval lets it read what it needs now:
+
+426
+00:28:31.065 --> 00:28:35.889
+the latest policy, the user's own files, the one document that settles the
+
+427
+00:28:35.889 --> 00:28:36.475
+question.
+
+428
+00:28:37.233 --> 00:28:41.689
+In this chapter you will learn to build the parts of a retrieval pipeline:
+
+429
+00:28:41.689 --> 00:28:44.339
+chunking, indexing, retrieval and reranking;
+
+430
+00:28:44.339 --> 00:28:48.976
+derive B M 2 5, dense dual-encoder training and late interaction, and combine
+
+431
+00:28:48.976 --> 00:28:52.048
+them; explain approximate nearest-neighbour search;
+
+432
+00:28:52.048 --> 00:28:56.324
+move from fixed retrieval to agentic retrieval, where the agent decides
+
+433
+00:28:56.324 --> 00:29:00.901
+what to search for; evaluate retrieval and generation separately, and handle
+
+434
+00:29:00.901 --> 00:29:03.430
+stale, conflicting and restricted sources.
+
+435
+00:29:04.166 --> 00:29:06.022
+Retrieval-augmented generation.
+
+436
+00:29:06.766 --> 00:29:11.784
+Retrieval-augmented generation (RAG) retrieves passages relevant to a query
+
+437
+00:29:11.784 --> 00:29:16.133
+and places them in the context so the model can answer from them.
+
+438
+00:29:16.133 --> 00:29:21.150
+It gives access to knowledge after the training cutoff and to private data,
+
+439
+00:29:21.150 --> 00:29:24.897
+reduces fabrication, and allows answers to cite sources.
+
+440
+00:29:24.897 --> 00:29:30.048
+the figure shows the pipeline: at indexing time, documents are split, encoded
+
+441
+00:29:30.048 --> 00:29:34.999
+and stored; at query time, the query is encoded, candidates are retrieved,
+
+442
+00:29:34.999 --> 00:29:37.608
+reranked, and the best go to the model.
+
+443
+00:29:38.366 --> 00:29:41.389
+A retrieval pipeline. Indexing happens once;
+
+444
+00:29:41.389 --> 00:29:46.680
+at query time, cheap retrieval finds candidates and a more expensive reranker
+
+445
+00:29:46.680 --> 00:29:47.710
+picks the best.
+
+446
+00:29:48.466 --> 00:29:49.277
+Chunking.
+
+447
+00:29:50.666 --> 00:29:55.390
+Documents are split into chunks of a few hundred tokens, usually with some
+
+448
+00:29:55.390 --> 00:30:00.560
+overlap, and preferably along natural boundaries such as sections and paragraphs.
+
+449
+00:30:00.560 --> 00:30:03.049
+Chunks that are too small lose context;
+
+450
+00:30:03.049 --> 00:30:06.879
+chunks that are too large dilute relevance and waste tokens.
+
+451
+00:30:06.879 --> 00:30:11.667
+A chunk on its own may lack the information that makes it findable (Revenue
+
+452
+00:30:11.667 --> 00:30:14.539
+grew 3 percent without saying whose or when).
+
+453
+00:30:14.539 --> 00:30:19.135
+Prepending a short, generated description of where the chunk sits in its
+
+454
+00:30:19.135 --> 00:30:23.667
+document before indexing, called contextual chunking, reduces retrieval
+
+455
+00:30:23.667 --> 00:30:25.135
+failures substantially.
+
+456
+00:30:25.899 --> 00:30:27.051
+Sparse retrieval.
+
+457
+00:30:28.099 --> 00:30:32.846
+Classical retrieval scores documents by weighted word overlap.
+
+458
+00:30:32.846 --> 00:30:35.907
+B M 2 5 scores document d for query q as
+
+459
+00:30:36.666 --> 00:30:42.109
+where f(t,d) is the count of term t in d , n t the number of documents containing
+
+460
+00:30:42.109 --> 00:30:46.947
+it, N the number of documents, and k 1 about 1.2 to 2 , b about 0.75 are
+
+461
+00:30:46.947 --> 00:30:52.054
+constants. The fraction saturates, so repeating a word helps less each time;
+
+462
+00:30:52.054 --> 00:30:56.825
+b normalizes for document length; and rare words count more through the
+
+463
+00:30:56.825 --> 00:31:01.798
+idf. B M 2 5 is fast with an inverted index, needs no training, and excels
+
+464
+00:31:01.798 --> 00:31:06.031
+on exact terms such as names, product codes and error messages.
+
+465
+00:31:06.031 --> 00:31:10.937
+For every query word t, the score multiplies two things and adds them up.
+
+466
+00:31:10.937 --> 00:31:15.506
+The first, i d f, is large for rare words and small for common ones;
+
+467
+00:31:15.506 --> 00:31:20.479
+N is the number of documents and n t is how many of them contain the word.
+
+468
+00:31:20.479 --> 00:31:25.317
+The second rises with how often the word appears in the document, f of t
+
+469
+00:31:25.317 --> 00:31:30.155
+and d, but it flattens out, so the tenth repeat counts far less than the
+
+470
+00:31:30.155 --> 00:31:35.061
+first. The b part compares the document's length with the average length,
+
+471
+00:31:35.061 --> 00:31:38.286
+so long documents do not win just by being long.
+
+472
+00:31:39.033 --> 00:31:40.078
+Dense retrieval.
+
+473
+00:31:41.233 --> 00:31:45.914
+Dual encoders. A dense retriever encodes queries and passages separately
+
+474
+00:31:45.914 --> 00:31:50.270
+into vectors, E Q (q) and E P (p) , and scores them by dot product.
+
+475
+00:31:50.270 --> 00:31:55.211
+Passages are encoded once, offline; at query time only the query is encoded.
+
+476
+00:31:55.211 --> 00:31:57.747
+The encoders are trained contrastively.
+
+477
+00:31:57.747 --> 00:32:02.428
+For a query q with a relevant passage p^ plus and other passages p^- 1 ,
+
+478
+00:32:02.428 --> 00:32:07.369
+and so on ,p^- n (often the other passages in the batch, plus hard negatives
+
+479
+00:32:07.369 --> 00:32:08.539
+found by B M 2 5),
+
+480
+00:32:09.299 --> 00:32:12.524
+Dense retrieval matches meaning rather than words:
+
+481
+00:32:12.524 --> 00:32:17.168
+it finds the stock system does not update for a query about an inventory
+
+482
+00:32:17.168 --> 00:32:21.811
+sync failure. It is weaker on exact rare terms and on domains unlike its
+
+483
+00:32:21.811 --> 00:32:26.713
+training data. The dot product between the query vector and a passage vector
+
+484
+00:32:26.713 --> 00:32:30.131
+is their similarity score. The fraction is a softmax:
+
+485
+00:32:30.131 --> 00:32:34.774
+the exponential of the relevant passage's score, divided by the sum over
+
+486
+00:32:34.774 --> 00:32:38.064
+the relevant passage and all the negative passages.
+
+487
+00:32:38.064 --> 00:32:42.256
+Training makes that fraction close to one, which lowers the loss;
+
+488
+00:32:42.256 --> 00:32:46.835
+it pulls the query towards its relevant passage and pushes it away from
+
+489
+00:32:46.835 --> 00:32:47.544
+the others.
+
+490
+00:32:48.299 --> 00:32:52.865
+Late interaction. A single vector per passage compresses away detail.
+
+491
+00:32:52.865 --> 00:32:56.769
+Late interaction keeps one vector per token and scores with
+
+492
+00:32:57.533 --> 00:33:00.726
+matching each query token to its best passage token.
+
+493
+00:33:00.726 --> 00:33:05.516
+It is more accurate than single-vector retrieval and still allows precomputing
+
+494
+00:33:05.516 --> 00:33:08.279
+passages, at the cost of much larger indexes.
+
+495
+00:33:08.279 --> 00:33:12.701
+For each query token vector q i, look at every passage token vector p j,
+
+496
+00:33:12.701 --> 00:33:17.245
+keep the best dot product, and then add up these best matches over all the
+
+497
+00:33:17.245 --> 00:33:21.667
+query tokens. A passage scores high when every part of the query finds a
+
+498
+00:33:21.667 --> 00:33:23.325
+good match somewhere in it.
+
+499
+00:33:24.066 --> 00:33:25.943
+Hybrid retrieval and reranking.
+
+500
+00:33:26.699 --> 00:33:31.345
+Sparse and dense retrieval fail on different queries, so combining them
+
+501
+00:33:31.345 --> 00:33:35.467
+is reliable. Reciprocal rank fusion needs no score calibration:
+
+502
+00:33:36.233 --> 00:33:41.381
+the listing implements B M 2 5, a toy dense retriever and R R F, and reports
+
+503
+00:33:41.381 --> 00:33:46.529
+recall@2 and mean reciprocal rank. On an avalanche query the dense retriever
+
+504
+00:33:46.529 --> 00:33:50.323
+misses one of the two relevant documents in its top two;
+
+505
+00:33:50.323 --> 00:33:54.997
+the hybrid recovers both. Each ranker places document d at some rank.
+
+506
+00:33:54.997 --> 00:33:59.806
+One over k plus that rank is a small reward that is larger near the top
+
+507
+00:33:59.806 --> 00:34:04.616
+of the list. Adding the rewards from all rankers favours documents that
+
+508
+00:34:04.616 --> 00:34:09.425
+several rankers place high. The constant k, about sixty, stops a single
+
+509
+00:34:09.425 --> 00:34:12.067
+first place from dominating the result.
+
+510
+00:34:12.833 --> 00:34:17.492
+B M 2 5, a dense retriever, reciprocal rank fusion, recall@ k and M R R.
+
+511
+00:34:17.492 --> 00:34:22.410
+BM25 rewards query terms that are rare across documents, through the inverse
+
+512
+00:34:22.410 --> 00:34:27.004
+document frequency. Term frequency saturates through k1, and b corrects
+
+513
+00:34:27.004 --> 00:34:30.563
+for document length. The dense retriever is a stand-in:
+
+514
+00:34:30.563 --> 00:34:35.222
+a hashed bag of words that maps synonyms like stock and inventory to the
+
+515
+00:34:35.222 --> 00:34:38.328
+same slot, then takes the cosine with the query.
+
+516
+00:34:38.328 --> 00:34:42.988
+Reciprocal rank fusion adds one over sixty plus the rank from each list.
+
+517
+00:34:42.988 --> 00:34:47.517
+It uses ranks only, so the two score scales never need to be compared.
+
+518
+00:34:47.517 --> 00:34:51.659
+On the error-code query, all three find both relevant documents.
+
+519
+00:34:51.659 --> 00:34:56.382
+On the avalanche query, a hash collision pushes one relevant document out
+
+520
+00:34:56.382 --> 00:35:00.912
+of the dense retriever's top two, and the fused ranking recovers both.
+
+521
+00:35:01.666 --> 00:35:06.512
+A reranker then rescores the top candidates with a cross-encoder, a transformer
+
+522
+00:35:06.512 --> 00:35:10.929
+that reads the query and passage together and outputs a relevance score.
+
+523
+00:35:10.929 --> 00:35:15.652
+It is far more accurate than a dual encoder, because query and passage tokens
+
+524
+00:35:15.652 --> 00:35:20.069
+can attend to each other, but too slow to run over the whole collection,
+
+525
+00:35:20.069 --> 00:35:21.357
+hence the two stages.
+
+526
+00:35:22.099 --> 00:35:23.913
+Approximate nearest-neighbour search.
+
+527
+00:35:24.666 --> 00:35:29.231
+Exact search over a billion vectors compares the query with every one.
+
+528
+00:35:29.231 --> 00:35:33.273
+Approximate methods trade a little recall for large speed-ups.
+
+529
+00:35:33.273 --> 00:35:37.903
+Graph-based indexes such as H N S W link each vector to near neighbours
+
+530
+00:35:37.903 --> 00:35:41.750
+in a layered graph and search greedily from coarse to fine.
+
+531
+00:35:41.750 --> 00:35:46.901
+Inverted-file indexes cluster the vectors and search only the nearest clusters.
+
+532
+00:35:46.901 --> 00:35:51.726
+Product quantization compresses each vector into a few bytes by quantizing
+
+533
+00:35:51.726 --> 00:35:55.312
+sub-vectors separately, so large indexes fit in memory.
+
+534
+00:35:55.312 --> 00:36:00.072
+Metadata filters, for example by date or permission, must be applied with
+
+535
+00:36:00.072 --> 00:36:03.593
+care so that filtering does not leave too few results.
+
+536
+00:36:04.333 --> 00:36:05.527
+Improving queries.
+
+537
+00:36:06.533 --> 00:36:10.342
+User queries are often short or phrased unlike the documents.
+
+538
+00:36:10.342 --> 00:36:14.838
+Query rewriting asks the model to restate the query, or to split it into
+
+539
+00:36:14.838 --> 00:36:19.522
+sub-queries. Hypothetical document methods have the model write a plausible
+
+540
+00:36:19.522 --> 00:36:24.018
+answer and search with its embedding, since an answer resembles relevant
+
+541
+00:36:24.018 --> 00:36:26.266
+documents more than a question does.
+
+542
+00:36:26.999 --> 00:36:28.365
+Agentic retrieval.
+
+543
+00:36:29.199 --> 00:36:31.843
+Fixed RAG retrieves once, before generation.
+
+544
+00:36:31.843 --> 00:36:36.531
+An agent can treat search as a tool (the figure) and decide whether to search,
+
+545
+00:36:36.531 --> 00:36:40.917
+what to search for, whether the results suffice, and when to search again
+
+546
+00:36:40.917 --> 00:36:45.184
+with a refined query. Multi-hop questions (Who leads the team that owns
+
+547
+00:36:45.184 --> 00:36:49.510
+the invoice service?) need this. Variants train the model to decide when
+
+548
+00:36:49.510 --> 00:36:53.777
+to retrieve and to critique the retrieved passages, or add a check that
+
+549
+00:36:53.777 --> 00:36:58.043
+grades retrieved documents and triggers a different search, such as web
+
+550
+00:36:58.043 --> 00:37:02.310
+search, when they are poor. Graph-based retrieval extracts entities and
+
+551
+00:37:02.310 --> 00:37:07.117
+relations into a knowledge graph and summarizes communities of related entities,
+
+552
+00:37:07.117 --> 00:37:11.383
+which helps questions about connections and about a whole corpus rather
+
+553
+00:37:11.383 --> 00:37:15.530
+than one passage. Chapter 30 builds on this for deep-research agents.
+
+554
+00:37:16.266 --> 00:37:20.739
+Agentic retrieval. The agent decides when and what to search, reads the
+
+555
+00:37:20.739 --> 00:37:24.330
+results, and searches again until it has enough evidence.
+
+556
+00:37:25.066 --> 00:37:26.431
+Evaluating retrieval.
+
+557
+00:37:27.266 --> 00:37:29.101
+Evaluate the two halves separately:
+
+558
+00:37:29.866 --> 00:37:35.185
+Retrieval.. Recall@ k (the share of relevant passages found in the top k
+
+559
+00:37:35.185 --> 00:37:39.249
+), mean reciprocal rank, and nDCG for graded relevance.
+
+560
+00:37:39.249 --> 00:37:44.863
+Recall matters most for RAG: a passage that is not retrieved cannot be used.
+
+561
+00:37:45.599 --> 00:37:50.864
+Generation.. Faithfulness: is every claim supported by the retrieved passages?
+
+562
+00:37:50.864 --> 00:37:53.969
+Answer relevance: does it answer the question?
+
+563
+00:37:53.969 --> 00:37:58.086
+Context precision: how much of what was retrieved was useful?
+
+564
+00:37:58.086 --> 00:38:01.258
+Model judges (Chapter 27) score these at scale.
+
+565
+00:38:01.999 --> 00:38:03.045
+The knowledge layer.
+
+566
+00:38:04.199 --> 00:38:08.256
+In production, retrieval is a knowledge layer between the agent and the
+
+567
+00:38:08.256 --> 00:38:12.541
+organization's information, and most of its failures are not about ranking:
+
+568
+00:38:13.299 --> 00:38:16.870
+Staleness.. An outdated policy outranks the current one.
+
+569
+00:38:16.870 --> 00:38:18.974
+Index freshness and dates matter.
+
+570
+00:38:19.733 --> 00:38:24.612
+Authority.. A forum post contradicts the official document and ranks higher.
+
+571
+00:38:24.612 --> 00:38:26.730
+Sources need an authority signal.
+
+572
+00:38:27.466 --> 00:38:31.001
+Conflicts.. Two sources define the same term differently.
+
+573
+00:38:31.001 --> 00:38:34.101
+Surface the conflict instead of silently choosing.
+
+574
+00:38:34.866 --> 00:38:39.002
+Permissions.. The agent retrieves a document the user may not see.
+
+575
+00:38:39.002 --> 00:38:43.826
+Filter by the user's permissions at retrieval time, never only in the prompt.
+
+576
+00:38:44.566 --> 00:38:49.070
+Flooding.. Too many marginal passages crowd out the useful one (chapter
+
+577
+00:38:49.070 --> 00:38:49.323
+14).
+
+578
+00:38:50.066 --> 00:38:52.989
+A useful pattern returns an evidence bundle:
+
+579
+00:38:52.989 --> 00:38:57.706
+ranked passages with source, date, authority and access label, plus any
+
+580
+00:38:57.706 --> 00:39:02.290
+detected conflicts, so the agent and the user can judge the evidence.
+
+581
+00:39:03.033 --> 00:39:07.148
+To take away. RAG gives models current and private knowledge;
+
+582
+00:39:07.148 --> 00:39:10.926
+chunking, encoding, retrieval and reranking each matter.
+
+583
+00:39:11.666 --> 00:39:17.637
+B M 2 5 handles exact terms, dense retrievers handle meaning, late interaction
+
+584
+00:39:17.637 --> 00:39:20.775
+keeps token detail; fuse them with R R F.
+
+585
+00:39:21.533 --> 00:39:24.663
+Cross-encoder rerankers improve the top results;
+
+586
+00:39:24.663 --> 00:39:27.271
+A N N indexes make search fast at scale.
+
+587
+00:39:28.033 --> 00:39:31.873
+Agents search iteratively, rewriting queries and checking results.
+
+588
+00:39:32.633 --> 00:39:35.418
+Evaluate recall and faithfulness separately;
+
+589
+00:39:35.418 --> 00:39:40.355
+treat freshness, authority, conflicts and permissions as first-class concerns.
+
+590
+00:39:41.099 --> 00:39:45.558
+Further reading and graded exercises for chapter 16 are in the book.
+
+591
+00:39:46.299 --> 00:39:50.722
+Chapter 17. Memory and Skills. A model forgets everything when the call
+
+592
+00:39:50.722 --> 00:39:53.587
+ends. Memory is what the harness keeps for it:
+
+593
+00:39:53.587 --> 00:39:57.137
+what happened, what was learned, and how things are done.
+
+594
+00:39:57.899 --> 00:40:02.621
+In this chapter you will learn to distinguish working, episodic, semantic
+
+595
+00:40:02.621 --> 00:40:07.277
+and procedural memory in agents; design write, read and forget policies,
+
+596
+00:40:07.277 --> 00:40:10.640
+including recency, importance and relevance scoring;
+
+597
+00:40:10.640 --> 00:40:13.874
+explain virtual context management and reflection;
+
+598
+00:40:13.874 --> 00:40:17.496
+package procedural knowledge as skills loaded on demand;
+
+599
+00:40:17.496 --> 00:40:20.406
+evaluate memory, and avoid its failure modes.
+
+600
+00:40:21.166 --> 00:40:22.297
+Kinds of memory.
+
+601
+00:40:23.366 --> 00:40:27.654
+Borrowing terms from cognitive science gives a useful map (the figure):
+
+602
+00:40:28.399 --> 00:40:31.426
+Working memory. is the current context window:
+
+603
+00:40:31.426 --> 00:40:33.861
+the task, recent turns, tool results.
+
+604
+00:40:34.599 --> 00:40:37.697
+Episodic memory. records specific past events:
+
+605
+00:40:37.697 --> 00:40:41.469
+earlier conversations, past attempts and their outcomes.
+
+606
+00:40:42.233 --> 00:40:47.032
+Semantic memory. holds facts: the user's preferences, a project's conventions,
+
+607
+00:40:47.032 --> 00:40:49.678
+what the agent has learned about the world.
+
+608
+00:40:50.433 --> 00:40:52.913
+Procedural memory. holds how to do things:
+
+609
+00:40:52.913 --> 00:40:57.165
+in the model's weights, in the harness code, and in written instructions
+
+610
+00:40:57.165 --> 00:40:57.814
+and skills.
+
+611
+00:40:58.566 --> 00:41:01.293
+Only working memory is visible to the model.
+
+612
+00:41:01.293 --> 00:41:05.754
+Everything else must be stored outside and brought in when needed, which
+
+613
+00:41:05.754 --> 00:41:09.844
+makes memory a retrieval problem (chapter 16) with one difference:
+
+614
+00:41:09.844 --> 00:41:12.881
+the agent writes the store as well as reading it.
+
+615
+00:41:13.633 --> 00:41:17.401
+Kinds of agent memory. Only working memory is in the context;
+
+616
+00:41:17.401 --> 00:41:21.355
+the others live outside and are read and written by the harness.
+
+617
+00:41:22.099 --> 00:41:22.889
+Writing.
+
+618
+00:41:24.299 --> 00:41:28.448
+What should be remembered? Writing everything wastes storage and floods
+
+619
+00:41:28.448 --> 00:41:31.429
+retrieval; writing too little forgets what matters.
+
+620
+00:41:31.429 --> 00:41:32.363
+Common policies:
+
+621
+00:41:33.099 --> 00:41:37.462
+write at natural boundaries, such as the end of a task or conversation,
+
+622
+00:41:37.462 --> 00:41:40.779
+with the model extracting durable facts and decisions;
+
+623
+00:41:41.533 --> 00:41:45.181
+have the model rate the importance of each memory when writing it;
+
+624
+00:41:45.933 --> 00:41:50.194
+record outcomes, not just events: what was tried, whether it worked and
+
+625
+00:41:50.194 --> 00:41:50.434
+why;
+
+626
+00:41:51.199 --> 00:41:55.521
+store with metadata: time, source, the user it concerns and who may read
+
+627
+00:41:55.521 --> 00:41:55.701
+it.
+
+628
+00:41:56.466 --> 00:41:59.199
+Memories written by the agent can be wrong.
+
+629
+00:41:59.199 --> 00:42:03.901
+A hallucination saved as a fact becomes persistent poisoning (chapter 14).
+
+630
+00:42:03.901 --> 00:42:08.476
+Keeping the source of each memory, preferring facts the user stated over
+
+631
+00:42:08.476 --> 00:42:13.052
+the agent's inferences, and letting users view and delete what is stored
+
+632
+00:42:13.052 --> 00:42:14.386
+are basic safeguards.
+
+633
+00:42:15.133 --> 00:42:15.943
+Reading.
+
+634
+00:42:17.333 --> 00:42:22.216
+Scoring memories. A well-known design for simulated characters stores every
+
+635
+00:42:22.216 --> 00:42:26.840
+observation in a memory stream and retrieves by a weighted sum of three
+
+636
+00:42:26.840 --> 00:42:27.295
+scores:
+
+637
+00:42:28.033 --> 00:42:32.422
+where the first term decays with the time since the memory was last used,
+
+638
+00:42:32.422 --> 00:42:37.172
+the second is the importance rating written with it, and the third is relevance
+
+639
+00:42:37.172 --> 00:42:40.179
+to the current query. the listing implements this.
+
+640
+00:42:40.179 --> 00:42:44.628
+Asked to plan a descent with a partner, it retrieves the partner's injury,
+
+641
+00:42:44.628 --> 00:42:47.454
+highly important and relevant, ahead of trivia.
+
+642
+00:42:47.454 --> 00:42:49.619
+Three scores are weighted and added.
+
+643
+00:42:49.619 --> 00:42:54.009
+The first is gamma, a number just below one, raised to the time since the
+
+644
+00:42:54.009 --> 00:42:58.097
+memory was last used, so it shrinks the longer a memory sits unused.
+
+645
+00:42:58.097 --> 00:43:02.186
+The second is how important the memory was rated when it was stored.
+
+646
+00:43:02.186 --> 00:43:06.575
+The third is the cosine similarity between the memory's embedding and the
+
+647
+00:43:06.575 --> 00:43:09.221
+query's embedding, which measures relevance.
+
+648
+00:43:09.221 --> 00:43:11.867
+The weights w set how much each part counts.
+
+649
+00:43:12.633 --> 00:43:16.111
+Reflection. Raw events are too many and too specific.
+
+650
+00:43:16.111 --> 00:43:20.836
+Reflection periodically asks the model to read recent memories and write
+
+651
+00:43:20.836 --> 00:43:25.758
+higher-level conclusions (this user prefers quiet routes and early starts),
+
+652
+00:43:25.758 --> 00:43:30.483
+stored as new, important memories. Reflections can build on reflections,
+
+653
+00:43:30.483 --> 00:43:33.305
+forming a hierarchy from events to beliefs.
+
+654
+00:43:34.066 --> 00:43:38.886
+A memory stream scored by recency, importance and relevance, with reflection
+
+655
+00:43:38.886 --> 00:43:43.768
+and on-demand skills. The memory stream stores each memory with an importance
+
+656
+00:43:43.768 --> 00:43:46.559
+from one to ten and the time it was written.
+
+657
+00:43:46.559 --> 00:43:51.124
+Retrieval scores each memory by recency, which decays with time since it
+
+658
+00:43:51.124 --> 00:43:54.866
+was last used, plus importance plus relevance to the query.
+
+659
+00:43:54.866 --> 00:43:57.339
+Reading a memory refreshes its recency.
+
+660
+00:43:57.339 --> 00:44:01.904
+Reflection summarizes recent memories into a higher-level one and stores
+
+661
+00:44:01.904 --> 00:44:05.329
+it with high importance. Skills are procedural memory.
+
+662
+00:44:05.329 --> 00:44:09.260
+Only their names and one-line descriptions sit in the context;
+
+663
+00:44:09.260 --> 00:44:12.368
+the full steps are loaded when a skill is needed.
+
+664
+00:44:12.368 --> 00:44:17.377
+Asked to plan a descent with Omar, retrieval returns the knee injury, important
+
+665
+00:44:17.377 --> 00:44:20.801
+and relevant, ahead of trivial memories such as lunch.
+
+666
+00:44:21.566 --> 00:44:23.337
+Virtual context management.
+
+667
+00:44:24.099 --> 00:44:28.724
+An operating system gives programs the illusion of more memory than the
+
+668
+00:44:28.724 --> 00:44:31.721
+hardware has by paging between R A M and disk.
+
+669
+00:44:31.721 --> 00:44:35.173
+Virtual context management does the same for a model.
+
+670
+00:44:35.173 --> 00:44:39.798
+The context is divided into a fixed part (instructions), a working part
+
+671
+00:44:39.798 --> 00:44:42.860
+the model can edit, and a recent message queue;
+
+672
+00:44:42.860 --> 00:44:47.485
+older material is moved to external storage, and the model has tools to
+
+673
+00:44:47.485 --> 00:44:50.221
+search it and to page information back in.
+
+674
+00:44:50.221 --> 00:44:54.976
+The model manages its own memory through function calls, deciding what to
+
+675
+00:44:54.976 --> 00:44:56.669
+save and what to retrieve.
+
+676
+00:44:57.433 --> 00:44:58.606
+Files as memory.
+
+677
+00:44:59.633 --> 00:45:04.237
+A simpler design gives the agent a file system and lets it keep notes in
+
+678
+00:45:04.237 --> 00:45:08.777
+files: a progress log, a list of decisions, a file of user preferences,
+
+679
+00:45:08.777 --> 00:45:13.445
+a file of lessons learned. Files are easy for people to inspect and edit,
+
+680
+00:45:13.445 --> 00:45:18.240
+survive across sessions and compaction, and need no special infrastructure.
+
+681
+00:45:18.240 --> 00:45:23.100
+Coding agents commonly read a project instruction file at the start of every
+
+682
+00:45:23.100 --> 00:45:23.611
+session.
+
+683
+00:45:24.366 --> 00:45:25.155
+Skills.
+
+684
+00:45:26.566 --> 00:45:31.543
+Procedural knowledge, such as how to fill in a particular form, use an internal
+
+685
+00:45:31.543 --> 00:45:35.135
+tool or follow a house style, can be packaged as a skill:
+
+686
+00:45:35.135 --> 00:45:39.608
+a folder containing instructions and, optionally, scripts and reference
+
+687
+00:45:39.608 --> 00:45:44.270
+files. Only each skill's name and one-line description sit in the context.
+
+688
+00:45:44.270 --> 00:45:49.122
+When a task matches, the agent reads the full instructions, and reads further
+
+689
+00:45:49.122 --> 00:45:53.973
+files only if needed. This progressive disclosure lets an agent hold hundreds
+
+690
+00:45:53.973 --> 00:45:57.879
+of skills at almost no context cost (the listing, last lines).
+
+691
+00:45:57.879 --> 00:46:02.605
+An earlier version of the idea, in an agent that played an open-world game,
+
+692
+00:46:02.605 --> 00:46:07.519
+stored each newly mastered behaviour as a reusable program in a skill library,
+
+693
+00:46:07.519 --> 00:46:11.488
+retrieved by description and composed into more complex skills.
+
+694
+00:46:12.233 --> 00:46:13.534
+Evaluating memory.
+
+695
+00:46:14.433 --> 00:46:19.418
+Memory is tested with long, multi-session conversations followed by questions
+
+696
+00:46:19.418 --> 00:46:24.338
+that require recalling a specific earlier fact, combining facts from several
+
+697
+00:46:24.338 --> 00:46:29.065
+sessions, reasoning about time (what did I say before my trip?), updating
+
+698
+00:46:29.065 --> 00:46:33.855
+facts that changed, and declining to answer when the information was never
+
+699
+00:46:33.855 --> 00:46:38.711
+given. Systems with long-context models and no memory store, retrieval over
+
+700
+00:46:38.711 --> 00:46:43.567
+raw history, and structured memory stores are compared on accuracy, latency
+
+701
+00:46:43.567 --> 00:46:48.617
+and cost. A recurring finding is that how memories are indexed and timestamped
+
+702
+00:46:48.617 --> 00:46:51.141
+matters as much as how many are stored.
+
+703
+00:46:51.899 --> 00:46:53.030
+Failure modes.
+
+704
+00:46:54.099 --> 00:46:59.106
+Stale beliefs.. A preference or fact changed, but the old memory still wins.
+
+705
+00:46:59.106 --> 00:47:03.123
+Store dates; let newer facts supersede older ones explicitly.
+
+706
+00:47:03.866 --> 00:47:08.203
+Over-personalization.. Remembered details are inserted where they do not
+
+707
+00:47:08.203 --> 00:47:11.034
+belong, which feels intrusive and can be wrong.
+
+708
+00:47:11.799 --> 00:47:15.858
+Privacy.. Memory turns a passing remark into a permanent record.
+
+709
+00:47:15.858 --> 00:47:20.486
+Store only what has a clear purpose, respect deletion requests, and never
+
+710
+00:47:20.486 --> 00:47:23.213
+store sensitive categories without consent.
+
+711
+00:47:23.966 --> 00:47:27.394
+Cross-user leakage.. One user's memories reach another.
+
+712
+00:47:27.394 --> 00:47:31.134
+Scope every memory to its owner and enforce it at retrieval.
+
+713
+00:47:31.899 --> 00:47:37.002
+Self-reinforcing errors.. A wrong reflection biases later behaviour, which
+
+714
+00:47:37.002 --> 00:47:41.414
+generates more evidence for it. Periodic review and expiry help.
+
+715
+00:47:42.166 --> 00:47:45.164
+To take away. Working memory is the context;
+
+716
+00:47:45.164 --> 00:47:49.185
+episodic, semantic and procedural memories live outside it.
+
+717
+00:47:49.933 --> 00:47:53.197
+Write at boundaries with importance and provenance;
+
+718
+00:47:53.197 --> 00:47:55.885
+read by recency, importance and relevance;
+
+719
+00:47:55.885 --> 00:47:58.317
+reflect to form higher-level memories.
+
+720
+00:47:59.066 --> 00:48:03.766
+Agents can manage their own context by paging information in and out with
+
+721
+00:48:03.766 --> 00:48:06.149
+tools, or simply keep notes in files.
+
+722
+00:48:06.899 --> 00:48:11.737
+Skills package procedures with progressive disclosure, costing context only
+
+723
+00:48:11.737 --> 00:48:12.382
+when used.
+
+724
+00:48:13.133 --> 00:48:17.761
+Memory raises staleness, privacy and leakage risks that must be designed
+
+725
+00:48:17.761 --> 00:48:18.018
+for.
+
+726
+00:48:18.766 --> 00:48:23.395
+Further reading and graded exercises for chapter 17 are in the book.
+
+727
+00:48:24.133 --> 00:48:26.967
+Chapter 18. Planning, Patterns and Search.
+
+728
+00:48:26.967 --> 00:48:30.408
+An agent that only reacts can solve short problems.
+
+729
+00:48:30.408 --> 00:48:35.401
+Longer ones need it to think ahead, notice mistakes, and try more than one
+
+730
+00:48:35.401 --> 00:48:35.738
+path.
+
+731
+00:48:36.499 --> 00:48:40.957
+In this chapter you will learn to implement the React pattern and its parser,
+
+732
+00:48:40.957 --> 00:48:45.125
+and know its failure modes; compare acting in Jason with acting in code;
+
+733
+00:48:45.125 --> 00:48:48.251
+separate planning from execution, and decompose tasks;
+
+734
+00:48:48.251 --> 00:48:52.304
+use self-critique and reflection, and know when self-correction fails;
+
+735
+00:48:52.304 --> 00:48:56.587
+search over thoughts and actions with critics, best-first search and Monte
+
+736
+00:48:56.587 --> 00:49:01.161
+Carlo tree search; build plan to act to check loops as explicit state machines.
+
+737
+00:49:01.899 --> 00:49:03.222
+Reasoning and acting.
+
+738
+00:49:04.099 --> 00:49:07.285
+The React pattern interleaves reasoning and acting.
+
+739
+00:49:07.285 --> 00:49:11.719
+At each step the model writes a short thought about what to do, then an
+
+740
+00:49:11.719 --> 00:49:15.903
+action; the harness executes the action and appends an observation;
+
+741
+00:49:15.903 --> 00:49:19.401
+the cycle repeats until the model writes a final answer.
+
+742
+00:49:19.401 --> 00:49:22.648
+Reasoning helps the model plan and handle surprises;
+
+743
+00:49:22.648 --> 00:49:26.895
+acting grounds its reasoning in real information instead of guesses.
+
+744
+00:49:26.895 --> 00:49:32.141
+Compared with reasoning alone, React reduced fabricated facts on knowledge-intensive
+
+745
+00:49:32.141 --> 00:49:37.262
+questions, and compared with acting alone, it made better decisions in interactive
+
+746
+00:49:37.262 --> 00:49:41.197
+tasks. the listing parses a React transcript and runs the loop.
+
+747
+00:49:41.197 --> 00:49:45.631
+With native function calling, the thought is the model's text or hidden
+
+748
+00:49:45.631 --> 00:49:50.066
+reasoning and the action a structured tool call, but the pattern is the
+
+749
+00:49:50.066 --> 00:49:54.874
+same. Typical failures are repeating the same action after it fails, stopping
+
+750
+00:49:54.874 --> 00:49:58.871
+too early, and reasoning that drifts away from the observations.
+
+751
+00:49:59.633 --> 00:50:04.254
+A React loop with an action parser, Reflexion-style retries, and best-first
+
+752
+00:50:04.254 --> 00:50:08.691
+search with a critic. ReAct: the model writes a thought and an action as
+
+753
+00:50:08.691 --> 00:50:13.066
+text. The harness parses the action with a regular expression, runs the
+
+754
+00:50:13.066 --> 00:50:17.565
+tool, and appends the observation, until the model writes a final answer.
+
+755
+00:50:17.565 --> 00:50:21.940
+Reflexion: after a failed attempt, a lesson is written into memory, and
+
+756
+00:50:21.940 --> 00:50:26.253
+the next attempt reads it. The second try starts earlier and succeeds.
+
+757
+00:50:26.253 --> 00:50:30.875
+Best-first search keeps a priority queue of partial plans, ordered by steps
+
+758
+00:50:30.875 --> 00:50:35.620
+so far plus a critic's estimate of the steps still needed, and always expands
+
+759
+00:50:35.620 --> 00:50:40.488
+the most promising one. The demo prints the ReAct trace, the Reflexion lessons,
+
+760
+00:50:40.488 --> 00:50:44.555
+and a short sequence of operations that turns four into sixty-one.
+
+761
+00:50:45.299 --> 00:50:46.430
+Acting in code.
+
+762
+00:50:47.499 --> 00:50:52.467
+Instead of one Jason tool call per step, the model can write a short program
+
+763
+00:50:52.467 --> 00:50:57.632
+that calls tools as functions, uses loops and conditionals, stores intermediate
+
+764
+00:50:57.632 --> 00:51:01.096
+results in variables and prints what it needs to see.
+
+765
+00:51:01.096 --> 00:51:05.803
+Executing code as the action space let agents solve tasks in fewer steps
+
+766
+00:51:05.803 --> 00:51:10.705
+and with higher success, since one action can do what would take many Jason
+
+767
+00:51:10.705 --> 00:51:13.647
+calls, and models are well practised at code.
+
+768
+00:51:13.647 --> 00:51:18.353
+It requires a sandbox (Chapter 28) and makes actions harder to check one
+
+769
+00:51:18.353 --> 00:51:18.811
+by one.
+
+770
+00:51:19.566 --> 00:51:20.889
+Planning before acting.
+
+771
+00:51:21.766 --> 00:51:25.452
+Plan and execute. A planner writes a full plan first;
+
+772
+00:51:25.452 --> 00:51:30.459
+executors carry out each step; a replanner revises the plan when results
+
+773
+00:51:30.459 --> 00:51:35.397
+surprise. Planning separately reduces the number of expensive reasoning
+
+774
+00:51:35.397 --> 00:51:38.735
+calls and makes the plan visible and reviewable.
+
+775
+00:51:38.735 --> 00:51:43.812
+One variant writes the whole plan with placeholders for tool results (#E1
+
+776
+00:51:43.812 --> 00:51:48.749
+= search[ ]; #E2 = lookup[#E1]), runs all tools, and only then asks the
+
+777
+00:51:48.749 --> 00:51:54.243
+model to solve with the evidence; this uses far fewer tokens than interleaving,
+
+778
+00:51:54.243 --> 00:51:56.747
+at the cost of not adapting mid-way.
+
+779
+00:51:57.499 --> 00:52:01.995
+Decomposition. Hard tasks are split into sub-tasks small enough for one
+
+780
+00:52:01.995 --> 00:52:05.794
+step each, either up front or recursively as the agent goes.
+
+781
+00:52:05.794 --> 00:52:10.352
+Good sub-tasks have clear completion criteria that can be checked, which
+
+782
+00:52:10.352 --> 00:52:13.834
+is what makes them useful for the checks of chapter 13.
+
+783
+00:52:13.834 --> 00:52:18.330
+Writing the plan as a to-do list in a file keeps it outside the context
+
+784
+00:52:18.330 --> 00:52:19.153
+(chapter 14).
+
+785
+00:52:19.899 --> 00:52:21.286
+Critique and reflection.
+
+786
+00:52:22.099 --> 00:52:26.763
+Self-refinement. The model drafts an answer, critiques it, and revises,
+
+787
+00:52:26.763 --> 00:52:30.047
+repeating until the critique finds nothing to fix.
+
+788
+00:52:30.047 --> 00:52:34.973
+This helps on tasks with clear quality criteria, such as style, constraints
+
+789
+00:52:34.973 --> 00:52:36.286
+or code readability.
+
+790
+00:52:37.033 --> 00:52:41.678
+Reflexion. After a failed attempt, judged by a test, an environment signal
+
+791
+00:52:41.678 --> 00:52:46.261
+or an evaluator, the model writes a short reflection on why it failed and
+
+792
+00:52:46.261 --> 00:52:50.718
+what to do differently. The reflection is stored in memory and included
+
+793
+00:52:50.718 --> 00:52:55.174
+in the next attempt. Learning from verbal feedback in this way, without
+
+794
+00:52:55.174 --> 00:52:59.820
+changing weights, raised success on coding and decision tasks over several
+
+795
+00:52:59.820 --> 00:53:04.277
+trials. the listing shows the loop: the first attempt fails, the lesson
+
+796
+00:53:04.277 --> 00:53:07.917
+start earlier is written, and the second attempt succeeds.
+
+797
+00:53:08.666 --> 00:53:12.787
+When self-correction fails. Without external feedback, asking a model to
+
+798
+00:53:12.787 --> 00:53:16.907
+check and fix its own reasoning often does not help and can make answers
+
+799
+00:53:16.907 --> 00:53:21.085
+worse: the model is as likely to talk itself out of a right answer as out
+
+800
+00:53:21.085 --> 00:53:25.435
+of a wrong one. Self-correction works when it uses a signal the model cannot
+
+801
+00:53:25.435 --> 00:53:29.555
+produce by itself: test results, tool outputs, a verifier, or a stronger
+
+802
+00:53:29.555 --> 00:53:33.733
+or differently-prompted judge. Design critique steps around real signals.
+
+803
+00:53:34.466 --> 00:53:35.234
+Search.
+
+804
+00:53:36.666 --> 00:53:40.293
+When a single path is unreliable, search over many (the figure).
+
+805
+00:53:41.033 --> 00:53:44.566
+Search over partial solutions. A critic scores each node;
+
+806
+00:53:44.566 --> 00:53:49.028
+the search expands the most promising, backs up when a branch fails, and
+
+807
+00:53:49.028 --> 00:53:51.507
+stops when a node passes the goal check.
+
+808
+00:53:52.266 --> 00:53:56.424
+Trees of thoughts. Treat each intermediate step as a node in a tree.
+
+809
+00:53:56.424 --> 00:54:00.949
+The model proposes several next steps from a node, an evaluator, often the
+
+810
+00:54:00.949 --> 00:54:05.719
+model itself, scores each, and a search algorithm (breadth-first with pruning,
+
+811
+00:54:05.719 --> 00:54:09.265
+or depth-first with backtracking) decides which to expand.
+
+812
+00:54:09.265 --> 00:54:13.913
+On puzzles that need lookahead, this solved many problems that left-to-right
+
+813
+00:54:13.913 --> 00:54:15.135
+reasoning could not.
+
+814
+00:54:15.899 --> 00:54:20.779
+Critics and reranking. A critic or reward model scores partial or complete
+
+815
+00:54:20.779 --> 00:54:25.461
+trajectories. Simple uses are reranking N complete attempts (best-of- N
+
+816
+00:54:25.461 --> 00:54:28.362
+, chapter 9) and pruning bad branches early.
+
+817
+00:54:28.362 --> 00:54:32.055
+Process reward models score intermediate steps directly.
+
+818
+00:54:32.055 --> 00:54:37.000
+The critic is the weak point: search amplifies whatever the critic prefers,
+
+819
+00:54:37.000 --> 00:54:38.385
+including its errors.
+
+820
+00:54:39.133 --> 00:54:41.706
+Best-first and Monte Carlo tree search.
+
+821
+00:54:41.706 --> 00:54:46.458
+Best-first search expands the node with the best score so far, combining
+
+822
+00:54:46.458 --> 00:54:51.671
+cost so far with an estimate of the cost to go, as in the classic A* algorithm.
+
+823
+00:54:51.671 --> 00:54:54.575
+the listing finds a four-step plan this way.
+
+824
+00:54:54.575 --> 00:54:59.458
+Monte Carlo tree search balances exploring new branches against exploiting
+
+825
+00:54:59.458 --> 00:55:04.209
+good ones, using statistics from repeated rollouts, and has been adapted
+
+826
+00:55:04.209 --> 00:55:09.092
+to language agents with the model proposing actions, a value estimate from
+
+827
+00:55:09.092 --> 00:55:13.382
+the model or the environment, and reflections on failed rollouts.
+
+828
+00:55:13.382 --> 00:55:18.331
+For web agents, best-first search over real browser states improved success
+
+829
+00:55:18.331 --> 00:55:22.488
+on realistic tasks, at the cost of many more environment steps.
+
+830
+00:55:22.488 --> 00:55:27.504
+Search pays only when the environment allows backtracking and the evaluation
+
+831
+00:55:27.504 --> 00:55:28.955
+signal is informative.
+
+832
+00:55:29.699 --> 00:55:31.107
+Loops as state machines.
+
+833
+00:55:31.899 --> 00:55:36.318
+Patterns become clearer and easier to test when written as explicit graphs:
+
+834
+00:55:36.318 --> 00:55:40.618
+nodes for planning, acting, checking and revising, with edges that branch
+
+835
+00:55:40.618 --> 00:55:43.446
+on the check's result and a limit on iterations.
+
+836
+00:55:43.446 --> 00:55:47.805
+the listing builds such a plan to act to check loop with Lang Graph, whose
+
+837
+00:55:47.805 --> 00:55:50.691
+state is a typed dictionary passed between nodes.
+
+838
+00:55:50.691 --> 00:55:54.992
+The graph structure can be inspected, persisted between steps and resumed
+
+839
+00:55:54.992 --> 00:55:57.819
+after interruptions, which Chapter 20 builds on.
+
+840
+00:55:58.566 --> 00:56:02.595
+Lab: a plan to act to check loop as a Lang Graph state machine.
+
+841
+00:56:02.595 --> 00:56:07.071
+In LangGraph the state is a typed dictionary that every node can read:
+
+842
+00:56:07.071 --> 00:56:11.099
+the goal, the plan, steps done, an attempt count and a verdict.
+
+843
+00:56:11.099 --> 00:56:15.575
+Each node is a plain function that returns only the fields it changes.
+
+844
+00:56:15.575 --> 00:56:20.243
+The route function sends control back to act, or to the end when the plan
+
+845
+00:56:20.243 --> 00:56:22.609
+is finished or ten attempts are used.
+
+846
+00:56:22.609 --> 00:56:27.277
+The graph wires plan to act to check, with a conditional edge from check.
+
+847
+00:56:27.277 --> 00:56:30.155
+Compiling it gives an app that runs the loop.
+
+848
+00:56:30.899 --> 00:56:35.345
+To take away. React interleaves thoughts, actions and observations;
+
+849
+00:56:35.345 --> 00:56:38.729
+acting in code packs many tool calls into one step.
+
+850
+00:56:39.466 --> 00:56:44.095
+Separate planning from execution and decompose tasks into checkable steps.
+
+851
+00:56:44.833 --> 00:56:49.006
+Reflection and refinement help when grounded in external signals;
+
+852
+00:56:49.006 --> 00:56:51.510
+unaided self-correction often does not.
+
+853
+00:56:52.266 --> 00:56:56.779
+Search over thoughts or actions with critics, best-first or tree search,
+
+854
+00:56:56.779 --> 00:57:00.351
+when backtracking is possible and evaluation is reliable.
+
+855
+00:57:01.099 --> 00:57:05.046
+Express loops as explicit state machines with bounded iterations.
+
+856
+00:57:05.799 --> 00:57:10.109
+Further reading and graded exercises for chapter 18 are in the book.

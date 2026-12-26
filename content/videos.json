@@ -5,6 +5,164 @@
   },
   "items": [
     {
+      "id": "robots-on-a-rope-lectures",
+      "kind": "series",
+      "slug": "robots-on-a-rope",
+      "unit": "Part",
+      "book": "robots-on-a-rope",
+      "title": "Robots on a Rope — Full Lecture Series",
+      "url": "/videos/robots-on-a-rope/",
+      "thumbnail": "/img/videos/robots-on-a-rope.webp",
+      "total": 6,
+      "updated": "2026-12-26",
+      "slides": [
+        {
+          "chapter": 1,
+          "title": "Language Models",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part1.pdf",
+          "slides": 997
+        },
+        {
+          "chapter": 2,
+          "title": "The Single Agent",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part2.pdf",
+          "slides": 459
+        },
+        {
+          "chapter": 3,
+          "title": "Teams and Systems",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part3.pdf",
+          "slides": 427
+        }
+      ],
+      "videos": [
+        {
+          "chapter": 1,
+          "title": "Language Models",
+          "date": "2026-12-26",
+          "summary": "How a large language model is built: tokens and embeddings, the transformer block by block, modern LLM components (RMSNorm, RoPE, SwiGLU, grouped-query attention, mixture of experts), compute and memory accounting, GPU kernels and parallelism, scaling laws, pretraining data, post-training with SFT, RLHF and DPO, reinforcement learning for reasoning, inference, evaluation, and models beyond text.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part1_Language_Models.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part1.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part1.webp",
+          "duration": 9571.5,
+          "sections": [
+            {
+              "t": 11,
+              "title": "Chapter 1: Text to Tokens and Vectors"
+            },
+            {
+              "t": 828,
+              "title": "Chapter 2: The Transformer"
+            },
+            {
+              "t": 1878,
+              "title": "Chapter 3: Inside a Modern Language Model"
+            },
+            {
+              "t": 2895,
+              "title": "Chapter 4: Counting the Cost"
+            },
+            {
+              "t": 3664,
+              "title": "Chapter 5: Kernels and Parallelism"
+            },
+            {
+              "t": 4426,
+              "title": "Chapter 6: Scaling Laws"
+            },
+            {
+              "t": 5033,
+              "title": "Chapter 7: Data for Pretraining"
+            },
+            {
+              "t": 5902,
+              "title": "Chapter 8: Post-Training: Instructions and Preferences"
+            },
+            {
+              "t": 6839,
+              "title": "Chapter 9: Reinforcement Learning for Reasoning"
+            },
+            {
+              "t": 7743,
+              "title": "Chapter 10: Inference"
+            },
+            {
+              "t": 8505,
+              "title": "Chapter 11: Measuring Language Models"
+            },
+            {
+              "t": 9049,
+              "title": "Chapter 12: Beyond Next-Token Text"
+            }
+          ]
+        },
+        {
+          "chapter": 2,
+          "title": "The Single Agent",
+          "date": "2026-12-26",
+          "summary": "What turns a language model into an agent: the agent loop and harness, context engineering, tools and the Model Context Protocol, retrieval for agents, memory and skills, and planning, patterns and search.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part2_The_Single_Agent.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part2.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part2.webp",
+          "duration": 3437.6,
+          "sections": [
+            {
+              "t": 10,
+              "title": "Chapter 13: What an Agent Is"
+            },
+            {
+              "t": 615,
+              "title": "Chapter 14: Context Engineering"
+            },
+            {
+              "t": 1119,
+              "title": "Chapter 15: Tools and Protocols"
+            },
+            {
+              "t": 1703,
+              "title": "Chapter 16: Retrieval for Agents"
+            },
+            {
+              "t": 2385,
+              "title": "Chapter 17: Memory and Skills"
+            },
+            {
+              "t": 2903,
+              "title": "Chapter 18: Planning, Patterns and Search"
+            }
+          ]
+        },
+        {
+          "chapter": 3,
+          "title": "Teams and Systems",
+          "date": "2026-12-26",
+          "summary": "From one agent to many: multi-agent systems, frameworks, harnesses and observability, making harnesses reliable, and serving agents efficiently.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part3_Teams_and_Systems.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part3.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part3.webp",
+          "duration": 2905.0,
+          "sections": [
+            {
+              "t": 12,
+              "title": "Chapter 19: Multi-Agent Systems"
+            },
+            {
+              "t": 816,
+              "title": "Chapter 20: Frameworks, Harnesses and Observability"
+            },
+            {
+              "t": 1519,
+              "title": "Chapter 21: Making Harnesses Reliable"
+            },
+            {
+              "t": 2284,
+              "title": "Chapter 22: Serving Agents Efficiently"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "PLFLOTIoYJS1Q",
       "kind": "playlist",
       "slug": "deep-learning-foundations",

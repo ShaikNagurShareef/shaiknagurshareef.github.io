@@ -9,8 +9,9 @@ import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import Section from "../../components/Section.astro";
 import Icon from "../../components/Icon.astro";
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import { bookBibtex, personNames, joinNames } from "../../lib/bibtex";
+import { progress, unitsOf } from "../../lib/videos";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -20,6 +21,8 @@ export async function getStaticPaths() {
 const { b } = Astro.props;
 const x = b.data;
 type Lecture = { duration: number; chapters: { t: number; title: string; part: boolean }[]; questions: { t: number; resume: number; q: string; a: string; detail: string }[] };
+// A lecture series on this book (content/videos.json item with `book`), on its own page under /videos/.
+const series = (await getEntry("videos", "videos"))!.data.items.find((i) => i.book === b.id && i.slug);
 const lecture = x.lecture ? (JSON.parse(readFileSync(join(process.cwd(), x.lecture.data), "utf8")) as Lecture) : null;
 const clock = (t: number) => { const s = Math.floor(t); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(r).padStart(2, "0")}`; };
 const monthYear = new Date(`${x.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -43,6 +46,7 @@ const jsonLd = [
   <PageHeader title={x.title} lead={x.subtitle}>
     {x.pdf && <a href={x.pdf} target="_blank" rel="noopener" class="btn btn-primary"><Icon name="file-text" size={15} />Read the book (PDF)</a>}
     {x.lecture && <a href="#lecture-h" class="btn"><Icon name="play" size={15} />Watch the lecture</a>}
+    {series && <a href={`/videos/${series.slug}/`} class="btn"><Icon name="play" size={15} />Watch the lectures<span class="text-muted tabular">· {progress(series)} {unitsOf(series)}</span></a>}
     {x.lecture?.youtube && <a href={x.lecture.youtube} target="_blank" rel="noopener" class="btn"><Icon brand="youtube" size={15} />YouTube</a>}
     {x.slides && <a href={x.slides.pdf} target="_blank" rel="noopener" class="btn"><Icon name="presentation" size={15} />Slides (PDF)</a>}
     <a href={x.url} target="_blank" rel="noopener" class="btn">Zenodo record</a>

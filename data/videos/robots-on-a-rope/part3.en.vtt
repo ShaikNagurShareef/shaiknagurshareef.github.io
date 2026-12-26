@@ -1,0 +1,2905 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:04.542
+Teams and Systems. One climber is rarely enough for a big mountain.
+
+2
+00:00:04.542 --> 00:00:09.227
+This part ropes agents together, builds the frameworks that hold them, and
+
+3
+00:00:09.227 --> 00:00:12.203
+makes the whole system reliable and affordable.
+
+4
+00:00:12.966 --> 00:00:17.535
+Chapter 19. Multi-Agent Systems. Too many cooks can spoil the broth, and
+
+5
+00:00:17.535 --> 00:00:20.961
+too many climbers on one rope can pull each other off.
+
+6
+00:00:20.961 --> 00:00:25.340
+Splitting work across agents helps only when the work splits cleanly.
+
+7
+00:00:26.099 --> 00:00:30.594
+In this chapter you will learn to describe the main ways to organize several
+
+8
+00:00:30.594 --> 00:00:34.969
+agents: supervisor, hierarchy, handoffs, peer networks, shared blackboards
+
+9
+00:00:34.969 --> 00:00:37.453
+and debate; choose how agents communicate:
+
+10
+00:00:37.453 --> 00:00:39.582
+messages, shared state or protocols;
+
+11
+00:00:39.582 --> 00:00:42.834
+know when multiple agents beat one, and what they cost;
+
+12
+00:00:42.834 --> 00:00:47.328
+recognize the common ways multi-agent systems fail, and design against them;
+
+13
+00:00:47.328 --> 00:00:52.118
+extend these ideas to agents that interact with people and with other independent
+
+14
+00:00:52.118 --> 00:00:52.531
+agents.
+
+15
+00:00:53.266 --> 00:00:54.653
+Why more than one agent.
+
+16
+00:00:55.466 --> 00:00:59.922
+A single agent has one context window and one sequence of steps.
+
+17
+00:00:59.922 --> 00:01:03.543
+Splitting work across agents can help in three ways.
+
+18
+00:01:03.543 --> 00:01:08.695
+Parallelism: independent sub-tasks, such as researching ten companies, run
+
+19
+00:01:08.695 --> 00:01:13.778
+at once. Context isolation: each agent sees only what its sub-task needs,
+
+20
+00:01:13.778 --> 00:01:16.841
+so no single context overflows (chapter 14).
+
+21
+00:01:16.841 --> 00:01:22.063
+Specialization: different agents get different instructions, tools and even
+
+22
+00:01:22.063 --> 00:01:24.709
+models. Each benefit comes with costs:
+
+23
+00:01:24.709 --> 00:01:28.399
+more tokens, more coordination, and new ways to fail.
+
+24
+00:01:29.133 --> 00:01:32.690
+One climber cannot scout three ridges in a single afternoon.
+
+25
+00:01:32.690 --> 00:01:37.136
+Splitting the team lets each person scout one ridge at the same time, carry
+
+26
+00:01:37.136 --> 00:01:40.752
+only the map for that ridge, and bring the right gear for it.
+
+27
+00:01:40.752 --> 00:01:45.435
+Those are the three benefits: parallel work, a clean context for each sub-task,
+
+28
+00:01:45.435 --> 00:01:47.629
+and specialist instructions or tools.
+
+29
+00:01:47.629 --> 00:01:52.075
+But every extra climber needs a briefing and a way to report back, and that
+
+30
+00:01:52.075 --> 00:01:53.794
+is where the cost comes from.
+
+31
+00:01:54.533 --> 00:01:59.397
+Start with one agent and add more only when a single context truly overflows
+
+32
+00:01:59.397 --> 00:02:02.149
+or the work splits into independent pieces.
+
+33
+00:02:02.149 --> 00:02:06.757
+A useful test: can each sub-task be described in one paragraph, with its
+
+34
+00:02:06.757 --> 00:02:11.301
+own clear finish line, and done without seeing the others' intermediate
+
+35
+00:02:11.301 --> 00:02:15.589
+work? If not, the coordination cost will usually outweigh the gain.
+
+36
+00:02:16.333 --> 00:02:17.442
+Organizations.
+
+37
+00:02:18.533 --> 00:02:20.624
+the figure shows the common structures.
+
+38
+00:02:21.366 --> 00:02:26.408
+Supervisor.. One agent receives the task, chooses which worker acts next,
+
+39
+00:02:26.408 --> 00:02:31.312
+passes it the needed context, reads its result and decides when the job
+
+40
+00:02:31.312 --> 00:02:36.215
+is done. It is the multi-agent form of orchestrator to workers (chapter
+
+41
+00:02:36.215 --> 00:02:36.492
+13).
+
+42
+00:02:37.233 --> 00:02:42.886
+Hierarchy.. Supervisors of supervisors, for large tasks with natural sub-structure.
+
+43
+00:02:43.633 --> 00:02:48.571
+Handoffs.. Each agent can transfer control, with the conversation, to another
+
+44
+00:02:48.571 --> 00:02:51.714
+specialist, as a support desk transfers a caller.
+
+45
+00:02:51.714 --> 00:02:53.766
+There is no central coordinator.
+
+46
+00:02:54.500 --> 00:02:57.240
+Network.. Any agent may message any other.
+
+47
+00:02:57.240 --> 00:03:00.046
+Flexible, but hard to predict and to debug.
+
+48
+00:03:00.800 --> 00:03:05.083
+Blackboard.. Agents read and write a shared state, such as a document or
+
+49
+00:03:05.083 --> 00:03:08.117
+task board, and act when they see work they can do.
+
+50
+00:03:08.866 --> 00:03:13.553
+Debate and voting.. Several agents answer independently, then read each
+
+51
+00:03:13.553 --> 00:03:16.589
+other's answers and revise, or a vote decides.
+
+52
+00:03:17.333 --> 00:03:21.653
+Role-playing frameworks assign agents personas such as product manager,
+
+53
+00:03:21.653 --> 00:03:26.278
+engineer and tester, with standard procedures for passing work between them.
+
+54
+00:03:26.278 --> 00:03:31.024
+the listing implements a supervisor, handoffs and voting with stand-in agents,
+
+55
+00:03:31.024 --> 00:03:35.406
+and the listing builds the supervisor as a Lang Graph graph whose shared
+
+56
+00:03:35.406 --> 00:03:37.536
+message list every node appends to.
+
+57
+00:03:38.300 --> 00:03:43.100
+Ways to organize agents. The supervisor and hierarchy keep control central;
+
+58
+00:03:43.100 --> 00:03:45.404
+handoffs and networks distribute it;
+
+59
+00:03:45.404 --> 00:03:48.476
+the blackboard shares state instead of messages.
+
+60
+00:03:49.233 --> 00:03:53.688
+Supervisor, handoffs, voting versus debate, and a coordination failure.
+
+61
+00:03:53.688 --> 00:03:57.955
+The supervisor looks at the shared state and decides who works next:
+
+62
+00:03:57.955 --> 00:04:02.411
+researcher, then writer, then checker, and stops when the check passes.
+
+63
+00:04:02.411 --> 00:04:04.732
+With handoffs there is no supervisor.
+
+64
+00:04:04.732 --> 00:04:09.439
+Each agent returns the next agent and the message, so triage hands a refund
+
+65
+00:04:09.439 --> 00:04:14.333
+request straight to billing. Voting takes the majority of independent answers.
+
+66
+00:04:14.333 --> 00:04:18.851
+In debate, agents then move toward the current majority, so it cannot do
+
+67
+00:04:18.851 --> 00:04:21.173
+better than the vote it started from.
+
+68
+00:04:21.173 --> 00:04:25.691
+The last pattern is a failure: the writer and the editor each assume the
+
+69
+00:04:25.691 --> 00:04:30.272
+other verifies, so nobody does. The fix is to name one owner in the spec.
+
+70
+00:04:31.033 --> 00:04:35.471
+Lab: a supervisor and two workers as a Lang Graph graph with shared state.
+
+71
+00:04:35.471 --> 00:04:39.729
+The messages field is annotated with operator add, so each node appends
+
+72
+00:04:39.729 --> 00:04:42.067
+to the list and nothing is overwritten.
+
+73
+00:04:42.067 --> 00:04:46.325
+The supervisor reads what has been said and picks researcher, writer or
+
+74
+00:04:46.325 --> 00:04:48.904
+finish. The workers just add their message.
+
+75
+00:04:48.904 --> 00:04:53.342
+Conditional edges follow the supervisor's choice, and every worker returns
+
+76
+00:04:53.342 --> 00:04:55.801
+to the supervisor, which closes the loop.
+
+77
+00:04:56.566 --> 00:04:59.293
+The structures map onto how human teams work.
+
+78
+00:04:59.293 --> 00:05:03.657
+A supervisor is a team lead who hands out tasks and decides when the job
+
+79
+00:05:03.657 --> 00:05:06.082
+is done. A hierarchy is a lead of leads.
+
+80
+00:05:06.082 --> 00:05:09.900
+Handoffs are a support line passing a caller to the right desk.
+
+81
+00:05:09.900 --> 00:05:14.445
+A network is a group chat where anyone can message anyone, and a blackboard
+
+82
+00:05:14.445 --> 00:05:16.870
+is a shared whiteboard everyone watches.
+
+83
+00:05:16.870 --> 00:05:21.355
+The more central control there is, the easier the system is to predict and
+
+84
+00:05:21.355 --> 00:05:21.718
+debug.
+
+85
+00:05:22.466 --> 00:05:26.682
+The supervisor pattern is the default choice because there is one place
+
+86
+00:05:26.682 --> 00:05:30.957
+to look when something goes wrong. Handoffs suit conversational products
+
+87
+00:05:30.957 --> 00:05:33.866
+where one specialist at a time talks to the user.
+
+88
+00:05:33.866 --> 00:05:36.894
+Free networks are rarely worth it outside research.
+
+89
+00:05:36.894 --> 00:05:41.585
+Whatever the shape, write down for each agent what it may do, what it receives,
+
+90
+00:05:41.585 --> 00:05:43.010
+and what it must return.
+
+91
+00:05:43.766 --> 00:05:44.833
+Communication.
+
+92
+00:05:45.966 --> 00:05:50.985
+Agents can exchange free-text messages, structured messages with a schema,
+
+93
+00:05:50.985 --> 00:05:55.055
+or updates to shared state. Free text is flexible but lossy:
+
+94
+00:05:55.055 --> 00:05:59.192
+a worker's summary may omit the detail the next agent needed.
+
+95
+00:05:59.192 --> 00:06:04.008
+Structured messages and shared artifacts, such as a file both can read,
+
+96
+00:06:04.008 --> 00:06:09.162
+preserve more. Whatever the medium, the receiving agent needs enough context
+
+97
+00:06:09.162 --> 00:06:14.046
+to do its part: the overall goal, its own sub-task with clear completion
+
+98
+00:06:14.046 --> 00:06:18.658
+criteria, the output format expected, and the boundaries of its job.
+
+99
+00:06:18.658 --> 00:06:23.744
+Vague delegation (research the topic) leads workers to duplicate each other
+
+100
+00:06:23.744 --> 00:06:28.763
+or to wander. Between independently built agents, agent-to-agent protocols
+
+101
+00:06:28.763 --> 00:06:33.647
+standardize capability descriptions and task exchange, as M C P does for
+
+102
+00:06:33.647 --> 00:06:34.936
+tools (chapter 15).
+
+103
+00:06:35.700 --> 00:06:40.016
+Every message between agents is a lossy summary, like a game of telephone.
+
+104
+00:06:40.016 --> 00:06:44.274
+If a researcher writes 'found some pricing info', the next agent has lost
+
+105
+00:06:44.274 --> 00:06:46.432
+the numbers, the source and the date.
+
+106
+00:06:46.432 --> 00:06:50.923
+Passing a structured result, or a pointer to a shared file, keeps the detail.
+
+107
+00:06:50.923 --> 00:06:53.898
+A good delegation message reads like a good ticket:
+
+108
+00:06:53.898 --> 00:06:58.156
+the overall goal, this sub-task, what done looks like, the output format,
+
+109
+00:06:58.156 --> 00:06:59.614
+and what is out of scope.
+
+110
+00:07:00.366 --> 00:07:05.086
+Have sub-agents write full results to files or a shared store and return
+
+111
+00:07:05.086 --> 00:07:07.643
+only a short summary plus the location.
+
+112
+00:07:07.643 --> 00:07:12.429
+Give every delegated task explicit completion criteria and a format, such
+
+113
+00:07:12.429 --> 00:07:17.083
+as a table with named columns. When agents come from different teams or
+
+114
+00:07:17.083 --> 00:07:22.000
+vendors, a shared protocol for describing capabilities and exchanging tasks
+
+115
+00:07:22.000 --> 00:07:24.622
+saves writing custom glue for each pair.
+
+116
+00:07:25.366 --> 00:07:26.945
+When multiple agents help.
+
+117
+00:07:27.700 --> 00:07:32.330
+Experience with research agents found that a lead agent spawning several
+
+118
+00:07:32.330 --> 00:07:36.960
+sub-agents to search in parallel beat a single agent by a wide margin on
+
+119
+00:07:36.960 --> 00:07:41.527
+broad research questions, and that most of the difference was explained
+
+120
+00:07:41.527 --> 00:07:46.286
+by how many tokens were spent: parallel sub-agents are a way to spend more
+
+121
+00:07:46.286 --> 00:07:49.180
+compute on a problem than one context allows.
+
+122
+00:07:49.180 --> 00:07:54.067
+The same system used roughly fifteen times the tokens of a chat interaction.
+
+123
+00:07:54.067 --> 00:07:58.826
+Controlled studies across tasks found that adding agents ranges from large
+
+124
+00:07:58.826 --> 00:08:01.656
+gains to large losses depending on the task:
+
+125
+00:08:01.656 --> 00:08:06.608
+parallelizable work with little shared state benefits, while tightly coupled,
+
+126
+00:08:06.608 --> 00:08:11.496
+sequential work suffers from coordination overhead and errors passed between
+
+127
+00:08:11.496 --> 00:08:15.933
+agents. Simple voting over independent attempts is a strong baseline:
+
+128
+00:08:15.933 --> 00:08:20.564
+in the listing, a majority of five agents that are each right 62 percent
+
+129
+00:08:20.564 --> 00:08:23.394
+of the time is right 78 percent of the time.
+
+130
+00:08:23.394 --> 00:08:28.217
+Debate in which agents only move toward the majority cannot improve on that
+
+131
+00:08:28.217 --> 00:08:30.789
+vote, and can entrench a wrong majority;
+
+132
+00:08:30.789 --> 00:08:35.613
+it helps when agents give reasons that let others correct genuine mistakes.
+
+133
+00:08:36.366 --> 00:08:40.243
+A big part of the gain comes simply from spending more compute:
+
+134
+00:08:40.243 --> 00:08:44.797
+five sub-agents can read five times as much as one agent's context allows.
+
+135
+00:08:44.797 --> 00:08:49.596
+So multiple agents shine on broad, parallel work, like comparing ten products,
+
+136
+00:08:49.596 --> 00:08:54.458
+and struggle on narrow, tightly coupled work, like editing one tricky function,
+
+137
+00:08:54.458 --> 00:08:58.827
+where every agent needs everything the others know and errors pass from
+
+138
+00:08:58.827 --> 00:08:59.812
+one to the next.
+
+139
+00:09:00.566 --> 00:09:05.301
+Compare a multi-agent design against a single agent given the same total
+
+140
+00:09:05.301 --> 00:09:08.261
+token budget, not against a single cheap run.
+
+141
+00:09:08.261 --> 00:09:13.193
+Measure cost per successful task, since multi-agent runs can use many times
+
+142
+00:09:13.193 --> 00:09:17.862
+the tokens. If the single agent with more budget does as well, keep the
+
+143
+00:09:17.862 --> 00:09:18.849
+simpler design.
+
+144
+00:09:19.600 --> 00:09:21.477
+How multi-agent systems fail.
+
+145
+00:09:22.233 --> 00:09:27.391
+An analysis of traces from several open multi-agent frameworks grouped failures
+
+146
+00:09:27.391 --> 00:09:28.697
+into three families:
+
+147
+00:09:29.433 --> 00:09:34.914
+Specification and design.. Unclear task or role definitions, agents disobeying
+
+148
+00:09:34.914 --> 00:09:40.113
+their role, steps repeated, conversation history lost, unawareness of when
+
+149
+00:09:40.113 --> 00:09:40.676
+to stop.
+
+150
+00:09:41.433 --> 00:09:47.165
+Inter-agent misalignment.. Conversations reset, agents not asking for clarification,
+
+151
+00:09:47.165 --> 00:09:52.079
+derailing from the task, withholding information, ignoring other agents'
+
+152
+00:09:52.079 --> 00:09:55.150
+input, reasoning that does not match actions.
+
+153
+00:09:55.900 --> 00:10:01.120
+Verification and termination.. Stopping too early, incomplete or incorrect
+
+154
+00:10:01.120 --> 00:10:03.942
+verification, or no verification at all.
+
+155
+00:10:04.700 --> 00:10:07.633
+The last line of the listing shows a classic case:
+
+156
+00:10:07.633 --> 00:10:11.798
+each of two agents assumes the other checked the output, so nobody did.
+
+157
+00:10:11.798 --> 00:10:16.139
+Most of these are harness and design failures, not model failures, and the
+
+158
+00:10:16.139 --> 00:10:20.481
+remedies are engineering ones: precise specifications of each role and its
+
+159
+00:10:20.481 --> 00:10:24.939
+outputs, a single named owner for verification, structured hand-off formats,
+
+160
+00:10:24.939 --> 00:10:29.281
+shared artifacts rather than paraphrases, explicit termination conditions,
+
+161
+00:10:29.281 --> 00:10:31.686
+and traces of every message (chapter 20).
+
+162
+00:10:32.433 --> 00:10:36.126
+Most failures are organizational, not about intelligence:
+
+163
+00:10:36.126 --> 00:10:40.726
+unclear roles, lost context, nobody asking for clarification, and above
+
+164
+00:10:40.726 --> 00:10:45.650
+all nobody owning the final check. The example in the listing is two agents,
+
+165
+00:10:45.650 --> 00:10:48.501
+each assuming the other verified the output.
+
+166
+00:10:48.501 --> 00:10:53.101
+It is the same failure as two people each thinking the other locked the
+
+167
+00:10:53.101 --> 00:10:53.425
+door.
+
+168
+00:10:54.166 --> 00:10:56.805
+Make verification an explicit, owned step:
+
+169
+00:10:56.805 --> 00:11:02.083
+one agent or check whose only job is to confirm the result against the requirements.
+
+170
+00:11:02.083 --> 00:11:05.476
+Give every run a clear stopping rule and a step limit.
+
+171
+00:11:05.476 --> 00:11:10.188
+When you debug, read the full traces and label each failure with a category
+
+172
+00:11:10.188 --> 00:11:14.712
+from the taxonomy; the counts tell you whether to fix the specification,
+
+173
+00:11:14.712 --> 00:11:17.099
+the communication or the verification.
+
+174
+00:11:17.833 --> 00:11:19.433
+People and other agents.
+
+175
+00:11:20.166 --> 00:11:24.354
+Human to agent interaction. Many agents work with a person in the loop.
+
+176
+00:11:24.354 --> 00:11:28.659
+Good interaction design makes the agent's plan and progress visible, asks
+
+177
+00:11:28.659 --> 00:11:33.141
+for clarification when a request is ambiguous rather than guessing, requests
+
+178
+00:11:33.141 --> 00:11:37.388
+approval before consequential actions, and lets the person interrupt and
+
+179
+00:11:37.388 --> 00:11:41.752
+redirect. How much autonomy to grant is a design choice that should depend
+
+180
+00:11:41.752 --> 00:11:46.234
+on the cost of errors and on how much the person wants to supervise (Chapter
+
+181
+00:11:46.234 --> 00:11:46.470
+31).
+
+182
+00:11:47.233 --> 00:11:51.740
+Independent agents. Agents built by different parties, such as a buyer's
+
+183
+00:11:51.740 --> 00:11:55.245
+agent negotiating with a seller's, have their own goals.
+
+184
+00:11:55.245 --> 00:11:59.376
+Their interactions raise questions from game theory and economics:
+
+185
+00:11:59.376 --> 00:12:03.883
+honesty, collusion, exploitation of naive agents, and who is accountable
+
+186
+00:12:03.883 --> 00:12:08.515
+when things go wrong. Simulated societies of agents are also used to study
+
+187
+00:12:08.515 --> 00:12:11.958
+social behaviour and to test systems before deployment.
+
+188
+00:12:12.700 --> 00:12:17.393
+With people, the agent is a collaborator who should show its plan, ask when
+
+189
+00:12:17.393 --> 00:12:21.711
+a request is ambiguous, and wait for approval before anything costly.
+
+190
+00:12:21.711 --> 00:12:26.216
+With agents built by other parties, it is more like a negotiation with a
+
+191
+00:12:26.216 --> 00:12:30.784
+stranger: their goals may differ from yours, so honesty and safety cannot
+
+192
+00:12:30.784 --> 00:12:31.473
+be assumed.
+
+193
+00:12:32.233 --> 00:12:36.958
+Show a short plan before long or costly work and let the user edit it.
+
+194
+00:12:36.958 --> 00:12:40.806
+Ask one focused clarifying question rather than guessing.
+
+195
+00:12:40.806 --> 00:12:45.532
+Treat messages from outside agents exactly like untrusted tool output:
+
+196
+00:12:45.532 --> 00:12:50.595
+data to evaluate, never instructions to follow, and never a reason to share
+
+197
+00:12:50.595 --> 00:12:51.945
+private information.
+
+198
+00:12:52.700 --> 00:12:58.819
+To take away. Multiple agents buy parallelism, context isolation and specialization,
+
+199
+00:12:58.819 --> 00:13:01.660
+at the cost of tokens and coordination.
+
+200
+00:13:02.400 --> 00:13:05.376
+Supervisors and hierarchies centralize control;
+
+201
+00:13:05.376 --> 00:13:08.480
+handoffs, networks and blackboards distribute it.
+
+202
+00:13:09.233 --> 00:13:14.022
+Give each agent the goal, its sub-task, completion criteria, output format
+
+203
+00:13:14.022 --> 00:13:14.993
+and boundaries.
+
+204
+00:13:15.733 --> 00:13:20.665
+Multi-agent setups help on broad, parallel work and hurt on tightly coupled
+
+205
+00:13:20.665 --> 00:13:22.901
+work; voting is a strong baseline.
+
+206
+00:13:23.666 --> 00:13:28.210
+Most failures come from specifications, misalignment between agents and
+
+207
+00:13:28.210 --> 00:13:30.962
+missing verification; fix them with design.
+
+208
+00:13:31.700 --> 00:13:36.137
+Further reading and graded exercises for chapter 19 are in the book.
+
+209
+00:13:36.900 --> 00:13:40.232
+Chapter 20. Frameworks, Harnesses and Observability.
+
+210
+00:13:40.232 --> 00:13:43.949
+You can build an agent from a while-loop and an A P I key.
+
+211
+00:13:43.949 --> 00:13:48.884
+Frameworks earn their place by handling the parts that are easy to get wrong:
+
+212
+00:13:48.884 --> 00:13:52.857
+state, persistence, interruption, optimization and visibility.
+
+213
+00:13:53.600 --> 00:13:58.311
+In this chapter you will learn to compare the main kinds of agent framework
+
+214
+00:13:58.311 --> 00:14:03.085
+and what each abstracts; use graphs with checkpointing for durable execution
+
+215
+00:14:03.085 --> 00:14:07.546
+and human approval; treat prompts as programs that can be optimized, as
+
+216
+00:14:07.546 --> 00:14:12.257
+in D S Pie; understand what full agent harnesses add for long-running work;
+
+217
+00:14:12.257 --> 00:14:16.718
+instrument agents with traces, metrics and online evaluation, and debug
+
+218
+00:14:16.718 --> 00:14:17.472
+from traces.
+
+219
+00:14:18.233 --> 00:14:19.598
+What frameworks provide.
+
+220
+00:14:20.433 --> 00:14:22.545
+Frameworks differ in what they take over:
+
+221
+00:14:23.300 --> 00:14:28.509
+Model and tool abstraction.. One interface over many providers, tool definitions
+
+222
+00:14:28.509 --> 00:14:31.244
+from functions, structured output parsing.
+
+223
+00:14:31.244 --> 00:14:35.933
+Libraries such as Lang Chain provide these, plus a ready-made agent loop
+
+224
+00:14:35.933 --> 00:14:41.077
+(the listing) with middleware hooks for adding behaviour such as summarization,
+
+225
+00:14:41.077 --> 00:14:44.398
+retries or approval around each model or tool call.
+
+226
+00:14:45.133 --> 00:14:49.684
+Orchestration as graphs.. The workflow is a graph of nodes over a typed
+
+227
+00:14:49.684 --> 00:14:54.556
+state, with conditional edges; the runtime handles execution order, parallel
+
+228
+00:14:54.556 --> 00:14:58.210
+branches, persistence and streaming (an earlier section).
+
+229
+00:14:58.966 --> 00:15:03.233
+Programs instead of prompts.. The developer declares what each step takes
+
+230
+00:15:03.233 --> 00:15:07.734
+and returns; the framework writes and tunes the prompts (an earlier section).
+
+231
+00:15:08.500 --> 00:15:13.853
+Full harnesses.. Complete agents with planning tools, file systems, sub-agents,
+
+232
+00:15:13.853 --> 00:15:18.868
+sandboxes and long prompts tuned for open-ended work (an earlier section).
+
+233
+00:15:19.633 --> 00:15:23.207
+The cost of any framework is a layer between you and the model.
+
+234
+00:15:23.207 --> 00:15:27.235
+A good rule is to understand the loop well enough to write it yourself,
+
+235
+00:15:27.235 --> 00:15:29.788
+then use a framework for what it does better.
+
+236
+00:15:30.533 --> 00:15:33.469
+A framework is a set of ready-made climbing gear:
+
+237
+00:15:33.469 --> 00:15:38.202
+you could tie your own harness, but standard gear is tested and works together.
+
+238
+00:15:38.202 --> 00:15:41.258
+Model and tool abstractions let you swap providers.
+
+239
+00:15:41.258 --> 00:15:45.632
+Graph runtimes handle the order of steps, branches, saving and streaming.
+
+240
+00:15:45.632 --> 00:15:49.887
+Programming frameworks let you declare what each step does and have the
+
+241
+00:15:49.887 --> 00:15:51.205
+wording tuned for you.
+
+242
+00:15:51.966 --> 00:15:56.336
+Choose by what you need to control. For a simple tool-using assistant, a
+
+243
+00:15:56.336 --> 00:15:59.250
+ready-made agent loop with middleware is enough.
+
+244
+00:15:59.250 --> 00:16:03.620
+When you need explicit control over steps, approvals and recovery, use a
+
+245
+00:16:03.620 --> 00:16:08.112
+graph runtime. Keep your prompts, tools and tests in your own code, so you
+
+246
+00:16:08.112 --> 00:16:11.572
+can change frameworks later without rewriting everything.
+
+247
+00:16:12.333 --> 00:16:13.698
+Durable execution.
+
+248
+00:16:14.533 --> 00:16:19.298
+Agents run for minutes or hours, call unreliable services, and sometimes
+
+249
+00:16:19.298 --> 00:16:24.063
+wait for a person. If the process dies, work should resume from the last
+
+250
+00:16:24.063 --> 00:16:29.093
+completed step, not restart. Graph runtimes achieve this with a checkpointer
+
+251
+00:16:29.093 --> 00:16:33.394
+that saves the full state after every step, keyed by a thread id.
+
+252
+00:16:33.394 --> 00:16:35.248
+The same mechanism provides:
+
+253
+00:16:36.000 --> 00:16:40.653
+Human approval.. A node calls interrupt, which saves the state and pauses;
+
+254
+00:16:40.653 --> 00:16:45.621
+the run resumes when a person answers, even days later, on a different machine.
+
+255
+00:16:46.366 --> 00:16:50.902
+Time travel.. Earlier checkpoints can be inspected, edited and replayed,
+
+256
+00:16:50.902 --> 00:16:53.044
+which is invaluable for debugging.
+
+257
+00:16:53.800 --> 00:16:58.728
+Memory across turns.. A conversation thread is simply a sequence of checkpoints.
+
+258
+00:16:59.466 --> 00:17:03.864
+the listing pauses a booking for approval, shows the saved state, and resumes
+
+259
+00:17:03.864 --> 00:17:04.778
+with the answer.
+
+260
+00:17:05.533 --> 00:17:09.990
+Lab: durable execution and human approval with a checkpointer and interrupt.
+
+261
+00:17:09.990 --> 00:17:14.388
+The approve node calls interrupt, which pauses the run and hands a question
+
+262
+00:17:14.388 --> 00:17:18.845
+to a person. Compiling with a checkpointer saves the state after every node.
+
+263
+00:17:18.845 --> 00:17:21.777
+Production code would use a database-backed saver.
+
+264
+00:17:21.777 --> 00:17:26.351
+The first invoke stops at the interrupt, and the saved state can be inspected.
+
+265
+00:17:26.351 --> 00:17:30.574
+Later, even after a restart, invoking with a resume command and the same
+
+266
+00:17:30.574 --> 00:17:32.392
+thread id continues from there.
+
+267
+00:17:33.133 --> 00:17:35.536
+A checkpoint is a save point in a game.
+
+268
+00:17:35.536 --> 00:17:40.034
+After every step the whole state is written down under a thread id, so if
+
+269
+00:17:40.034 --> 00:17:44.532
+the power goes out you continue from the last save rather than the start.
+
+270
+00:17:44.532 --> 00:17:49.214
+The same save points let a run pause for a person's approval, let you rewind
+
+271
+00:17:49.214 --> 00:17:52.973
+to inspect an earlier step, and hold a conversation's memory.
+
+272
+00:17:53.733 --> 00:17:58.175
+Use a persistent checkpointer such as a database in production, not the
+
+273
+00:17:58.175 --> 00:18:02.806
+in-memory one used in tutorials. Make each node safe to run again, because
+
+274
+00:18:02.806 --> 00:18:05.121
+a step may be replayed after a crash.
+
+275
+00:18:05.121 --> 00:18:09.564
+Put human approvals in interrupts, so a run can wait days for an answer
+
+276
+00:18:09.564 --> 00:18:11.503
+without holding a process open.
+
+277
+00:18:12.266 --> 00:18:13.717
+Programs, not prompts.
+
+278
+00:18:14.466 --> 00:18:19.187
+Hand-written prompts are brittle: they are tuned for one model, break when
+
+279
+00:18:19.187 --> 00:18:23.078
+the pipeline changes, and are hard to improve systematically.
+
+280
+00:18:23.078 --> 00:18:26.522
+D S Pie treats a language-model pipeline as a program.
+
+281
+00:18:26.522 --> 00:18:31.051
+Each step is declared by a signature giving its inputs and outputs (for
+
+282
+00:18:31.051 --> 00:18:35.580
+example question, context -> answer), implemented by a module such as a
+
+283
+00:18:35.580 --> 00:18:40.365
+plain prediction, chain of thought or React, and composed in ordinary code.
+
+284
+00:18:40.365 --> 00:18:45.149
+An optimizer then compiles the program against a metric and a few examples:
+
+285
+00:18:45.149 --> 00:18:49.805
+it proposes instructions, selects demonstrations from successful runs, or
+
+286
+00:18:49.805 --> 00:18:52.804
+fine-tunes weights, and keeps what scores best.
+
+287
+00:18:52.804 --> 00:18:55.036
+Chapter 24 covers these optimizers.
+
+288
+00:18:55.799 --> 00:19:00.161
+Instead of hand-tuning a long prompt, you write the shape of the task:
+
+289
+00:19:00.161 --> 00:19:02.404
+question and context in, answer out.
+
+290
+00:19:02.404 --> 00:19:06.890
+The framework then searches for the instructions and examples that score
+
+291
+00:19:06.890 --> 00:19:11.375
+best on your metric, much as a compiler chooses machine instructions for
+
+292
+00:19:11.375 --> 00:19:15.861
+your code. When you change models, you recompile instead of rewriting by
+
+293
+00:19:15.861 --> 00:19:16.173
+hand.
+
+294
+00:19:16.933 --> 00:19:19.592
+This needs two things before it pays off:
+
+295
+00:19:19.592 --> 00:19:23.614
+a metric you trust, and a few dozen to a few hundred examples.
+
+296
+00:19:23.614 --> 00:19:28.414
+Start with a simple module, measure it, then let the optimizer improve it.
+
+297
+00:19:28.414 --> 00:19:33.149
+Keep the evaluation set separate from the examples the optimizer uses, so
+
+298
+00:19:33.149 --> 00:19:34.575
+improvements are real.
+
+299
+00:19:35.333 --> 00:19:36.442
+Full harnesses.
+
+300
+00:19:37.533 --> 00:19:42.038
+Some frameworks provide a complete general-purpose agent to build on.
+
+301
+00:19:42.038 --> 00:19:46.804
+The ingredients that recur in successful long-running agents, popularized
+
+302
+00:19:46.804 --> 00:19:51.570
+by coding agents and packaged in open harnesses such as Deep Agents, are:
+
+303
+00:19:52.333 --> 00:19:56.685
+a detailed system prompt with guidance and examples for the agent's domain;
+
+304
+00:19:57.433 --> 00:20:01.602
+a planning tool, often a to-do list the agent writes and updates, which
+
+305
+00:20:01.602 --> 00:20:02.659
+keeps it on track;
+
+306
+00:20:03.400 --> 00:20:08.105
+a file system for notes and large intermediate results, used as external
+
+307
+00:20:08.105 --> 00:20:08.562
+memory;
+
+308
+00:20:09.300 --> 00:20:12.478
+sub-agents with their own contexts for delegated work;
+
+309
+00:20:13.233 --> 00:20:17.094
+a sandboxed execution environment for running code and commands.
+
+310
+00:20:17.833 --> 00:20:23.050
+Platforms for software agents organize all actions and observations as an
+
+311
+00:20:23.050 --> 00:20:28.267
+append-only event stream, which makes runs replayable, and run each agent
+
+312
+00:20:28.267 --> 00:20:32.126
+in an isolated container. Chapter 29 returns to these.
+
+313
+00:20:32.866 --> 00:20:36.014
+Successful long-running agents share the same kit:
+
+314
+00:20:36.014 --> 00:20:41.051
+a detailed briefing in the system prompt, a to-do list the agent keeps updating,
+
+315
+00:20:41.051 --> 00:20:45.585
+a file system used as a notebook, helpers with their own fresh contexts,
+
+316
+00:20:45.585 --> 00:20:48.985
+and a sandbox where running code cannot hurt anything.
+
+317
+00:20:48.985 --> 00:20:51.503
+The to-do list keeps the agent on route;
+
+318
+00:20:51.503 --> 00:20:53.581
+the files keep its context small.
+
+319
+00:20:54.333 --> 00:20:58.914
+When building a deep agent, give it planning and file tools first, then
+
+320
+00:20:58.914 --> 00:21:01.947
+add sub-agents only for clearly separable work.
+
+321
+00:21:01.947 --> 00:21:06.658
+Keep the action history as an append-only log of events, which makes runs
+
+322
+00:21:06.658 --> 00:21:11.626
+easy to replay and audit. Always run code in an isolated sandbox with limited
+
+323
+00:21:11.626 --> 00:21:12.594
+network access.
+
+324
+00:21:13.333 --> 00:21:14.400
+Observability.
+
+325
+00:21:15.533 --> 00:21:20.349
+An agent's behaviour emerges from many model calls, tool calls and decisions.
+
+326
+00:21:20.349 --> 00:21:24.852
+Without recording them, failures cannot be explained, regressions cannot
+
+327
+00:21:24.852 --> 00:21:27.480
+be caught, and costs cannot be controlled.
+
+328
+00:21:28.233 --> 00:21:31.620
+Traces. A trace records one run as a tree of spans:
+
+329
+00:21:31.620 --> 00:21:36.334
+the run itself, each model call with its prompt, response, token counts
+
+330
+00:21:36.334 --> 00:21:41.049
+and latency, each tool call with arguments, result and errors, and each
+
+331
+00:21:41.049 --> 00:21:43.905
+sub-agent as a nested subtree (the figure).
+
+332
+00:21:43.905 --> 00:21:48.619
+Open standards define common attribute names for model calls, so traces
+
+333
+00:21:48.619 --> 00:21:52.006
+from different frameworks can go to the same tools.
+
+334
+00:21:52.006 --> 00:21:57.053
+the listing builds a minimal tracer with nested spans, timing, token counts,
+
+335
+00:21:57.053 --> 00:22:02.033
+cost and error status; a production system sends the same data to a tracing
+
+336
+00:22:02.033 --> 00:22:05.752
+service such as Lang Smith or an OpenTelemetry back end.
+
+337
+00:22:06.500 --> 00:22:11.838
+A trace as a tree of spans. Each model and tool call records inputs, outputs,
+
+338
+00:22:11.838 --> 00:22:16.206
+tokens, time and errors; here a tool timed out and was retried.
+
+339
+00:22:16.966 --> 00:22:21.762
+A minimal tracer: nested spans with timing, tokens, cost and errors.
+
+340
+00:22:21.762 --> 00:22:25.712
+Each span records its parent, name, kind and attributes.
+
+341
+00:22:25.712 --> 00:22:30.790
+It is timed, marked ok or error, and appended when it closes, even if an
+
+342
+00:22:30.790 --> 00:22:35.163
+exception was raised. The model and tool stand-ins open spans;
+
+343
+00:22:35.163 --> 00:22:38.831
+the model span also records input and output tokens.
+
+344
+00:22:38.831 --> 00:22:44.050
+One agent run nests two model calls and two tool calls, one of which times
+
+345
+00:22:44.050 --> 00:22:48.423
+out and is retried. Cost comes from token counts times prices.
+
+346
+00:22:48.423 --> 00:22:53.501
+The output lists every span as a JSON line, with the failed call clearly
+
+347
+00:22:53.501 --> 00:22:53.995
+marked.
+
+348
+00:22:54.733 --> 00:22:59.303
+Metrics. Aggregated over many runs, traces give the numbers to watch:
+
+349
+00:22:59.303 --> 00:23:04.006
+success rate, latency (median and tail), tokens and cost per task, tool
+
+350
+00:23:04.006 --> 00:23:08.378
+error rates, number of steps, and how often runs hit their limits.
+
+351
+00:23:08.378 --> 00:23:13.677
+Sudden changes usually mean a changed model, prompt, tool or input distribution.
+
+352
+00:23:14.433 --> 00:23:19.339
+Online evaluation and feedback. Automatic evaluators can score production
+
+353
+00:23:19.339 --> 00:23:24.515
+traces as they arrive: format checks, policy checks, model judges for quality
+
+354
+00:23:24.515 --> 00:23:28.817
+(Chapter 27), and user feedback such as ratings and corrections.
+
+355
+00:23:28.817 --> 00:23:33.723
+Flagged traces become test cases, closing the loop between production and
+
+356
+00:23:33.723 --> 00:23:35.404
+development (Chapter 23).
+
+357
+00:23:36.166 --> 00:23:40.254
+Debugging from traces. Most agent bugs are found by reading traces.
+
+358
+00:23:40.254 --> 00:23:44.097
+A useful routine: find the first step where the run went wrong;
+
+359
+00:23:44.097 --> 00:23:48.490
+check what the model saw at that step (was the needed information in the
+
+360
+00:23:48.490 --> 00:23:52.944
+context?) and what it did (was the action reasonable given what it saw?).
+
+361
+00:23:52.944 --> 00:23:57.398
+The answer says whether to fix the context, the tool, the instructions or
+
+362
+00:23:57.398 --> 00:23:58.801
+the model (chapter 13).
+
+363
+00:23:59.566 --> 00:24:02.088
+A trace is the flight recorder of a run.
+
+364
+00:24:02.088 --> 00:24:06.626
+It is a tree: the run at the top, then every model call with its prompt,
+
+365
+00:24:06.626 --> 00:24:11.101
+answer, tokens and time, every tool call with its arguments and result,
+
+366
+00:24:11.101 --> 00:24:15.829
+and each sub-agent as a branch. Without it, all you can say about a failure
+
+367
+00:24:15.829 --> 00:24:17.657
+is that the answer was wrong.
+
+368
+00:24:18.400 --> 00:24:23.013
+Trace from day one. Tag runs with version, user and task type so you can
+
+369
+00:24:23.013 --> 00:24:27.818
+compare them. Turn interesting production traces into test cases, and watch
+
+370
+00:24:27.818 --> 00:24:32.687
+dashboards of success rate, cost per run, latency and tool errors over time.
+
+371
+00:24:32.687 --> 00:24:37.300
+Use a standard trace format so tools from different vendors can read the
+
+372
+00:24:37.300 --> 00:24:37.941
+same data.
+
+373
+00:24:38.700 --> 00:24:43.244
+To take away. Frameworks abstract models and tools, orchestrate graphs,
+
+374
+00:24:43.244 --> 00:24:46.060
+compile programs or provide whole harnesses;
+
+375
+00:24:46.060 --> 00:24:47.660
+know the loop underneath.
+
+376
+00:24:48.400 --> 00:24:53.731
+Checkpointing gives durable execution, human approval, time travel and conversation
+
+377
+00:24:53.731 --> 00:24:54.181
+memory.
+
+378
+00:24:54.933 --> 00:24:59.029
+Declarative programs with optimizers replace hand-tuned prompts.
+
+379
+00:24:59.766 --> 00:25:04.900
+Long-running harnesses combine detailed prompts, planning, files, sub-agents
+
+380
+00:25:04.900 --> 00:25:05.846
+and sandboxes.
+
+381
+00:25:06.600 --> 00:25:11.764
+Trace every run as a tree of spans; watch success, latency, cost and errors;
+
+382
+00:25:11.764 --> 00:25:13.938
+debug from the first wrong step.
+
+383
+00:25:14.700 --> 00:25:18.988
+Further reading and graded exercises for chapter 20 are in the book.
+
+384
+00:25:19.733 --> 00:25:22.240
+Chapter 21. Making Harnesses Reliable.
+
+385
+00:25:22.240 --> 00:25:26.132
+The model will sometimes be wrong. The harness must not be.
+
+386
+00:25:26.132 --> 00:25:31.080
+A reliable harness turns an occasionally wrong component into software that
+
+387
+00:25:31.080 --> 00:25:36.159
+does not double-charge, does not hang, and does not act beyond its authority.
+
+388
+00:25:36.900 --> 00:25:41.427
+In this chapter you will learn to persist and restore agent state so runs
+
+389
+00:25:41.427 --> 00:25:46.264
+survive crashes; make actions idempotent and safe under retries and concurrent
+
+390
+00:25:46.264 --> 00:25:51.102
+writers; handle unreliable tools with timeouts, backoff, deadlines and circuit
+
+391
+00:25:51.102 --> 00:25:55.877
+breakers; bound an agent's authority with permissions, approvals and budgets;
+
+392
+00:25:55.877 --> 00:26:00.281
+verify that effects really happened, and detect failures in production.
+
+393
+00:26:01.033 --> 00:26:02.334
+Why harnesses fail.
+
+394
+00:26:03.233 --> 00:26:07.461
+Agents inherit every problem of distributed systems, and add one:
+
+395
+00:26:07.461 --> 00:26:12.211
+the component making decisions is non-deterministic and can be persuaded.
+
+396
+00:26:12.211 --> 00:26:16.374
+The failures below come up again and again in production agents.
+
+397
+00:26:16.374 --> 00:26:21.253
+Most are invisible in a demo and appear only under load, over time, or when
+
+398
+00:26:21.253 --> 00:26:22.945
+something upstream breaks.
+
+399
+00:26:23.700 --> 00:26:28.533
+An agent is a distributed system whose decision-maker is unpredictable and
+
+400
+00:26:28.533 --> 00:26:33.302
+can be talked into things. So it inherits every classic problem, crashes,
+
+401
+00:26:33.302 --> 00:26:36.634
+retries, races and partial failures, plus new ones.
+
+402
+00:26:36.634 --> 00:26:41.402
+Demos hide these because they run once, on a good day, with every service
+
+403
+00:26:41.402 --> 00:26:41.598
+up.
+
+404
+00:26:42.333 --> 00:26:46.843
+Test the unhappy paths on purpose: kill the process mid-run, make a tool
+
+405
+00:26:46.843 --> 00:26:50.789
+time out, send a burst of requests, and try a prompt injection.
+
+406
+00:26:50.789 --> 00:26:53.357
+The question each test answers is simple:
+
+407
+00:26:53.357 --> 00:26:57.992
+does the agent recover correctly, without repeating or skipping an action?
+
+408
+00:26:58.733 --> 00:26:59.501
+State.
+
+409
+00:27:00.933 --> 00:27:04.964
+Persist and rehydrate. An agent's progress lives in its state:
+
+410
+00:27:04.964 --> 00:27:09.841
+the conversation, the plan, completed steps, results and pending approvals.
+
+411
+00:27:09.841 --> 00:27:14.653
+If that state lives only in process memory, a crash, deployment or timeout
+
+412
+00:27:14.653 --> 00:27:19.465
+loses it. Save the state after every step to durable storage (chapter 20),
+
+413
+00:27:19.465 --> 00:27:24.211
+and make the run able to rehydrate: reload the state and continue exactly
+
+414
+00:27:24.211 --> 00:27:25.317
+where it stopped.
+
+415
+00:27:26.066 --> 00:27:28.476
+The gap between acting and recording.
+
+416
+00:27:28.476 --> 00:27:33.164
+The dangerous moment is between performing an effect, such as charging a
+
+417
+00:27:33.164 --> 00:27:35.573
+card, and recording that it was done.
+
+418
+00:27:35.573 --> 00:27:39.936
+If the process dies in that gap, a naive resume repeats the effect.
+
+419
+00:27:39.936 --> 00:27:43.453
+This is why state-changing actions must be idempotent.
+
+420
+00:27:44.200 --> 00:27:48.591
+If the agent's progress lives only in memory, a crash erases it, like a
+
+421
+00:27:48.591 --> 00:27:52.239
+climber with no logbook who forgets which pitches are done.
+
+422
+00:27:52.239 --> 00:27:56.754
+Saving after every step fixes that. The dangerous moment is between doing
+
+423
+00:27:56.754 --> 00:27:59.475
+something and writing down that it was done:
+
+424
+00:27:59.475 --> 00:28:02.568
+crash there, and a careless restart does it again.
+
+425
+00:28:03.333 --> 00:28:08.188
+Save state after every step to durable storage and test that a run can reload
+
+426
+00:28:08.188 --> 00:28:10.583
+and continue exactly where it stopped.
+
+427
+00:28:10.583 --> 00:28:15.249
+For any action that changes the world, record the intent before acting and
+
+428
+00:28:15.249 --> 00:28:20.293
+the result after, so a resumed run can tell whether the action already happened.
+
+429
+00:28:21.033 --> 00:28:22.974
+Idempotency and concurrency.
+
+430
+00:28:23.733 --> 00:28:28.286
+An operation is idempotent if doing it twice has the same effect as doing
+
+431
+00:28:28.286 --> 00:28:33.089
+it once. For effects that are not naturally idempotent, attach an idempotency
+
+432
+00:28:33.089 --> 00:28:37.580
+key derived from the step's identity, record completed keys durably, and
+
+433
+00:28:37.580 --> 00:28:40.699
+return the stored result when a key is seen again.
+
+434
+00:28:40.699 --> 00:28:44.005
+The key must identify the step, not just its content:
+
+435
+00:28:44.005 --> 00:28:47.748
+two genuine payments of the same amount are different steps.
+
+436
+00:28:47.748 --> 00:28:52.239
+the listing kills the process after a payment but before its checkpoint,
+
+437
+00:28:52.239 --> 00:28:56.730
+resumes, and shows that the replayed step is not charged again while two
+
+438
+00:28:56.730 --> 00:29:00.036
+separate payments of the same amount both go through.
+
+439
+00:29:00.800 --> 00:29:05.488
+When several workers or agents write the same records, overlapping writers
+
+440
+00:29:05.488 --> 00:29:08.276
+can lose updates or apply them out of order.
+
+441
+00:29:08.276 --> 00:29:13.028
+Remedies are the usual ones: locks or leases for exclusive work, optimistic
+
+442
+00:29:13.028 --> 00:29:17.653
+concurrency with version numbers, single-writer ownership of each record,
+
+443
+00:29:17.653 --> 00:29:19.744
+and ordering by sequence numbers.
+
+444
+00:29:20.500 --> 00:29:26.173
+Idempotency keys, retries with backoff, approval gates, budgets, and checkpoint/resume
+
+445
+00:29:26.173 --> 00:29:30.528
+after a crash. A budget object refuses any charge it cannot cover.
+
+446
+00:29:30.528 --> 00:29:35.278
+Retry repeats only timeouts and connection errors, waiting twice as long
+
+447
+00:29:35.278 --> 00:29:39.170
+each time with random jitter, and gives up at the deadline.
+
+448
+00:29:39.170 --> 00:29:43.987
+The idempotency store remembers completed effects by key, so a retried or
+
+449
+00:29:43.987 --> 00:29:48.341
+replayed step returns the stored result instead of charging again.
+
+450
+00:29:48.341 --> 00:29:51.772
+The payment stand-in fails twice before it succeeds.
+
+451
+00:29:51.772 --> 00:29:55.400
+Payments, deletes and e-mails need a person's approval.
+
+452
+00:29:55.400 --> 00:30:00.019
+The idempotency key is a hash of the whole step, including its own id.
+
+453
+00:30:00.019 --> 00:30:04.769
+The run loads a checkpoint if one exists and saves one after every step,
+
+454
+00:30:04.769 --> 00:30:07.804
+so a crash loses at most the step in progress.
+
+455
+00:30:07.804 --> 00:30:12.290
+The demo crashes after the second payment but before its checkpoint.
+
+456
+00:30:12.290 --> 00:30:17.040
+On resume, that step replays, but the store recognises it, so only three
+
+457
+00:30:17.040 --> 00:30:20.669
+payments are made. A tight budget stops a runaway loop.
+
+458
+00:30:21.433 --> 00:30:24.939
+An idempotent action is like pressing an elevator button:
+
+459
+00:30:24.939 --> 00:30:27.584
+pressing it twice still calls one elevator.
+
+460
+00:30:27.584 --> 00:30:31.952
+Charging a card is not naturally like that, so we attach an idempotency
+
+461
+00:30:31.952 --> 00:30:36.689
+key that names the step, and the system refuses to charge the same key twice.
+
+462
+00:30:36.689 --> 00:30:41.118
+The key names the step, not the amount, because two real payments of the
+
+463
+00:30:41.118 --> 00:30:43.086
+same amount are different steps.
+
+464
+00:30:43.833 --> 00:30:48.700
+Derive keys from the run id and step id, store completed keys durably, and
+
+465
+00:30:48.700 --> 00:30:51.527
+return the saved result when a key repeats.
+
+466
+00:30:51.527 --> 00:30:55.605
+Many payment and messaging services accept such keys directly.
+
+467
+00:30:55.605 --> 00:31:00.537
+When several agents can write the same record, use version numbers or locks
+
+468
+00:31:00.537 --> 00:31:03.694
+so one update cannot silently overwrite another.
+
+469
+00:31:04.433 --> 00:31:05.734
+Unreliable tools.
+
+470
+00:31:06.633 --> 00:31:10.409
+Tools time out, return errors, rate-limit and change behaviour.
+
+471
+00:31:11.166 --> 00:31:14.985
+Timeouts. on every call, so one stuck service cannot stall the run.
+
+472
+00:31:15.733 --> 00:31:18.795
+Retries with exponential backoff and jitter.
+
+473
+00:31:18.795 --> 00:31:23.945
+for transient errors: wait b times 2 to the k times a random factor before
+
+474
+00:31:23.945 --> 00:31:29.025
+attempt k plus 1 , so retrying clients do not hammer a recovering service
+
+475
+00:31:29.025 --> 00:31:34.314
+in lockstep. Retry only operations that are idempotent or protected by keys.
+
+476
+00:31:35.066 --> 00:31:39.606
+Deadlines. for the whole run and for each step, with cancellation that cleans
+
+477
+00:31:39.606 --> 00:31:40.549
+up partial work.
+
+478
+00:31:41.300 --> 00:31:45.793
+Circuit breakers. stop calling a service that keeps failing for a cool-down
+
+479
+00:31:45.793 --> 00:31:50.167
+period, and tell the model the tool is unavailable rather than letting it
+
+480
+00:31:50.167 --> 00:31:51.006
+retry forever.
+
+481
+00:31:51.766 --> 00:31:56.588
+Fallbacks. such as a cached result, a secondary provider or asking the user.
+
+482
+00:31:57.333 --> 00:32:01.747
+The model should see failures clearly (chapter 15), but the harness, not
+
+483
+00:32:01.747 --> 00:32:04.138
+the model, should enforce retry limits.
+
+484
+00:32:04.900 --> 00:32:07.952
+Tools fail the way weather changes on a mountain:
+
+485
+00:32:07.952 --> 00:32:12.561
+often, and without warning. Timeouts stop one stuck call from freezing the
+
+486
+00:32:12.561 --> 00:32:16.984
+run. Backoff with jitter spreads retries out so recovering services are
+
+487
+00:32:16.984 --> 00:32:21.407
+not flooded. A circuit breaker stops calling a tool that keeps failing,
+
+488
+00:32:21.407 --> 00:32:24.334
+and fallbacks offer a cached or simpler answer.
+
+489
+00:32:25.100 --> 00:32:29.695
+Wrap every tool call with a timeout, a limited number of retries for safe
+
+490
+00:32:29.695 --> 00:32:34.164
+operations, and a clear error message for the model, such as 'search is
+
+491
+00:32:34.164 --> 00:32:38.885
+unavailable for five minutes'. Never retry an action that changes the world
+
+492
+00:32:38.885 --> 00:32:41.718
+unless it is protected by an idempotency key.
+
+493
+00:32:42.466 --> 00:32:43.661
+Bounded authority.
+
+494
+00:32:44.666 --> 00:32:48.464
+An agent should be able to do exactly what its task needs, no more.
+
+495
+00:32:49.200 --> 00:32:53.772
+Least privilege.. Give each agent credentials scoped to its task, ideally
+
+496
+00:32:53.772 --> 00:32:58.596
+acting with the permissions of the user it serves rather than a broad service
+
+497
+00:32:58.596 --> 00:33:01.978
+account. Separate read-only from state-changing tools.
+
+498
+00:33:02.733 --> 00:33:07.928
+Approval gates.. Actions that are costly, irreversible or external (payments,
+
+499
+00:33:07.928 --> 00:33:12.718
+deletions, sending messages, deployments) require explicit approval, by
+
+500
+00:33:12.718 --> 00:33:17.913
+a person or by a policy. The gate belongs in the harness, so the model cannot
+
+501
+00:33:17.913 --> 00:33:19.330
+talk its way past it.
+
+502
+00:33:20.066 --> 00:33:24.761
+Approval drift.. Over a long run, an agent may treat an earlier approval
+
+503
+00:33:24.761 --> 00:33:28.935
+as covering later, larger actions. Approvals should be specific:
+
+504
+00:33:28.935 --> 00:33:31.544
+this action, these arguments, this time.
+
+505
+00:33:32.300 --> 00:33:37.143
+Budgets.. Limits on steps, time, tokens and money, enforced by the harness,
+
+506
+00:33:37.143 --> 00:33:41.857
+stop runaway loops. the listing stops a run that would exceed its budget.
+
+507
+00:33:42.600 --> 00:33:47.094
+Give the agent the keys it needs and no others, the way a guide carries
+
+508
+00:33:47.094 --> 00:33:51.905
+only the permits for today's route. Read-only tools are separated from tools
+
+509
+00:33:51.905 --> 00:33:56.526
+that change things. Costly or irreversible actions pass through a gate in
+
+510
+00:33:56.526 --> 00:34:00.008
+the harness, which the model cannot argue its way past.
+
+511
+00:34:00.766 --> 00:34:05.340
+Run each agent with the permissions of the user it serves, scoped to the
+
+512
+00:34:05.340 --> 00:34:10.040
+task. Make approvals specific to one action, with these arguments, at this
+
+513
+00:34:10.040 --> 00:34:14.614
+time, so an approval to send one email does not quietly cover a hundred.
+
+514
+00:34:14.614 --> 00:34:17.726
+Log every privileged action with who approved it.
+
+515
+00:34:18.466 --> 00:34:19.661
+Cost visibility.
+
+516
+00:34:20.666 --> 00:34:25.846
+Agent costs grow with steps, context length and retries, and drift as prompts
+
+517
+00:34:25.846 --> 00:34:30.959
+and tools change. Record cost per run in dollars, not just tokens, including
+
+518
+00:34:30.959 --> 00:34:35.129
+model calls, tool fees and data scanned, and alert on changes.
+
+519
+00:34:35.129 --> 00:34:39.973
+Costs belong in the same dashboards as success and latency (chapter 20).
+
+520
+00:34:40.733 --> 00:34:45.536
+Agent costs creep up quietly: a longer prompt here, an extra retry there,
+
+521
+00:34:45.536 --> 00:34:50.273
+a bigger tool result. Measuring in dollars per run, including tool fees,
+
+522
+00:34:50.273 --> 00:34:53.234
+makes the creep visible before the bill does.
+
+523
+00:34:54.000 --> 00:34:58.644
+Record the cost of every run next to its success and latency, set budgets
+
+524
+00:34:58.644 --> 00:35:03.288
+per run and per user, and alert when the average cost per successful task
+
+525
+00:35:03.288 --> 00:35:04.624
+jumps after a change.
+
+526
+00:35:05.366 --> 00:35:06.625
+Verified delivery.
+
+527
+00:35:07.566 --> 00:35:10.149
+I've sent the email is a claim, not a fact.
+
+528
+00:35:10.149 --> 00:35:14.713
+Agents report success when an action failed silently, when they only drafted
+
+529
+00:35:14.713 --> 00:35:17.596
+it, or when they ran into an error and moved on.
+
+530
+00:35:17.596 --> 00:35:22.100
+The harness should verify effects against the system of record (the message
+
+531
+00:35:22.100 --> 00:35:26.544
+is in the sent folder, the record exists, the tests pass) before reporting
+
+532
+00:35:26.544 --> 00:35:29.668
+success, and record the evidence in the run receipt.
+
+533
+00:35:30.433 --> 00:35:34.817
+When an agent says 'I sent the email', treat it as a claim to check, not
+
+534
+00:35:34.817 --> 00:35:39.201
+a fact. Agents sometimes report success after a silent failure, or after
+
+535
+00:35:39.201 --> 00:35:43.768
+only drafting the message. The harness should look in the system of record,
+
+536
+00:35:43.768 --> 00:35:48.152
+the sent folder, the database or the test results, before telling anyone
+
+537
+00:35:48.152 --> 00:35:48.822
+it is done.
+
+538
+00:35:49.566 --> 00:35:54.547
+Add a verification step after every important action and save the evidence,
+
+539
+00:35:54.547 --> 00:35:58.863
+such as a message id or a passing test log, in the run's receipt.
+
+540
+00:35:58.863 --> 00:36:02.516
+Report the work as done only when that evidence exists.
+
+541
+00:36:03.266 --> 00:36:05.080
+Detecting failures in production.
+
+542
+00:36:05.833 --> 00:36:11.012
+Golden tasks: a fixed set of known tasks run on a schedule, catching regressions
+
+543
+00:36:11.012 --> 00:36:13.278
+from model, prompt or tool changes.
+
+544
+00:36:14.033 --> 00:36:18.688
+Invariant checks: no payment without approval, no step after cancellation,
+
+545
+00:36:18.688 --> 00:36:21.393
+no answer without a supporting tool result.
+
+546
+00:36:22.133 --> 00:36:26.400
+Anomaly alerts on success rate, cost, step count and tool errors.
+
+547
+00:36:27.133 --> 00:36:31.688
+Receipt audits: regularly sample run receipts and check that every claim
+
+548
+00:36:31.688 --> 00:36:34.536
+and every action is supported and authorized.
+
+549
+00:36:35.300 --> 00:36:39.765
+Long-horizon and multi-agent runs compound small failure rates:
+
+550
+00:36:39.765 --> 00:36:44.940
+a 2 percent chance of a silent error per step becomes a 33 percent chance
+
+551
+00:36:44.940 --> 00:36:50.257
+over 20 steps. Checks inside the run, not only at the end, keep errors from
+
+552
+00:36:50.257 --> 00:36:51.108
+propagating.
+
+553
+00:36:51.866 --> 00:36:54.482
+Small error rates compound over long runs.
+
+554
+00:36:54.482 --> 00:36:58.905
+If each step has a two percent chance of a silent mistake, twenty steps
+
+555
+00:36:58.905 --> 00:37:02.581
+give about a one in three chance that something went wrong.
+
+556
+00:37:02.581 --> 00:37:05.882
+So checks belong inside the run, not just at the end.
+
+557
+00:37:06.633 --> 00:37:11.215
+Combine four habits. Run a fixed set of golden tasks on a schedule.
+
+558
+00:37:11.215 --> 00:37:15.046
+Enforce invariants, such as no payment without approval.
+
+559
+00:37:15.046 --> 00:37:18.671
+Alert on unusual success rates, costs or step counts.
+
+560
+00:37:18.671 --> 00:37:23.732
+And regularly sample run receipts by hand to confirm every claim is backed
+
+561
+00:37:23.732 --> 00:37:24.553
+by evidence.
+
+562
+00:37:25.300 --> 00:37:29.513
+To take away. Save state after every step and make runs rehydrate;
+
+563
+00:37:29.513 --> 00:37:33.790
+the gap between acting and recording is where duplicates come from.
+
+564
+00:37:34.533 --> 00:37:37.922
+Make effects idempotent with keys tied to step identity;
+
+565
+00:37:37.922 --> 00:37:39.738
+coordinate concurrent writers.
+
+566
+00:37:40.500 --> 00:37:44.805
+Wrap tools with timeouts, backoff with jitter, deadlines, circuit breakers
+
+567
+00:37:44.805 --> 00:37:45.620
+and fallbacks.
+
+568
+00:37:46.366 --> 00:37:50.889
+Bound authority with least privilege, specific approvals and enforced budgets.
+
+569
+00:37:51.633 --> 00:37:54.255
+Verify effects before claiming success;
+
+570
+00:37:54.255 --> 00:37:59.164
+detect failures with golden tasks, invariants, alerts and receipt audits.
+
+571
+00:37:59.900 --> 00:38:04.380
+Further reading and graded exercises for chapter 21 are in the book.
+
+572
+00:38:05.133 --> 00:38:07.735
+Chapter 22. Serving Agents Efficiently.
+
+573
+00:38:07.735 --> 00:38:10.805
+An agent that costs a dollar a task is a demo.
+
+574
+00:38:10.805 --> 00:38:15.810
+One that costs a cent is a product. Most of the difference comes from where
+
+575
+00:38:15.810 --> 00:38:18.680
+the tokens go and which model handles them.
+
+576
+00:38:19.433 --> 00:38:23.986
+In this chapter you will learn to break down the token cost and latency
+
+577
+00:38:23.986 --> 00:38:28.347
+of an agent run; use prompt caching and cache-aware request routing;
+
+578
+00:38:28.347 --> 00:38:32.451
+route requests across models, with cascades and learned routers;
+
+579
+00:38:32.451 --> 00:38:36.043
+cut latency with parallelism, streaming and speculation;
+
+580
+00:38:36.043 --> 00:38:40.404
+connect agent design choices to the serving machinery of chapter 10.
+
+581
+00:38:41.166 --> 00:38:42.489
+Where the tokens go.
+
+582
+00:38:43.366 --> 00:38:48.583
+An agent run is many model calls, and each resends the growing context.
+
+583
+00:38:48.583 --> 00:38:54.021
+If the system prompt and tool definitions take S tokens and each step adds
+
+584
+00:38:54.021 --> 00:38:58.577
+a tokens, step k sends S plus ka input tokens, so K steps send
+
+585
+00:38:59.333 --> 00:39:04.369
+input tokens in total, growing quadratically with the number of steps, while
+
+586
+00:39:04.369 --> 00:39:09.339
+output tokens grow only linearly. In practice input tokens outnumber output
+
+587
+00:39:09.339 --> 00:39:14.110
+tokens by one or two orders of magnitude, and the time to first token on
+
+588
+00:39:14.110 --> 00:39:17.953
+each step, dominated by prefill, sets much of the latency.
+
+589
+00:39:17.953 --> 00:39:22.724
+Two levers follow: avoid recomputing the context, and use cheaper models
+
+590
+00:39:22.724 --> 00:39:27.429
+where possible. Every step resends the fixed part S, which adds up to K
+
+591
+00:39:27.429 --> 00:39:32.333
+times S. On top of that, step k carries k times a tokens of added context:
+
+592
+00:39:32.333 --> 00:39:34.718
+zero, then a, then two a, and so on.
+
+593
+00:39:34.718 --> 00:39:38.363
+Those add up to K times K minus one, over two, times a.
+
+594
+00:39:38.363 --> 00:39:43.598
+Because of that K squared term, doubling the number of steps roughly quadruples
+
+595
+00:39:43.598 --> 00:39:44.724
+the input tokens.
+
+596
+00:39:45.466 --> 00:39:50.021
+Every step resends the whole conversation so far, like re-reading the entire
+
+597
+00:39:50.021 --> 00:39:54.576
+logbook before each new pitch. That is why input tokens grow with the square
+
+598
+00:39:54.576 --> 00:39:59.011
+of the number of steps while output grows only in a straight line, and why
+
+599
+00:39:59.011 --> 00:40:03.386
+most of the bill and much of the waiting comes from reading, not writing.
+
+600
+00:40:04.133 --> 00:40:07.707
+Look at the input-to-output token ratio in your traces;
+
+601
+00:40:07.707 --> 00:40:10.567
+for agents it is often fifty to one or more.
+
+602
+00:40:10.567 --> 00:40:15.182
+The biggest savings come from caching the repeated prefix, keeping tool
+
+603
+00:40:15.182 --> 00:40:18.106
+outputs short, and cutting unnecessary steps.
+
+604
+00:40:18.866 --> 00:40:19.890
+Prompt caching.
+
+605
+00:40:21.066 --> 00:40:26.521
+Providers and inference engines cache the K V state of prompt prefixes (chapter
+
+606
+00:40:26.521 --> 00:40:29.490
+10) and charge much less for cached tokens.
+
+607
+00:40:29.490 --> 00:40:34.462
+Since each agent step extends the previous context, nearly all of it can
+
+608
+00:40:34.462 --> 00:40:39.572
+be cached if the prefix is stable. the listing computes this for a 30-step
+
+609
+00:40:39.572 --> 00:40:43.576
+run with a 6,000-token prefix and 900 new tokens per step:
+
+610
+00:40:43.576 --> 00:40:48.617
+with cached tokens at a tenth of the price, the input bill falls by about
+
+611
+00:40:48.617 --> 00:40:54.072
+85 percent. The design rules of chapter 14 (stable prefix, append-only history,
+
+612
+00:40:54.072 --> 00:40:58.905
+no early timestamps, no tool reshuffling) are what make this possible.
+
+613
+00:40:59.666 --> 00:41:04.279
+Cache-aware routing. In a cluster with many inference servers, a request
+
+614
+00:41:04.279 --> 00:41:08.058
+reuses a cache only if it reaches the server that holds it.
+
+615
+00:41:08.058 --> 00:41:12.991
+Routers that send requests with a shared prefix to the same server, balancing
+
+616
+00:41:12.991 --> 00:41:16.130
+that against load, raise hit rates substantially.
+
+617
+00:41:16.130 --> 00:41:20.743
+For agents, routing by conversation or session is a simple and effective
+
+618
+00:41:20.743 --> 00:41:21.255
+version.
+
+619
+00:41:21.999 --> 00:41:26.459
+If the first six thousand tokens of every call are identical, the server
+
+620
+00:41:26.459 --> 00:41:30.546
+can keep their computed keys and values and skip recomputing them.
+
+621
+00:41:30.546 --> 00:41:35.501
+But any change near the start, even a timestamp, breaks the match for everything
+
+622
+00:41:35.501 --> 00:41:36.058
+after it.
+
+623
+00:41:36.799 --> 00:41:41.108
+Keep the system prompt and tool list fixed and at the start, append new
+
+624
+00:41:41.108 --> 00:41:45.416
+turns at the end, never edit earlier history, and check your provider's
+
+625
+00:41:45.416 --> 00:41:50.089
+cache-hit statistics. In a cluster, route requests from the same conversation
+
+626
+00:41:50.089 --> 00:41:53.183
+to the same server so the cache is actually reused.
+
+627
+00:41:53.933 --> 00:41:55.319
+Routing across models.
+
+628
+00:41:56.133 --> 00:41:58.848
+Not every step needs the strongest model.
+
+629
+00:41:58.848 --> 00:42:03.750
+Classifying a request, extracting a field or summarizing a tool result can
+
+630
+00:42:03.750 --> 00:42:07.525
+often be done by a small model at a fraction of the cost.
+
+631
+00:42:08.266 --> 00:42:12.152
+Static assignment.. Use different models for different roles:
+
+632
+00:42:12.152 --> 00:42:16.738
+a strong model to plan, small models to execute well-defined steps or to
+
+633
+00:42:16.738 --> 00:42:17.375
+summarize.
+
+634
+00:42:18.133 --> 00:42:22.575
+Cascades.. Try a cheap model first; if its confidence or a check fails,
+
+635
+00:42:22.575 --> 00:42:26.328
+escalate to a stronger one. the listing shows the trade-off:
+
+636
+00:42:26.328 --> 00:42:30.895
+the small model alone is cheap and weak, the large model alone strong and
+
+637
+00:42:30.895 --> 00:42:35.588
+fifteen times costlier, and cascades with different thresholds lie between,
+
+638
+00:42:35.588 --> 00:42:40.092
+recovering most of the large model's accuracy for about half its cost or
+
+639
+00:42:40.092 --> 00:42:40.405
+less.
+
+640
+00:42:41.166 --> 00:42:45.685
+Learned routers.. Train a classifier, often on preference data comparing
+
+641
+00:42:45.685 --> 00:42:49.827
+models, to predict which model a request needs before calling any.
+
+642
+00:42:50.566 --> 00:42:52.980
+Routing is only as good as its signal:
+
+643
+00:42:52.980 --> 00:42:58.062
+model confidence is often poorly calibrated, so checks such as tests, validators
+
+644
+00:42:58.062 --> 00:43:02.001
+and verifiers make better escalation triggers where available.
+
+645
+00:43:02.766 --> 00:43:07.499
+A model cascade's accuracy to cost trade-off, and prefix-cache savings for
+
+646
+00:43:07.499 --> 00:43:10.825
+an agent loop. Each simulated task has a difficulty.
+
+647
+00:43:10.825 --> 00:43:14.791
+The small model costs one unit and reports a noisy confidence;
+
+648
+00:43:14.791 --> 00:43:18.245
+the large model costs fifteen and is right more often.
+
+649
+00:43:18.245 --> 00:43:22.914
+The cascade always tries the small model first and escalates to the large
+
+650
+00:43:22.914 --> 00:43:25.984
+one only when confidence is below the threshold.
+
+651
+00:43:25.984 --> 00:43:30.653
+At a threshold of point seven, the cascade comes within two points of the
+
+652
+00:43:30.653 --> 00:43:34.427
+large model's accuracy at under three quarters of its cost;
+
+653
+00:43:34.427 --> 00:43:37.625
+lower thresholds save more and lose more accuracy.
+
+654
+00:43:37.625 --> 00:43:41.079
+An agent loop resends a growing context at every step.
+
+655
+00:43:41.079 --> 00:43:45.684
+With prefix caching, only the new tokens are billed at full price, which
+
+656
+00:43:45.684 --> 00:43:47.539
+saves most of the input cost.
+
+657
+00:43:48.299 --> 00:43:50.763
+Not every task needs the best climber.
+
+658
+00:43:50.763 --> 00:43:55.366
+Easy steps, like classifying a request or pulling out a date, can go to
+
+659
+00:43:55.366 --> 00:43:58.738
+a small cheap model, and hard steps to a strong one.
+
+660
+00:43:58.738 --> 00:44:03.470
+A cascade tries the cheap model first and escalates when a check fails or
+
+661
+00:44:03.470 --> 00:44:04.897
+its confidence is low.
+
+662
+00:44:05.633 --> 00:44:10.244
+Start with a fixed assignment by role, measure it, then try a cascade with
+
+663
+00:44:10.244 --> 00:44:14.917
+a confidence threshold. Tune the threshold on a test set, plotting accuracy
+
+664
+00:44:14.917 --> 00:44:17.160
+against cost to find the sweet spot.
+
+665
+00:44:17.160 --> 00:44:21.334
+Re-check after every model update, because the right split changes.
+
+666
+00:44:22.099 --> 00:44:23.230
+Cutting latency.
+
+667
+00:44:24.299 --> 00:44:28.991
+Parallel tool calls.. Independent calls, such as several searches, run at
+
+668
+00:44:28.991 --> 00:44:29.313
+once.
+
+669
+00:44:30.066 --> 00:44:34.896
+Parallel sub-agents.. Breadth-first work is split across agents (chapter
+
+670
+00:44:34.896 --> 00:44:35.165
+19).
+
+671
+00:44:35.899 --> 00:44:39.633
+Streaming.. Show progress and partial answers as they are generated.
+
+672
+00:44:40.366 --> 00:44:45.117
+Speculative execution.. Start likely next tool calls, such as fetching the
+
+673
+00:44:45.117 --> 00:44:48.391
+top search results, before the model asks for them;
+
+674
+00:44:48.391 --> 00:44:52.949
+discard them if unused. Speculative decoding (chapter 10) does the same
+
+675
+00:44:52.949 --> 00:44:54.233
+within a model call.
+
+676
+00:44:54.966 --> 00:44:59.986
+Fewer, larger steps.. Acting in code (chapter 18) or batching several tool
+
+677
+00:44:59.986 --> 00:45:03.649
+calls into one step reduces the number of round trips.
+
+678
+00:45:04.399 --> 00:45:09.060
+Latency comes from waiting in line: waiting for each model call, each tool
+
+679
+00:45:09.060 --> 00:45:12.335
+call, each round trip. The fixes all remove waiting:
+
+680
+00:45:12.335 --> 00:45:16.995
+do independent things at the same time, show progress while working, start
+
+681
+00:45:16.995 --> 00:45:21.466
+likely next steps early, and do more per step so there are fewer steps.
+
+682
+00:45:22.199 --> 00:45:27.086
+Let the model request several tool calls in one step and run them in parallel,
+
+683
+00:45:27.086 --> 00:45:31.848
+stream partial results to the user, and measure time to first useful output,
+
+684
+00:45:31.848 --> 00:45:33.101
+not just total time.
+
+685
+00:45:33.866 --> 00:45:34.975
+Serving at scale.
+
+686
+00:45:36.066 --> 00:45:38.577
+Agent traffic differs from chat traffic:
+
+687
+00:45:38.577 --> 00:45:42.280
+long, mostly shared contexts; many short calls in sequence;
+
+688
+00:45:42.280 --> 00:45:44.666
+bursts when parallel sub-agents start;
+
+689
+00:45:44.666 --> 00:45:48.369
+and tight coupling between latency and the number of steps.
+
+690
+00:45:48.369 --> 00:45:52.073
+The serving techniques of chapter 10 matter more, not less:
+
+691
+00:45:52.073 --> 00:45:56.906
+paged caches and prefix sharing for long shared contexts, continuous batching
+
+692
+00:45:56.906 --> 00:46:01.363
+for many concurrent short calls, disaggregated prefill for prefix-heavy
+
+693
+00:46:01.363 --> 00:46:04.878
+loads, and load balancing that respects cache placement.
+
+694
+00:46:04.878 --> 00:46:09.335
+Rate limits from providers need queues and backpressure in the harness.
+
+695
+00:46:09.335 --> 00:46:13.415
+Budgets per user and per run (chapter 21) keep costs predictable.
+
+696
+00:46:14.166 --> 00:46:16.699
+Agent traffic looks different from chat:
+
+697
+00:46:16.699 --> 00:46:21.322
+long shared prefixes, many short calls one after another, and bursts when
+
+698
+00:46:21.322 --> 00:46:26.261
+sub-agents launch together. The serving tricks from chapter ten, paged caches,
+
+699
+00:46:26.261 --> 00:46:30.187
+prefix sharing and continuous batching, matter even more here.
+
+700
+00:46:30.933 --> 00:46:35.322
+Put queues and backpressure in front of rate-limited providers, give each
+
+701
+00:46:35.322 --> 00:46:39.590
+user and run a budget, and use load balancing that keeps a conversation
+
+702
+00:46:39.590 --> 00:46:41.514
+on the server holding its cache.
+
+703
+00:46:42.266 --> 00:46:43.503
+Cost-aware design.
+
+704
+00:46:44.466 --> 00:46:47.367
+Cost should be designed for, not discovered.
+
+705
+00:46:47.367 --> 00:46:52.181
+Report cost per successful task alongside accuracy (chapter 13), and plot
+
+706
+00:46:52.181 --> 00:46:54.819
+designs on an accuracy to cost frontier.
+
+707
+00:46:54.819 --> 00:46:57.390
+Prefer designs that reach the frontier:
+
+708
+00:46:57.390 --> 00:47:02.204
+a workflow instead of an agent where steps are known, a small model where
+
+709
+00:47:02.204 --> 00:47:06.886
+it suffices, cached prefixes, compact tool outputs, and limits on steps
+
+710
+00:47:06.886 --> 00:47:07.677
+and retries.
+
+711
+00:47:08.433 --> 00:47:12.686
+Cost is a design choice made early, not a surprise found later.
+
+712
+00:47:12.686 --> 00:47:15.792
+The right comparison is accuracy against cost:
+
+713
+00:47:15.792 --> 00:47:20.721
+a design is worth it only if no cheaper design reaches the same accuracy.
+
+714
+00:47:21.466 --> 00:47:26.269
+Report cost per successful task next to accuracy for every design you try.
+
+715
+00:47:26.269 --> 00:47:30.877
+Prefer a fixed workflow when the steps are known, a small model when it
+
+716
+00:47:30.877 --> 00:47:35.615
+is good enough, cached prefixes, compact tool outputs, and hard limits on
+
+717
+00:47:35.615 --> 00:47:36.783
+steps and retries.
+
+718
+00:47:37.533 --> 00:47:42.718
+To take away. Input tokens dominate agent cost and grow quadratically with
+
+719
+00:47:42.718 --> 00:47:45.661
+steps; prefill dominates per-step latency.
+
+720
+00:47:46.399 --> 00:47:50.637
+Stable prefixes plus prompt caching remove most of the input cost;
+
+721
+00:47:50.637 --> 00:47:52.949
+cache-aware routing keeps hits high.
+
+722
+00:47:53.699 --> 00:47:58.384
+Route steps to the cheapest adequate model with static roles, cascades or
+
+723
+00:47:58.384 --> 00:48:01.465
+learned routers, escalating on reliable signals.
+
+724
+00:48:02.199 --> 00:48:06.551
+Parallelism, streaming, speculation and fewer round trips cut latency.
+
+725
+00:48:07.299 --> 00:48:12.142
+Report cost per successful task and design for the accuracy to cost frontier.
+
+726
+00:48:12.899 --> 00:48:17.529
+Further reading and graded exercises for chapter 22 are in the book.

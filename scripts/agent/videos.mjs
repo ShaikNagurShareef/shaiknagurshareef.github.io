@@ -8,6 +8,10 @@
  * A chapter that is only on YouTube plays from YouTube on the page until the script hosts it; it is
  * listed for review so the recording gets added with captions and review questions.
  *
+ * A series without a YouTube playlist yet (kind "series", e.g. one lecture per part of a book) is matched
+ * against the channel's uploads: an upload belongs to it if its title names the series, the number
+ * ("Part II", "Chapter 4") and that video's title. Give the series a `youtube` URL once a playlist exists.
+ *
  * Other playlists: videos merged by id. New uploads on the channel that no listed playlist or lecture
  * covers are reported for review.
  */
@@ -16,6 +20,7 @@ import { readJson, writeJson, http, today } from "./lib.mjs";
 
 const FILE = "content/videos.json";
 const feed = (q) => `https://www.youtube.com/feeds/videos.xml?${q}`;
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8, IX: 9, X: 10 };
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
 async function entries(q) {
@@ -26,8 +31,9 @@ async function entries(q) {
     .map((m) => {
       const raw = decode(m[2]).trim();
       const ch = raw.match(/\bCh(?:apter)?\s*0*(\d+)\b/i);
+      const part = raw.match(/\bPart\s+([IVX]+|\d+)\b/i);
       const rest = raw.match(/^Chapter\s*0*\d+[\s:._-]+(.*)$/i)?.[1];
-      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, title: (rest ?? raw).replace(/_/g, " ").trim(), raw, date: m[3].slice(0, 10) };
+      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, part: part ? ROMAN[part[1].toUpperCase()] ?? Number(part[1]) : undefined, title: (rest ?? raw).replace(/_/g, " ").trim(), raw, date: m[3].slice(0, 10) };
     });
 }
 
@@ -102,6 +108,45 @@ export async function run(ctx) {
     if (!existsSync(thumb) && !dryRun) {
       const jpg = thumb.replace(/\.webp$/, ".jpg");
       if (await saveThumb(vids[0].id, jpg)) { p.thumbnail = "/" + jpg; dirty = true; }
+    }
+  }
+
+  // Series without a playlist: matched against the channel's uploads.
+  for (const p of data.items.filter((i) => i.kind === "series" && i.slug)) {
+    const isPart = p.unit === "Part";
+    const name = norm(p.title.split(" — ")[0]);
+    // Titles of planned videos: slide decks, recorded videos, or the parts of the book the series follows.
+    const parts = p.book ? (readJson("data/books.json", []).find((b) => b.id === p.book)?.parts ?? []) : [];
+    const titleOf = (n) => p.slides?.find((d) => d.chapter === n)?.title ?? p.videos?.find((x) => x.chapter === n)?.title ?? (isPart ? parts[n - 1]?.split(":")[0] : undefined);
+    const label = (n) => (isPart ? `part ${Object.keys(ROMAN)[n - 1] ?? n}` : `chapter ${n}`);
+    p.videos ??= [];
+    const added = [];
+    for (const v of channel) {
+      const n = isPart ? v.part : v.chapter;
+      if (!n || !norm(v.raw).includes(name) || !titleOf(n) || !norm(v.raw).includes(norm(titleOf(n)))) continue;
+      listed.add(v.id);
+      const have = p.videos.find((x) => x.id === v.id || x.chapter === n);
+      if (have) {
+        if (!have.id) { have.id = v.id; dirty = true; changes.push(`"${p.title}": ${label(n)} linked to YouTube (${v.id})`); }
+        continue;
+      }
+      const entry = { chapter: n, id: v.id, title: titleOf(n), date: v.date };
+      const own = `img/videos/${p.slug}/${isPart ? `part${n}` : `ch${String(n).padStart(2, "0")}`}.webp`;
+      if (!dryRun) {
+        const thumb = existsSync(own) ? own : `img/videos/${p.slug}/yt-${v.id}.jpg`;
+        if (existsSync(own) || (await saveThumb(v.id, thumb))) entry.thumbnail = "/" + thumb;
+      }
+      p.videos.push(entry);
+      added.push(entry);
+    }
+    p.videos.sort((a, b) => (a.chapter ?? 999) - (b.chapter ?? 999));
+    if (added.length) {
+      changes.push(`"${p.title}": ${added.length} new on YouTube (${added.map((v) => `${label(v.chapter)}: ${v.title}`).join("; ")})`);
+      p.updated = today();
+      dirty = true;
+    }
+    for (const x of p.videos.filter((v) => v.chapter && !v.video)) {
+      review.push(`"${p.title}" ${label(x.chapter)} (${x.title}) plays from YouTube only. To host it with captions and slides, put the recording in the series folder and run scripts/videos/add_lectures.py --series ${p.slug} on the Mac.`);
     }
   }
 

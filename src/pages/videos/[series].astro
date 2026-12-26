@@ -1,16 +1,19 @@
 ---
 /**
  * A lecture series' own page (content/videos.json items with a `slug`): one player for the series,
- * with the chapter list beside it, captions, the end-of-chapter review questions that pause the video,
- * "up next" between chapters, and each chapter's slides. Chapters are filled by
- * scripts/videos/add_lectures.py (self-hosted copy on a Hugging Face dataset, captions served from
- * /data/videos/<slug>/); a chapter that is only on YouTube so far plays from YouTube in the same frame.
+ * with its videos listed beside it (one per chapter, or one per part of a book, with their sections),
+ * captions, the end-of-chapter review questions that pause the video, "up next" between videos, and
+ * each video's slides. Videos are filled by scripts/videos/add_lectures.py (self-hosted copy on a
+ * Hugging Face dataset, captions served from /data/videos/<slug>/); a video that is only on YouTube so
+ * far plays from YouTube in the same frame. A series may follow an outside textbook or one of the
+ * books on this site (`book`).
  */
 import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import Section from "../../components/Section.astro";
 import Icon from "../../components/Icon.astro";
 import { getEntry } from "astro:content";
+import { personNames, joinNames } from "../../lib/bibtex";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,6 +22,15 @@ export async function getStaticPaths() {
   return v.items.filter((s) => s.slug).map((s) => ({ params: { series: s.slug }, props: { s } }));
 }
 const { s } = Astro.props;
+// One video per chapter (Chapter 1, 2, ...) or per part of a book (Part I, II, ...).
+const unit = s.unit ?? "Chapter";
+const units = unit === "Part" ? "parts" : "chapters";
+const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const num = (n?: number) => (unit === "Part" ? ROMAN[n ?? 0] || String(n) : String(n));
+const label = (n?: number) => `${unit} ${num(n)}`;
+const fileKey = (n?: number) => (unit === "Part" ? `part${n}` : `ch${String(n).padStart(2, "0")}`);
+const bk = s.book ? (await getEntry("books", s.book))?.data : undefined;
+const bookAuthors = bk ? joinNames(personNames(bk.authors)) : "";
 const lectures = (s.videos ?? []).filter((v) => v.video || v.id).sort((a, b) => (a.chapter ?? 0) - (b.chapter ?? 0));
 const decks = s.slides ?? [];
 const deckFor = (n?: number) => decks.find((d) => d.chapter === n);
@@ -29,31 +41,32 @@ const tb = s.textbook;
 const site = Astro.site!.toString().replace(/\/$/, "");
 const page = `${site}/videos/${s.slug}/`;
 const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const localThumb = (n?: number) => { const f = `/img/videos/${s.slug}/ch${String(n).padStart(2, "0")}.webp`; return n && existsSync(join(process.cwd(), f)) ? f : null; };
+const localThumb = (n?: number) => { const f = `/img/videos/${s.slug}/${fileKey(n)}.webp`; return n && existsSync(join(process.cwd(), f)) ? f : null; };
 const thumbOf = (v: (typeof lectures)[number]) => localThumb(v.chapter) ?? v.thumbnail ?? ytThumb(v.id!);
-// Progress: chapters on YouTube and chapters in this page's player, out of the planned total.
+// Progress: videos on YouTube and videos in this page's player, out of the planned total.
 const total = Math.max(s.total ?? 0, lectures.length);
 const onYouTube = (s.videos ?? []).filter((v) => v.id).length;
 const of = (n: number) => (s.total && n < total ? `${n} of ${total}` : String(n));
-// The full chapter list: recorded chapters, then the planned ones (titles from the slide decks).
+// The full list: recorded videos, then the planned ones (titles from the slide decks, or the book's parts).
 const upcoming = s.total
   ? Array.from({ length: total }, (_, k) => k + 1).filter((n) => !lectures.some((v) => v.chapter === n))
-      .map((n) => ({ n, title: deckFor(n)?.title ?? `Chapter ${n}`, thumb: localThumb(n), slides: deckFor(n)?.pdf }))
+      .map((n) => ({ n, title: deckFor(n)?.title ?? bk?.parts[n - 1]?.split(":")[0] ?? label(n), thumb: localThumb(n), slides: deckFor(n)?.pdf }))
   : [];
 
 // Client data: what the player needs per chapter.
+const hasReview = lectures.some((v) => v.review);
 const client = lectures.map((v) => ({
-  n: v.chapter, title: v.title, video: v.video ?? null, captions: v.captions ?? null, poster: v.video ? thumbOf(v) : null,
+  n: v.chapter, label: label(v.chapter), title: v.title, video: v.video ?? null, captions: v.captions ?? null, poster: v.video ? thumbOf(v) : null,
   yt: v.id ?? null, review: v.review ?? null, slides: deckFor(v.chapter)?.pdf ?? null, summary: v.summary ?? null,
 }));
-const book = tb && { "@type": "Book", name: tb.title, author: tb.authors.split(" and ").map((n) => ({ "@type": "Person", name: n })), publisher: { "@type": "Organization", name: tb.publisher }, datePublished: String(tb.year), sameAs: [`https://doi.org/${tb.doi}`, tb.url] };
+const book = bk ? { "@type": "Book", name: `${bk.title}: ${bk.subtitle}`, author: personNames(bk.authors).map((n) => ({ "@type": "Person", name: n })), publisher: { "@type": "Organization", name: bk.publisher }, datePublished: bk.date, sameAs: [`https://doi.org/${bk.doi}`, bk.url] } : tb && { "@type": "Book", name: tb.title, author: tb.authors.split(" and ").map((n) => ({ "@type": "Person", name: n })), publisher: { "@type": "Organization", name: tb.publisher }, datePublished: String(tb.year), sameAs: [`https://doi.org/${tb.doi}`, tb.url] };
 const jsonLd = [{
   "@context": "https://schema.org", "@type": "ItemList", name, url: page,
   itemListElement: lectures.map((v, i) => ({
     "@type": "ListItem", position: i + 1, url: `${page}?ch=${v.chapter}#lectures-h`,
     item: {
-      "@type": "VideoObject", name: `${name}, Chapter ${v.chapter}: ${v.title}`,
-      description: `Chapter ${v.chapter} of ${name}, a lecture series by Nagur Shareef Shaik${tb ? ` following ${tb.authors}, ${tb.title}` : ""}.`,
+      "@type": "VideoObject", name: `${name}, ${label(v.chapter)}: ${v.title}`,
+      description: `${label(v.chapter)} of ${name}, a lecture series by Nagur Shareef Shaik${bk ? ` on the book ${bk.title} by ${bookAuthors}` : tb ? ` following ${tb.authors}, ${tb.title}` : ""}.`,
       thumbnailUrl: /^https?:/.test(thumbOf(v)) ? thumbOf(v) : `${site}${thumbOf(v)}`, uploadDate: v.date,
       ...(v.duration ? { duration: `PT${Math.floor(v.duration / 60)}M${Math.round(v.duration % 60)}S` } : {}),
       ...(v.video ? { contentUrl: v.video } : {}), embedUrl: `${page}?ch=${v.chapter}#lectures-h`,
@@ -65,27 +78,34 @@ const jsonLd = [{
   })),
 }];
 const first = lectures[0];
+const following = bk ? ` on the book ${bk.title} by ${bookAuthors} (${bk.publisher}, ${bk.date.slice(0, 4)})` : tb ? ` following ${tb.authors}, ${tb.title} (${tb.publisher}, ${tb.year})` : "";
+const lead = bk
+  ? `A lecture series, one narrated lecture per part of ${bk.title}, by ${bookAuthors}.`
+  : `A lecture series, one narrated lecture per chapter${tb ? ` of ${tb.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${tb.title}` : ""}.`;
+const features = ["captions", ...(hasReview ? ["review questions"] : [])].join(" and ");
 ---
-<Base title={name} description={`${name}: ${of(lectures.length)} narrated lectures${tb ? ` following ${tb.authors}, ${tb.title} (${tb.publisher}, ${tb.year})` : ""}, with captions, review questions and slides.`} jsonLd={jsonLd}>
-  <PageHeader title={name} lead={`A lecture series, one narrated lecture per chapter${tb ? ` of ${tb.authors.replace("Christopher M.", "C. M.").replace("Hugh", "H.")}, ${tb.title}` : ""}.`}>
+<Base title={name} description={`${name}: ${of(lectures.length)} narrated lectures${following}, with ${features}${decks.length ? " and slides" : ""}.`} jsonLd={jsonLd}>
+  <PageHeader title={name} lead={lead}>
     <a href="#lectures-h" class="btn btn-primary"><Icon name="play" size={15} />Watch the lectures</a>
     {decks.length > 0 && <a href="#slides-h" class="btn"><Icon name="presentation" size={15} />Slides</a>}
     {s.youtube && <a href={s.youtube} target="_blank" rel="noopener" class="btn"><Icon brand="youtube" size={15} />YouTube playlist<span class="text-muted tabular">· {of(onYouTube)}</span></a>}
+    {bk && <a href={`/publications/${s.book}/`} class="btn"><Icon name="book-open" size={15} />The book</a>}
     <a href="/#videos-h" class="btn">All videos</a>
     <Fragment slot="meta">
       <p class="mt-4 text-sm text-muted">
-        Nagur Shareef Shaik · {of(lectures.length)} chapters{minutes ? ` · ${minutes} minutes` : ""}
+        Nagur Shareef Shaik · {of(lectures.length)} {units}{minutes ? ` · ${minutes} minutes` : ""}
+        {bk && <> · Book: <a href={`/publications/${s.book}/`} class="link-quiet">{bookAuthors}, <i>{bk.title}</i>, {bk.publisher}, {bk.date.slice(0, 4)}</a></>}
         {tb && <> · Textbook: <a href={`https://doi.org/${tb.doi}`} target="_blank" rel="noopener" class="link-quiet">{tb.authors}, <i>{tb.title}</i>, {tb.publisher}, {tb.year}</a></>}
       </p>
     </Fragment>
   </PageHeader>
 
   {first && (
-    <Section id="lectures-h" title="Lectures" icon="play" description={`${of(lectures.length)} chapters · ${of(onYouTube)} on YouTube · captions and review questions`} stacked>
-      <div class="series" data-series>
+    <Section id="lectures-h" title="Lectures" icon="play" description={[`${of(lectures.length)} ${units}`, onYouTube ? `${of(onYouTube)} on YouTube` : "", features].filter(Boolean).join(" · ")} stacked>
+      <div class="series" data-series data-unit={unit}>
         <div class="min-w-0">
           <div class="series-video">
-            <video data-video controls playsinline preload="metadata" poster={first.thumbnail} hidden={!first.video} aria-label={`${name}: Chapter ${first.chapter}`}>
+            <video data-video controls playsinline preload="metadata" poster={first.thumbnail} hidden={!first.video} aria-label={`${name}: ${label(first.chapter)}`}>
               {first.video && <source src={first.video} type="video/mp4" />}
               {first.captions && <track kind="captions" src={first.captions} srclang="en" label="English" default />}
             </video>
@@ -102,31 +122,31 @@ const first = lectures[0];
           </div>
           <div class="mt-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <div class="min-w-0">
-              <p class="text-xs font-semibold uppercase tracking-[0.08em] text-muted" data-now-n>Chapter {first.chapter}</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.08em] text-muted" data-now-n>{label(first.chapter)}</p>
               <h3 class="mt-1 text-lg font-semibold text-ink" data-now-title>{first.title}</h3>
             </div>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-2">
               <a data-now-slides href={deckFor(first.chapter)?.pdf} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5" hidden={!deckFor(first.chapter)}><Icon name="presentation" size={15} />Slides (PDF)</a>
               <a data-now-yt href={first.id ? `https://youtu.be/${first.id}` : undefined} target="_blank" rel="noopener" class="link-quiet inline-flex items-center gap-1.5" hidden={!first.id}><Icon brand="youtube" size={15} />Watch on YouTube</a>
-              <label class="inline-flex items-center gap-2"><input type="checkbox" data-q-toggle checked /> Pause at review questions</label>
+              <label class="inline-flex items-center gap-2" hidden={!hasReview}><input type="checkbox" data-q-toggle checked /> Pause at review questions</label>
             </div>
           </div>
           <p class="mt-3 max-w-[72ch] leading-relaxed text-ink-2" data-now-summary hidden={!first.summary}>{first.summary}</p>
         </div>
-        <nav class="series-list" aria-label="Chapters">
+        <nav class="series-list" aria-label={unit === "Part" ? "Parts" : "Chapters"}>
           <ol>
             {lectures.map((v, i) => (
               <li>
                 <a href={`?ch=${v.chapter}#lectures-h`} data-ch={i} class="series-ch" aria-current={i === 0 ? "true" : "false"}>
                   <img src={thumbOf(v)} alt="" width="96" height="54" loading="lazy" decoding="async" />
                   <span class="min-w-0">
-                    <span class="block text-xs text-muted">Chapter {v.chapter}</span>
+                    <span class="block text-xs text-muted">{label(v.chapter)}</span>
                     <span class="block leading-snug">{v.title}</span>
                   </span>
                   <span class="mono text-xs text-muted tabular">{v.duration ? clock(v.duration) : ""}</span>
                 </a>
                 {(v.sections?.length || v.review) && (
-                  <ol class="series-subs" aria-label={`Sections of chapter ${v.chapter}`}>
+                  <ol class="series-subs" aria-label={`Sections of ${label(v.chapter).toLowerCase()}`}>
                     {(v.sections?.length ? v.sections : [{ t: v.review!.start, title: "Review questions" }]).map((x) => (
                       <li>
                         <a href={`?ch=${v.chapter}&t=${Math.floor(x.t)}#lectures-h`} data-ch={i} data-t={x.t} class="series-sub">
@@ -142,14 +162,14 @@ const first = lectures[0];
               <li class="series-ch is-upcoming" aria-disabled="true">
                 {u.thumb ? <img src={u.thumb} alt="" width="96" height="54" loading="lazy" decoding="async" /> : <span class="series-ph" aria-hidden="true"></span>}
                 <span class="min-w-0">
-                  <span class="block text-xs text-muted">Chapter {u.n}</span>
+                  <span class="block text-xs text-muted">{label(u.n)}</span>
                   <span class="block leading-snug">{u.title}</span>
                 </span>
                 <span class="text-xs text-muted">{u.slides ? <a href={u.slides} target="_blank" rel="noopener" class="link-quiet">Slides</a> : "Soon"}</span>
               </li>
             ))}
           </ol>
-          {upcoming.length > 0 && <p class="series-foot">{upcoming.length} more {upcoming.length === 1 ? "chapter" : "chapters"} to come</p>}
+          {upcoming.length > 0 && <p class="series-foot">{upcoming.length} more {upcoming.length === 1 ? unit.toLowerCase() : units} to come</p>}
         </nav>
       </div>
       <script type="application/json" data-series-json set:html={JSON.stringify(client)} />
@@ -157,16 +177,30 @@ const first = lectures[0];
   )}
 
   {decks.length > 0 && (
-    <Section id="slides-h" title="Slides" icon="presentation" description={`${decks.length} chapter decks, ${decks.reduce((a, d) => a + d.slides, 0)} slides.`}>
+    <Section id="slides-h" title="Slides" icon="presentation" description={`${decks.length} ${unit.toLowerCase()} decks, ${decks.reduce((a, d) => a + d.slides, 0)} slides.`}>
       <ol class="rows -mt-3">
         {decks.map((d) => (
           <li class="slide-row py-3">
-            <span class="mono text-sm text-muted tabular">{String(d.chapter).padStart(2, "0")}</span>
+            <span class="mono text-sm text-muted tabular">{unit === "Part" ? num(d.chapter) : String(d.chapter).padStart(2, "0")}</span>
             <a href={d.pdf} target="_blank" rel="noopener" class="link-plain min-w-0 font-medium text-ink">{d.title}</a>
             <span class="text-sm text-muted tabular">{d.slides ? `${d.slides} slides · ` : ""}PDF</span>
           </li>
         ))}
       </ol>
+    </Section>
+  )}
+
+  {bk && (
+    <Section id="book-h" title="The book" icon="book-open">
+      <p class="max-w-[66ch] text-[1.0625rem] leading-relaxed text-ink-2">
+        {bookAuthors}. <i>{bk.title}: {bk.subtitle}</i>. {bk.edition}, {bk.publisher}, {bk.date.slice(0, 4)}.{" "}
+        <a href={`https://doi.org/${bk.doi}`} target="_blank" rel="noopener" class="link-quiet">doi:{bk.doi}</a>
+      </p>
+      <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-2">
+        <a href={`/publications/${s.book}/`} class="link-more">The book's page<Icon name="arrow-right" size={14} /></a>
+        {bk.pdf && <a href={bk.pdf} target="_blank" rel="noopener" class="link-more">Read the book (PDF)<Icon name="arrow-up-right" size={14} /></a>}
+      </p>
+      <p class="mt-3 max-w-[66ch] text-sm text-muted">Each lecture covers one part of the book, chapter by chapter. Further reading and exercises are in the book. Narration uses a synthetic voice.</p>
     </Section>
   )}
 
@@ -223,7 +257,7 @@ const first = lectures[0];
 </style>
 
 <script>
-  type Ch = { n: number; title: string; summary: string | null; video: string | null; captions: string | null; poster: string | null; yt: string | null; review: { t: number; start: number; questions: string[] } | null; slides: string | null };
+  type Ch = { n: number; label: string; title: string; summary: string | null; video: string | null; captions: string | null; poster: string | null; yt: string | null; review: { t: number; start: number; questions: string[] } | null; slides: string | null };
   const root = document.querySelector<HTMLElement>("[data-series]");
   if (root) {
     const chapters: Ch[] = JSON.parse(document.querySelector("[data-series-json]")?.textContent || "[]");
@@ -234,6 +268,7 @@ const first = lectures[0];
     const primary = $<HTMLButtonElement>("[data-panel-primary]"), secondary = $<HTMLButtonElement>("[data-panel-secondary]");
     const nowN = $("[data-now-n]"), nowTitle = $("[data-now-title]"), nowSlides = $<HTMLAnchorElement>("[data-now-slides]"), nowYt = $<HTMLAnchorElement>("[data-now-yt]");
     const toggle = $<HTMLInputElement>("[data-q-toggle]");
+    const unit = (root.dataset.unit || "Chapter").toLowerCase();
     const nowSummary = $("[data-now-summary]");
     const subsOf = (i: number) => [...(links[i]?.parentElement?.querySelectorAll<HTMLAnchorElement>(".series-sub") ?? [])];
     const links = [...root.querySelectorAll<HTMLAnchorElement>("a.series-ch")];
@@ -259,7 +294,7 @@ const first = lectures[0];
       links.forEach((a, k) => a.setAttribute("aria-current", String(k === i)));
       const list = links[i].closest("ol")!;
       list.scrollTop = links[i].offsetTop - list.offsetTop - 8;
-      nowN.textContent = `Chapter ${c.n}`; nowTitle.textContent = c.title;
+      nowN.textContent = c.label; nowTitle.textContent = c.title;
       nowSummary.hidden = !c.summary; nowSummary.textContent = c.summary ?? "";
       nowSlides.hidden = !c.slides; if (c.slides) nowSlides.href = c.slides;
       nowYt.hidden = !c.yt; if (c.yt) nowYt.href = `https://youtu.be/${c.yt}${t ? `?t=${Math.floor(t)}` : ""}`;
@@ -270,7 +305,7 @@ const first = lectures[0];
         video.querySelectorAll("source, track").forEach((e) => e.remove());
         video.append(Object.assign(document.createElement("source"), { src: c.video, type: "video/mp4" }));
         if (c.captions) video.append(Object.assign(document.createElement("track"), { kind: "captions", src: c.captions, srclang: "en", label: "English", default: true }));
-        video.setAttribute("aria-label", `Chapter ${c.n}: ${c.title}`);
+        video.setAttribute("aria-label", `${c.label}: ${c.title}`);
         video.load();
         const start = () => { if (t) video.currentTime = t; if (play) void video.play().catch(() => {}); };
         if (video.readyState >= 1) start(); else video.addEventListener("loadedmetadata", start, { once: true });
@@ -303,7 +338,7 @@ const first = lectures[0];
         paused = true;
         video.pause();
         show({ label: "Review questions", questions: r.questions, primary: "Continue", onPrimary: () => { hide(); void video.play().catch(() => {}); },
-          ...(chapters[cur + 1] ? { secondary: "Next chapter", onSecondary: () => go(cur + 1) } : {}) });
+          ...(chapters[cur + 1] ? { secondary: `Next ${unit}`, onSecondary: () => go(cur + 1) } : {}) });
       }
       last = t;
     });
@@ -311,7 +346,7 @@ const first = lectures[0];
     video.addEventListener("ended", () => {
       const next = chapters[cur + 1];
       if (!next) return;
-      show({ label: "Up next", title: `Chapter ${next.n}: ${next.title}`, primary: "Play", onPrimary: () => go(cur + 1), secondary: "Replay", onSecondary: () => go(cur) });
+      show({ label: "Up next", title: `${next.label}: ${next.title}`, primary: "Play", onPrimary: () => go(cur + 1), secondary: "Replay", onSecondary: () => go(cur) });
     });
 
     // Deep link: ?ch=<chapter>&t=<seconds>.

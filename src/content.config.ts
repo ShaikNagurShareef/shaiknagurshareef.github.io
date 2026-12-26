@@ -168,10 +168,14 @@ const videos = defineCollection({
   schema: z.object({
     channel: z.object({ id: z.string(), url: z.url() }),
     items: z.array(z.object({
-      id: z.string(), kind: z.enum(["playlist", "lecture"]), title: z.string(), url: z.string(), thumbnail: z.string(),
+      id: z.string(), kind: z.enum(["playlist", "series", "lecture"]), title: z.string(), url: z.string(), thumbnail: z.string(),
       youtube: z.url().optional(), minutes: z.number().int().optional(), updated: z.iso.date(),
       /** A series with its own page at /videos/<slug>/ (scripts/videos/add_lectures.py fills the chapters). */
       slug: z.string().optional(),
+      /** What one video covers: a chapter (numbered 1, 2, ...) or a part of a book (numbered I, II, ...). */
+      unit: z.enum(["Chapter", "Part"]).optional(),
+      /** The series follows one of the books on this site (data/books.json id). */
+      book: z.string().optional(),
       /** Planned number of chapters (the page shows progress, e.g. "8 of 20", and lists the rest as upcoming). */
       total: z.number().int().positive().optional(),
       textbook: z.object({ title: z.string(), authors: z.string(), publisher: z.string(), year: z.number().int(), doi: z.string(), url: z.url() }).optional(),

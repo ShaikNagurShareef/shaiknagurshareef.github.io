@@ -264,18 +264,29 @@ def books() -> str:
 
 
 def videos() -> str:
-    """YouTube channel, playlists and lectures from content/videos.json (home page Videos section)."""
+    """YouTube channel, lecture series and lectures from content/videos.json (home page Videos section)."""
     d = json.loads((ROOT / "content/videos.json").read_text())
+    books = {b["id"]: b for b in json.loads((ROOT / "data/books.json").read_text())}
+    roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
     lines = [f"YouTube channel: {d['channel']['url']}"]
     for v in d["items"]:
-        if v["kind"] == "playlist":
-            titles = "; ".join(f"{x.get('chapter', '')}. {x['title']}".lstrip(". ") for x in v.get("videos", []))
+        if v.get("slug") or v["kind"] == "playlist":
+            part = v.get("unit") == "Part"
+            units = "parts" if part else "chapters"
+            label = lambda n: f"Part {roman[n]}" if part else f"{n}."
+            titles = "; ".join(
+                (f"{label(x['chapter'])} {x['title']}" if x.get("chapter") else x["title"])
+                + (f" (chapters: {', '.join(s['title'] for s in x.get('sections', []))})" if part and x.get("sections") else "")
+                for x in v.get("videos", []))
             page = f"{SITE}/videos/{v['slug']}/" if v.get("slug") else v["url"]
-            tb = v.get("textbook")
-            lines.append(f"- Lecture series: {v['title']} ({len(v.get('videos', []))}{' of ' + str(v['total']) if v.get('total') and len(v.get('videos', [])) < v['total'] else ''} chapters so far: {titles}). Watch with captions, review questions and slides: {page}"
+            n, total = len(v.get("videos", [])), v.get("total")
+            tb, bk = v.get("textbook"), books.get(v.get("book", ""))
+            minutes = round(sum(x.get("duration", 0) for x in v.get("videos", [])) / 60)
+            lines.append(f"- Lecture series: {v['title']} ({n}{' of ' + str(total) if total and n < total else ''} {units} so far{f', {minutes} minutes' if minutes else ''}: {titles}). Watch with captions and slides: {page}"
                          + (f"; YouTube playlist: {v['youtube']}" if v.get("youtube") else "")
                          + (f". Textbook: {tb['authors']}, {tb['title']} ({tb['publisher']}, {tb['year']}), doi:{tb['doi']}" if tb else "")
-                         + (f". Slides for all {len(v['slides'])} chapters: {page}#slides-h" if v.get("slides") else ""))
+                         + (f". On the book {bk['title']} ({SITE}/publications/{bk['id']}/), one lecture per part" if bk else "")
+                         + (f". Slides for all {len(v['slides'])} {units}: {page}#slides-h" if v.get("slides") else ""))
         else:
             lines.append(f"- Lecture: {v['title']} ({v.get('minutes')} minutes): {SITE}{v['url']}" + (f"; on YouTube: {v['youtube']}" if v.get("youtube") else ""))
     return "\n".join(lines)

@@ -1,5 +1,10 @@
 [
   {
+    "id": "robots-on-a-rope-lectures",
+    "date": "2026-12",
+    "text": "Released lectures for Parts I–III of “Robots on a Rope”, one narrated lecture per part of the book, with captions and slides."
+  },
+  {
     "id": "book-robots-on-a-rope",
     "date": "2026-12",
     "text": "Published my second book, “Robots on a Rope: Building, Training, Testing and Securing AI Agents, from Transformers to Teams”, with Teja Krishna Cherukuri (first edition, Zenodo)."

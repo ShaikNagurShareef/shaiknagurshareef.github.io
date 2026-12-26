@@ -7,6 +7,8 @@ import { FOOTER_NAV } from "../lib/nav";
 import { STATUS_LABEL, KIND_LABEL, range, ym, byOrder } from "../lib/format";
 import { getDefense } from "../lib/defense";
 import type { SearchItem } from "../lib/search";
+import { progress, unitOf, unitsOf, videoLabel } from "../lib/videos";
+import { personNames } from "../lib/bibtex";
 
 export type { SearchItem };
 
@@ -59,26 +61,31 @@ export const GET: APIRoute = async () => {
   /* Videos: lecture series pages (each chapter is searchable); the book lecture is indexed with the book */
   const vids = (await getEntry("videos", "videos"))!.data;
   items.push({ type: "Section", title: "Videos", url: "/#videos-h", keywords: "youtube lectures playlists channel" });
-  for (const v of vids.items.filter((i) => i.kind === "playlist")) {
+  const bookTitles = new Map((await getCollection("books")).map((b) => [b.id, `${b.data.title} by ${personNames(b.data.authors).join(" and ")} (${b.data.publisher}, ${b.data.date.slice(0, 4)})`]));
+  for (const v of vids.items.filter((i) => i.slug || i.kind === "playlist")) {
     const page = v.slug ? `/videos/${v.slug}/` : v.url;
+    const name = v.title.split(" — ")[0];
     const tb = v.textbook ? `${v.textbook.authors}, ${v.textbook.title} (${v.textbook.publisher}, ${v.textbook.year})` : null;
+    const bk = v.book ? bookTitles.get(v.book) : null;
+    const Units = unitsOf(v).replace(/^./, (c) => c.toUpperCase());
     items.push({
-      type: "Video", title: v.title.split(" — ")[0], subtitle: `Lecture series · ${v.total && (v.videos?.length ?? 0) < v.total ? `${v.videos?.length ?? 0} of ${v.total}` : (v.videos?.length ?? 0)} chapters`, url: page, external: /^https?:/.test(page),
-      keywords: "youtube playlist lecture series course videos deep learning textbook",
-      text: sentence(`${v.title}, a lecture series by Nagur Shareef Shaik`, tb && `Textbook: ${tb}`, v.videos?.length ? `Chapters: ${v.videos.map((x) => x.title).join("; ")}` : null),
+      type: "Video", title: name, subtitle: `Lecture series · ${progress(v)} ${unitsOf(v)}`, url: page, external: /^https?:/.test(page),
+      keywords: `youtube playlist lecture series course videos ${bk ? "book ai agents language models" : "deep learning textbook"}`,
+      text: sentence(`${v.title}, a lecture series by Nagur Shareef Shaik`, tb && `Textbook: ${tb}`, bk && `On the book ${bk}`, v.videos?.length ? `${Units}: ${v.videos.map((x) => x.title).join("; ")}` : null),
     });
     for (const c of v.videos ?? []) {
       if (!v.slug || !c.chapter) continue;
+      const label = videoLabel(v, c.chapter);
       items.push({
-        type: "Video", title: `Chapter ${c.chapter}: ${c.title}`, subtitle: v.title.split(" — ")[0], url: `${page}?ch=${c.chapter}#lectures-h`,
-        keywords: "lecture video chapter",
-        text: sentence(`Chapter ${c.chapter} lecture, ${c.title}, in ${v.title.split(" — ")[0]}`, c.review ? `Review questions: ${c.review.questions.join(" ")}` : null),
+        type: "Video", title: `${label}: ${c.title}`, subtitle: name, url: `${page}?ch=${c.chapter}#lectures-h`,
+        keywords: `lecture video ${unitOf(v).toLowerCase()}`,
+        text: sentence(`${label} lecture, ${c.title}, in ${name}`, c.summary ?? null, unitOf(v) === "Part" && c.sections?.length ? `Chapters: ${c.sections.map((x) => x.title.replace(/^Chapter \d+:\s*/, "")).join("; ")}` : null, c.review ? `Review questions: ${c.review.questions.join(" ")}` : null),
       });
     }
     if (v.slides?.length) items.push({
-      type: "Document", title: `${v.title.split(" — ")[0]}: slides`, subtitle: `${v.slides.length} chapter decks`, url: `${page}#slides-h`,
+      type: "Document", title: `${name}: slides`, subtitle: `${v.slides.length} ${unitOf(v).toLowerCase()} decks`, url: `${page}#slides-h`,
       keywords: "slides lecture slides pdf deck beamer",
-      text: sentence(`Lecture slides for every chapter${tb ? ` of ${tb}` : ""}`, `Decks: ${v.slides.map((d) => d.title).join("; ")}`),
+      text: sentence(`Lecture slides for every ${unitOf(v).toLowerCase()}${tb ? ` of ${tb}` : bk ? ` of ${bk}` : ""}`, `Decks: ${v.slides.map((d) => d.title).join("; ")}`),
     });
   }
 

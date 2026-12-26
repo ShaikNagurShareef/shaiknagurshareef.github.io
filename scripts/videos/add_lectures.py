@@ -1,24 +1,26 @@
-"""Adds recorded lecture chapters to a video series on the site (content/videos.json) so they play in
-the site's own player, like the book lecture: chapter list, captions, review questions that pause the
-video, and the chapter's slides.
+"""Adds recorded lectures to a video series on the site (content/videos.json) so they play in the
+site's own player, like the book lecture: a list of the series' videos with their sections, captions,
+review questions that pause the video, and slides.
 
 Deterministic, re-runnable, run on this Mac (the recordings are local files):
 
     set -a; . ./.env; set +a      # HF_TOKEN
-    /usr/local/bin/python3 scripts/videos/add_lectures.py                 # all new chapters
-    /usr/local/bin/python3 scripts/videos/add_lectures.py --dry-run       # show what would change
+    /usr/local/bin/python3 scripts/videos/add_lectures.py                               # Deep Learning: Foundation
+    /usr/local/bin/python3 scripts/videos/add_lectures.py --series robots-on-a-rope     # Robots on a Rope
+    ... --dry-run                                                                         # show what would change
 
-For each ChapterNN_<Title>.mp4 (+ .srt, + Thumbnails/Thumbnail_ChNN.png) in the series' source folder
-that is not on the site yet:
+A series is a numbered set of videos, one per chapter (ChapterNN_<Title>.mp4 + .srt) or one per part of a
+book (Robots_on_a_Rope_PartN_<Title>.mp4 + .srt). A recording delivered in pieces (..._PartN_1of3_....mp4,
+..._2of3_..., with one .srt for the whole) is joined losslessly first. For each video not on the site yet:
   1. remux to a streamable MP4 (video + audio, moov atom first; no re-encode),
   2. upload it and the SRT to the series' public Hugging Face dataset (too large for this repository),
-  3. write WebVTT captions to data/videos/<series>/chNN.en.vtt and a thumbnail to img/videos/<series>/,
+  3. write WebVTT captions to data/videos/<series>/ and a thumbnail to img/videos/<series>/,
   4. read the end-of-chapter review questions from the narration ("Before moving on, try these
      questions ... Pause the video"), so the player can pause there,
-  5. match the chapter to its YouTube upload (playlist RSS) and record everything in content/videos.json.
-It also syncs the chapter slide decks from the (private) slides repository on GitHub through the
-signed-in gh CLI, downloading only new or changed PDFs; the site serves the PDFs itself.
-The weekly agent (scripts/agent/videos.mjs) keeps YouTube ids and new uploads current between runs.
+  5. match it to its YouTube upload (playlist and channel RSS) and record everything in content/videos.json.
+Descriptions and timestamped sections come from the series' YouTube notes. Slide decks come from the
+(private) slides repository on GitHub through the signed-in gh CLI, or from the series folder; the site
+serves the PDFs itself. The weekly agent (scripts/agent/videos.mjs) keeps YouTube ids current between runs.
 """
 from __future__ import annotations
 
@@ -39,7 +41,10 @@ UA = "portfolio-videos/1.0 (+https://shaiknagurshareef.github.io)"
 
 SERIES = {
     "deep-learning-foundations": {
+        "unit": "Chapter",
         "playlist": "PLFLOTIoYJS1Q",
+        "number": r"^Chapter(\d+)_",            # number in the recording's file name
+        "notes": "playlist-md",
         "dataset": "nagur-shareef-shaik/deep-learning-foundations-lectures",
         "source": Path.home() / "Documents/Lectures/Deep Learning Foundations",
         "slides_repo": "ShaikNagurShareef/AIML-Learning-Resources",
@@ -75,7 +80,44 @@ Files: `ChapterNN_<Title>.mp4` (1920x1080, H.264/AAC) and `ChapterNN_<Title>.srt
 Copyright © 2026 Nagur Shareef Shaik. All rights reserved.
 """,
     },
+    "robots-on-a-rope": {
+        "unit": "Part",
+        "name": "Robots on a Rope",             # YouTube titles: "Robots on a Rope, Part I: Language Models | ..."
+        "playlist": None,
+        "number": r"_Part(\d+)_",
+        "notes": "youtube-txt",                 # Robots_on_a_Rope_PartN_YouTube.txt
+        "slides_local": "_Slides.pdf",          # Robots_on_a_Rope_PartN_Slides.pdf in the series folder
+        "dataset": "nagur-shareef-shaik/robots-on-a-rope-lectures",
+        "source": Path.home() / "Documents/Lectures/Robots on a Rope",
+        "titles": {1: "Language Models", 2: "The Single Agent", 3: "Teams and Systems", 4: "Making Agents Better", 5: "Trust", 6: "Agents at Work"},
+        "card": """---
+license: other
+license_name: all-rights-reserved
+pretty_name: "Robots on a Rope (lecture series)"
+language: [en]
+tags: [ai-agents, large-language-models, lecture, video]
+---
+
+# Robots on a Rope (lecture series)
+
+Narrated lectures, one per part of the book *Robots on a Rope: Building, Training, Testing and Securing AI Agents, from Transformers to Teams* by Nagur Shareef Shaik and Teja Krishna Cherukuri (Zenodo, 2026), doi:10.5281/zenodo.25634631.
+
+- Watch with captions, chapter navigation and slides: https://shaiknagurshareef.github.io/videos/robots-on-a-rope/
+- Book: https://doi.org/10.5281/zenodo.25634631
+
+Files: `Robots_on_a_Rope_PartN_<Title>.mp4` (1920x1080, H.264/AAC) and `.srt` (English captions). Narration is synthetic (text to speech).
+
+Copyright © 2026 Nagur Shareef Shaik and Teja Krishna Cherukuri. All rights reserved.
+""",
+    },
 }
+
+ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10}
+
+
+def stem(cfg: dict, n: int) -> str:
+    """File name used on the site for video n: ch01 for chapters, part1 for parts."""
+    return f"part{n}" if cfg["unit"] == "Part" else f"ch{n:02d}"
 
 NUM = r"(?:One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten)"
 
@@ -176,22 +218,121 @@ CHANNEL = "UCWwermfCCNVrNR6HNGKSPAw"
 norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 
 
-def youtube_ids(playlist: str, titles: dict[int, str]) -> dict[int, dict]:
-    """Chapter -> YouTube upload. YouTube's feeds return at most 15 entries, so the playlist feed is
-    combined with the channel feed (newest uploads); a channel upload counts only if its title names
-    the chapter's title."""
-    out = {}
-    for q, strict in ((f"playlist_id={playlist}", False), (f"channel_id={CHANNEL}", True)):
+def youtube_ids(cfg: dict) -> dict[int, dict]:
+    """Number -> YouTube upload. YouTube's feeds return at most 15 entries, so the playlist feed (if the
+    series has one) is combined with the channel feed (newest uploads); a channel upload counts only if
+    its title names the video's title (and the series' name, for a series without a playlist)."""
+    titles, out = cfg["titles"], {}
+    num = r"\bPart\s+([IVX]+|\d+)\b" if cfg["unit"] == "Part" else r"\bCh(?:apter)?\s*0*(\d+)"
+    feeds = ([(f"playlist_id={cfg['playlist']}", False)] if cfg.get("playlist") else []) + [(f"channel_id={CHANNEL}", True)]
+    for q, strict in feeds:
         xml = curl(f"https://www.youtube.com/feeds/videos.xml?{q}").decode()
         for m in re.finditer(r"<entry>[\s\S]*?<yt:videoId>(.*?)</yt:videoId>[\s\S]*?<title>(.*?)</title>[\s\S]*?<published>(.*?)</published>", xml):
-            n = re.search(r"\bCh(?:apter)?\s*0*(\d+)", m.group(2), re.I)
-            if not n or int(n.group(1)) in out:
+            title = m.group(2).replace("&amp;", "&")
+            n = re.search(num, title, re.I)
+            if not n:
                 continue
-            k = int(n.group(1))
-            if strict and (k not in titles or norm(titles[k]) not in norm(m.group(2).replace("&amp;", "&"))):
+            k = ROMAN.get(n.group(1).upper()) or (int(n.group(1)) if n.group(1).isdigit() else None)
+            if not k or k in out:
+                continue
+            if strict and (k not in titles or norm(titles[k]) not in norm(title) or (cfg.get("name") and norm(cfg["name"]) not in norm(title))):
                 continue
             out[k] = {"id": m.group(1), "date": m.group(3)[:10]}
     return out
+
+
+def youtube_notes(src: Path, cfg: dict) -> dict[int, dict]:
+    """Per-video description and sections from YouTube upload notes (one <...>_YouTube.txt per video:
+    TITLE, DESCRIPTION with a "Chapters" list of timestamps, TAGS). The description's second paragraph
+    is the summary; the first names the book and authors."""
+    out = {}
+    for f in sorted(src.glob("*_YouTube.txt")):
+        m = re.search(cfg["number"], f.name)
+        if not m:
+            continue
+        text = f.read_text(encoding="utf-8").replace("\r", "")
+        desc = re.search(r"^DESCRIPTION\s*\n(.*?)(?:^TAGS\b|\Z)", text, re.S | re.M)
+        paras = [p.strip() for p in re.split(r"\n\s*\n", desc.group(1) if desc else "") if p.strip()]
+        info = {}
+        if len(paras) > 1:
+            info["summary"] = " ".join(paras[1].split())
+        ch = re.search(r"^Chapters\s*\n(.*?)(?:\n\s*\n|\Z)", text, re.S | re.M)
+        secs = []
+        for line in (ch.group(1).splitlines() if ch else []):
+            t = re.match(r"(?:(\d+):)?(\d+):(\d{2})\s+(.+)", line.strip())
+            # The opening title card ("0:00 Part I: Language Models") is not a section.
+            if t and not re.match(r"Part\s+[IVX\d]+\b", t.group(4)):
+                secs.append({"t": int(t.group(1) or 0) * 3600 + int(t.group(2)) * 60 + int(t.group(3)), "title": t.group(4).strip()})
+        if secs:
+            info["sections"] = secs
+        out[int(m.group(1))] = info
+    return out
+
+
+def local_slides(key: str, cfg: dict, src: Path, series: dict, dry: bool) -> list[str]:
+    """Slide decks from the series folder (<...>_PartN_Slides.pdf): copied when new or changed."""
+    import filecmp
+    from pypdf import PdfReader
+    changes, decks = [], []
+    for pdf in sorted(src.glob(f"*{cfg['slides_local']}")):
+        m = re.search(cfg["number"], pdf.name)
+        if not m:
+            continue
+        n = int(m.group(1))
+        p = ROOT / "data/videos" / key / "slides" / f"{stem(cfg, n)}.pdf"
+        if not p.exists() or not filecmp.cmp(pdf, p, shallow=False):
+            changes.append(f"slides {stem(cfg, n)} {'updated' if p.exists() else 'added'}")
+            if not dry:
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(pdf.read_bytes())
+        decks.append({"chapter": n, "title": cfg["titles"].get(n, f"{cfg['unit']} {n}"), "pdf": f"/data/videos/{key}/slides/{p.name}", "slides": len(PdfReader(pdf).pages)})
+    series["slides"] = sorted(decks, key=lambda d: d["chapter"])
+    return changes
+
+
+def recordings(src: Path, cfg: dict) -> list[tuple[int, Path, Path, list[Path]]]:
+    """(number, mp4, srt, pieces) for every captioned recording. The mp4 is named after its SRT; if it is
+    missing but pieces exist (..._1of3_..., ..._2of3_...), they are joined into it when it is added."""
+    num, piece = re.compile(cfg["number"]), re.compile(r"_(\d+)of(\d+)_")
+    mp4s = [p for p in src.glob("*.mp4") if num.search(p.name)]
+    out = []
+    for srt in sorted(src.glob("*.srt")):
+        m = num.search(srt.name)
+        if not m:
+            continue
+        n = int(m.group(1))
+        pieces = sorted((p for p in mp4s if piece.search(p.name) and int(num.search(p.name).group(1)) == n), key=lambda p: int(piece.search(p.name).group(1)))
+        out.append((n, srt.with_suffix(".mp4"), srt, pieces))
+    for p in mp4s:
+        if not piece.search(p.name) and not p.with_suffix(".srt").exists():
+            print(f"skip {p.name}: no captions file {p.with_suffix('.srt').name}", file=sys.stderr)
+    return out
+
+
+def join(pieces: list[Path], out: Path) -> None:
+    """Joins pieces of one recording without re-encoding (same codecs and settings)."""
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+        f.write("".join(f"file '{p}'\n" for p in pieces))
+    run([FFMPEG, "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f.name, "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", str(out)])
+    Path(f.name).unlink()
+
+
+def thumbnail(cfg: dict, src: Path, n: int, out: Path, video: Path | None = None) -> bool:
+    """Artwork for video n: Thumbnails/Thumbnail_ChNN.png, else the first slide of its deck, else a frame."""
+    from PIL import Image
+    png = src / "Thumbnails" / f"Thumbnail_Ch{n:02d}.png"
+    deck = next((p for p in src.glob(f"*{cfg.get('slides_local') or '.none'}") if (m := re.search(cfg["number"], p.name)) and int(m.group(1)) == n), None)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not png.exists() and deck:
+        png = Path(tempfile.mkdtemp()) / "slide.png"
+        run(["/usr/bin/sips", "-s", "format", "png", str(deck), "--out", str(png)])
+    if png.exists():
+        Image.open(png).convert("RGB").resize((640, 360), Image.LANCZOS).save(out, "WEBP", quality=82, method=6)
+        return True
+    if video:
+        run([FFMPEG, "-v", "error", "-y", "-ss", "5", "-i", str(video), "-frames:v", "1", "-vf", "scale=640:360", str(out)])
+        return True
+    return False
 
 
 def sync_slides(key: str, cfg: dict, series: dict, dry: bool) -> list[str]:
@@ -227,87 +368,83 @@ def main() -> None:
     args = ap.parse_args()
     key, cfg = args.series, SERIES[args.series]
     src = args.source or cfg["source"]
+    unit = cfg["unit"]
 
     data = json.loads(VIDEOS_JSON.read_text())
     series = next(i for i in data["items"] if i.get("slug") == key)
     vids = {v["chapter"]: v for v in series.get("videos", []) if v.get("chapter")}
-    yt = youtube_ids(cfg["playlist"], cfg["titles"])
-    report = sync_slides(key, cfg, series, args.dry_run)
+    yt = youtube_ids(cfg)
+    report = local_slides(key, cfg, src, series, args.dry_run) if cfg.get("slides_local") else sync_slides(key, cfg, series, args.dry_run)
 
     todo = []
-    for mp4 in sorted(src.glob("Chapter[0-9][0-9]_*.mp4")):
-        n = int(mp4.name[7:9])
+    for n, mp4, srt, pieces in recordings(src, cfg):
         if vids.get(n, {}).get("video"):
             continue
-        srt = mp4.with_suffix(".srt")
-        if not srt.exists():
-            print(f"skip {mp4.name}: no captions file {srt.name}", file=sys.stderr)
+        if not mp4.exists() and not pieces:
+            print(f"skip {srt.name}: no recording {mp4.name}", file=sys.stderr)
             continue
-        todo.append((n, mp4, srt))
+        todo.append((n, mp4, srt, pieces))
 
-    # Thumbnails for every planned chapter (upcoming chapters are listed on the page with theirs).
+    # Thumbnails for every planned video (upcoming ones are listed on the page with theirs).
     if not args.dry_run:
-        from PIL import Image
-        for png in sorted((src / "Thumbnails").glob("Thumbnail_Ch[0-9][0-9].png")):
-            out = ROOT / "img/videos" / key / f"ch{png.stem[-2:]}.webp"
-            if not out.exists():
-                out.parent.mkdir(parents=True, exist_ok=True)
-                Image.open(png).convert("RGB").resize((640, 360), Image.LANCZOS).save(out, "WEBP", quality=82, method=6)
+        for n in sorted(set(cfg["titles"]) | set(vids)):
+            out = ROOT / "img/videos" / key / f"{stem(cfg, n)}.webp"
+            if not out.exists() and thumbnail(cfg, src, n, out):
                 report.append(f"thumbnail {out.name}")
 
     if todo and not args.dry_run:
         from huggingface_hub import HfApi
-        from PIL import Image
 
         api = HfApi()
         api.create_repo(cfg["dataset"], repo_type="dataset", private=False, exist_ok=True)
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d / "README.md").write_text(cfg["card"])
-            for n, mp4, srt in todo:
+            for n, mp4, srt, pieces in todo:
+                if not mp4.exists():
+                    join(pieces, mp4)
+                    report.append(f"joined {len(pieces)} pieces into {mp4.name}")
                 run([FFMPEG, "-v", "error", "-y", "-i", str(mp4), "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", str(d / mp4.name)])
                 (d / srt.name).write_bytes(srt.read_bytes())
             if not args.no_upload:
                 c = api.upload_folder(repo_id=cfg["dataset"], repo_type="dataset", folder_path=str(d),
-                                      commit_message="Lectures: " + ", ".join(f"chapter {n}" for n, *_ in todo))
+                                      commit_message="Lectures: " + ", ".join(f"{unit.lower()} {n}" for n, *_ in todo))
                 print("uploaded:", c.commit_url)
-            for n, mp4, srt in todo:
+            for n, mp4, srt, _ in todo:
                 cues = parse_srt(srt.read_text(encoding="utf-8-sig"))
-                vtt = ROOT / "data/videos" / key / f"ch{n:02d}.en.vtt"
+                vtt = ROOT / "data/videos" / key / f"{stem(cfg, n)}.en.vtt"
                 vtt.parent.mkdir(parents=True, exist_ok=True)
                 vtt.write_text(to_vtt(cues))
-                thumb_src = src / "Thumbnails" / f"Thumbnail_Ch{n:02d}.png"
-                thumb = ROOT / "img/videos" / key / f"ch{n:02d}.webp"
-                thumb.parent.mkdir(parents=True, exist_ok=True)
-                if thumb_src.exists():
-                    Image.open(thumb_src).convert("RGB").resize((640, 360), Image.LANCZOS).save(thumb, "WEBP", quality=82, method=6)
-                else:
-                    run([FFMPEG, "-v", "error", "-y", "-ss", "5", "-i", str(mp4), "-frames:v", "1", "-vf", "scale=640:360", str(thumb)])
+                thumb = ROOT / "img/videos" / key / f"{stem(cfg, n)}.webp"
+                if not thumb.exists():
+                    thumbnail(cfg, src, n, thumb, d / mp4.name)
                 dur = float(run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(d / mp4.name)]).strip())
                 v = vids.setdefault(n, {"chapter": n})
                 v.update({
-                    "title": cfg["titles"].get(n) or mp4.stem[10:].replace("_", " "),
+                    "title": cfg["titles"].get(n) or re.sub(cfg["number"], "", mp4.stem).replace("_", " ").strip(),
                     "video": f"https://huggingface.co/datasets/{cfg['dataset']}/resolve/main/{mp4.name}",
-                    "captions": f"/data/videos/{key}/ch{n:02d}.en.vtt",
-                    "thumbnail": f"/img/videos/{key}/ch{n:02d}.webp",
+                    "captions": f"/data/videos/{key}/{vtt.name}",
+                    "thumbnail": f"/img/videos/{key}/{thumb.name}",
                     "duration": round(dur, 1),
                 })
                 r = review(cues)
                 if r:
                     v["review"] = r
-                report.append(f"chapter {n}: {v['title']} ({dur / 60:.0f} min, {len(r['questions']) if r else 0} review questions)")
+                report.append(f"{unit.lower()} {n}: {v['title']} ({dur / 60:.0f} min, {len(r['questions']) if r else 0} review questions)")
     else:
-        report += [f"would add chapter {n} ({mp4.name})" for n, mp4, _ in todo]
+        report += [f"would add {unit.lower()} {n} ({mp4.name}{f', joined from {len(p)} pieces' if not mp4.exists() else ''})" for n, mp4, _, p in todo]
 
     for n, y in yt.items():
-        v = vids.setdefault(n, {"chapter": n, "title": cfg["titles"].get(n, f"Chapter {n}")})
+        v = vids.setdefault(n, {"chapter": n, "title": cfg["titles"].get(n, f"{unit} {n}")})
         v["id"], v["date"] = y["id"], v.get("date") or y["date"]
-    # Descriptions and sections from the notes (refreshed on every run; sections past the end are dropped).
-    for n, info in chapter_notes(src).items():
+    # Sections from the notes are refreshed on every run (those past the end are dropped); a description
+    # is filled in when the video has none, so an edited one on the site is kept.
+    notes = youtube_notes(src, cfg) if cfg.get("notes") == "youtube-txt" else chapter_notes(src)
+    for n, info in notes.items():
         if n not in vids:
             continue
         v = vids[n]
-        if info.get("summary"):
+        if info.get("summary") and not v.get("summary"):
             v["summary"] = info["summary"]
         secs = [x for x in info.get("sections", []) if not v.get("duration") or x["t"] < v["duration"]]
         if secs:
