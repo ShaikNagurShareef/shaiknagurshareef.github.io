@@ -198,7 +198,9 @@ const books = defineCollection({
   loader: fromArray("data/books.json"),
   schema: z.object({ order,
     title: z.string(), subtitle: z.string(), authors: z.string(), edition: z.string(),
-    date: z.iso.date(), publisher: z.string(), doi: z.string(), url: z.url(), pdf: z.url().optional(),
+    date: z.iso.date(), publisher: z.string(), doi: z.string(), url: z.url(),
+    /** The book itself: a URL, or a copy served by this site (/data/books/<id>/...). */
+    pdf: z.string().optional(),
     pages: z.number().int().positive(), cover: z.string(), summary: z.string(),
     parts: z.array(z.string()), facts: z.string(), keywords: z.array(z.string()),
     slides: z.object({ pdf: z.string(), pages: z.number().int().positive() }).optional(),

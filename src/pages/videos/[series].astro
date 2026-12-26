@@ -328,12 +328,17 @@ const features = ["captions", ...(hasReview ? ["review questions"] : [])].join("
       else go(i, t);
     }));
 
-    video.addEventListener("timeupdate", () => {
-      const t = video.currentTime, r = chapters[cur].review;
-      const subs = subsOf(cur);
+    // The section being played is highlighted in the list (also after a seek while paused).
+    const mark = () => {
+      const t = video.currentTime, subs = subsOf(cur);
       let k = -1;
       subs.forEach((a, j) => { if (t >= Number(a.dataset.t) - 0.3) k = j; });
       subs.forEach((a, j) => a.setAttribute("aria-current", String(j === k)));
+    };
+    video.addEventListener("seeked", mark);
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime, r = chapters[cur].review;
+      mark();
       if (r && toggle.checked && !paused && last < r.t && t >= r.t && t < r.t + 1.5) {
         paused = true;
         video.pause();

@@ -1,0 +1,2309 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:03.297
+Making Agents Better. Every run leaves tracks.
+
+2
+00:00:03.297 --> 00:00:07.988
+This part turns those tracks into data, uses the data to improve prompts
+
+3
+00:00:07.988 --> 00:00:12.289
+and programs, and finally trains the model itself to climb better.
+
+4
+00:00:13.033 --> 00:00:18.015
+Chapter 23. Data from Agents. An agent in production writes its own textbook
+
+5
+00:00:18.015 --> 00:00:22.801
+every day: thousands of attempts, some good, some bad, each with a record
+
+6
+00:00:22.801 --> 00:00:27.652
+of what it saw and did. Improving agents starts with reading that textbook
+
+7
+00:00:27.652 --> 00:00:28.307
+carefully.
+
+8
+00:00:29.066 --> 00:00:33.502
+In this chapter you will learn to collect traces and feedback in a form
+
+9
+00:00:33.502 --> 00:00:36.314
+that can become training and evaluation data;
+
+10
+00:00:36.314 --> 00:00:39.563
+run error analysis to find what actually goes wrong;
+
+11
+00:00:39.563 --> 00:00:43.936
+measure and improve the quality of labels and of automated validators;
+
+12
+00:00:43.936 --> 00:00:48.560
+build data flywheels that turn production failures into tests and training
+
+13
+00:00:48.560 --> 00:00:53.058
+examples; generate synthetic tasks and environments, and select data for
+
+14
+00:00:53.058 --> 00:00:54.495
+quality and difficulty.
+
+15
+00:00:55.233 --> 00:00:56.513
+Traces as data.
+
+16
+00:00:57.433 --> 00:01:02.888
+A trace (chapter 20) records the inputs, every model and tool call, intermediate
+
+17
+00:01:02.888 --> 00:01:06.434
+states and the outcome. Traces serve three purposes.
+
+18
+00:01:06.434 --> 00:01:09.366
+As evaluation data, they become test cases.
+
+19
+00:01:09.366 --> 00:01:14.275
+As training data, successful trajectories become supervised examples and
+
+20
+00:01:14.275 --> 00:01:16.935
+all trajectories become R L experience.
+
+21
+00:01:16.935 --> 00:01:20.753
+As diagnostic data, they show where and why agents fail.
+
+22
+00:01:20.753 --> 00:01:25.799
+Collecting them well means recording full context (what the model actually
+
+23
+00:01:25.799 --> 00:01:30.913
+saw), outcomes and their evidence, versions of the model, prompt and tools,
+
+24
+00:01:30.913 --> 00:01:35.755
+and user identity and consent, with sensitive data handled according to
+
+25
+00:01:35.755 --> 00:01:36.232
+policy.
+
+26
+00:01:36.966 --> 00:01:39.245
+A trace is a full replay of one run:
+
+27
+00:01:39.245 --> 00:01:43.422
+what the model saw, what it did, what came back, and how it ended.
+
+28
+00:01:43.422 --> 00:01:47.979
+The same replay serves three jobs. It can become a test case, a training
+
+29
+00:01:47.979 --> 00:01:52.663
+example, or a clue about why the agent failed, much as a climber's logbook
+
+30
+00:01:52.663 --> 00:01:56.081
+is useful for planning, teaching and accident reports.
+
+31
+00:01:56.833 --> 00:02:01.513
+Record exactly what the model saw, not a cleaned-up version, plus the outcome
+
+32
+00:02:01.513 --> 00:02:05.282
+and its evidence, and the versions of model, prompt and tools.
+
+33
+00:02:05.282 --> 00:02:08.747
+Without versions you cannot tell whether a change helped.
+
+34
+00:02:08.747 --> 00:02:13.366
+Handle personal data under clear consent and retention rules from the start.
+
+35
+00:02:14.100 --> 00:02:14.974
+Feedback.
+
+36
+00:02:16.300 --> 00:02:19.897
+Outcomes come from several sources. Explicit feedback:
+
+37
+00:02:19.897 --> 00:02:22.363
+ratings, thumbs, written corrections.
+
+38
+00:02:22.363 --> 00:02:27.693
+Implicit feedback: the user accepted the suggested edit, rephrased the question,
+
+39
+00:02:27.693 --> 00:02:30.891
+abandoned the task, or undid the agent's action.
+
+40
+00:02:30.891 --> 00:02:36.021
+Programmatic feedback: tests passed, the form validated, the payment settled.
+
+41
+00:02:36.021 --> 00:02:39.486
+Implicit signals are plentiful but noisy and biased;
+
+42
+00:02:39.486 --> 00:02:42.884
+programmatic signals are reliable where they exist.
+
+43
+00:02:42.884 --> 00:02:47.881
+Combining them, and keeping track of which is which, matters for everything
+
+44
+00:02:47.881 --> 00:02:48.614
+downstream.
+
+45
+00:02:49.366 --> 00:02:54.180
+Feedback comes in three flavours. Explicit feedback is a thumbs up or a
+
+46
+00:02:54.180 --> 00:02:57.366
+correction. Implicit feedback is what users do:
+
+47
+00:02:57.366 --> 00:03:00.213
+accept an edit, rephrase, give up or undo.
+
+48
+00:03:00.213 --> 00:03:03.332
+Programmatic feedback is what systems confirm:
+
+49
+00:03:03.332 --> 00:03:07.603
+tests pass, a form validates. Behaviour is plentiful but noisy;
+
+50
+00:03:07.603 --> 00:03:11.468
+system checks are reliable but only exist for some tasks.
+
+51
+00:03:12.233 --> 00:03:17.011
+Store every signal with its source, so later you can weigh reliable signals
+
+52
+00:03:17.011 --> 00:03:19.878
+more and know which labels came from guesses.
+
+53
+00:03:19.878 --> 00:03:24.783
+Be careful with implicit signals: a user who stops replying may be satisfied,
+
+54
+00:03:24.783 --> 00:03:26.121
+or may have given up.
+
+55
+00:03:26.866 --> 00:03:28.040
+Error analysis.
+
+56
+00:03:29.066 --> 00:03:32.938
+Before building metrics or collecting more data, read traces.
+
+57
+00:03:32.938 --> 00:03:34.144
+A practical method:
+
+58
+00:03:34.900 --> 00:03:39.709
+Sample a few dozen to a hundred traces, weighted towards failures and unusual
+
+59
+00:03:39.709 --> 00:03:40.084
+cases.
+
+60
+00:03:40.833 --> 00:03:44.950
+For each, write a short free-form note on the first thing that went wrong
+
+61
+00:03:44.950 --> 00:03:45.740
+(open coding).
+
+62
+00:03:46.500 --> 00:03:50.126
+Group the notes into categories (axial coding), and count them.
+
+63
+00:03:50.866 --> 00:03:54.130
+Fix the biggest category, then repeat with fresh traces.
+
+64
+00:03:54.866 --> 00:03:59.528
+The categories found this way, such as wrong tool arguments, ignored tool
+
+65
+00:03:59.528 --> 00:04:04.573
+errors, stopping too early or fabricated facts, are specific to the application
+
+66
+00:04:04.573 --> 00:04:09.107
+and rarely match generic metrics. the listing counts failure categories
+
+67
+00:04:09.107 --> 00:04:13.705
+in simulated traces; in practice the counting is easy and the reading is
+
+68
+00:04:13.705 --> 00:04:14.280
+the work.
+
+69
+00:04:15.033 --> 00:04:19.795
+From traces to data: failure categories, annotator agreement, an S F T set
+
+70
+00:04:19.795 --> 00:04:24.364
+and regression tests. Four hundred simulated traces each have a task, a
+
+71
+00:04:24.364 --> 00:04:27.968
+length, an outcome and, for failures, a reviewer's note.
+
+72
+00:04:27.968 --> 00:04:32.280
+Counting the notes gives the failure categories, most common first.
+
+73
+00:04:32.280 --> 00:04:36.977
+Cohen's kappa compares how often two annotators agree with how often they
+
+74
+00:04:36.977 --> 00:04:40.066
+would agree by chance. Raw agreement looks high;
+
+75
+00:04:40.066 --> 00:04:44.700
+kappa shows how much of it is real. The fine-tuning set keeps successful
+
+76
+00:04:44.700 --> 00:04:49.655
+runs that are not too long, one per task, and reports the mix of easy, medium
+
+77
+00:04:49.655 --> 00:04:54.546
+and hard examples. Failed tasks become regression tests, so the next version
+
+78
+00:04:54.546 --> 00:04:56.669
+is checked on exactly what broke.
+
+79
+00:04:57.433 --> 00:05:01.695
+Before measuring anything, read. Take a few dozen failed runs, write one
+
+80
+00:05:01.695 --> 00:05:06.134
+plain note on the first thing that went wrong in each, then group the notes
+
+81
+00:05:06.134 --> 00:05:10.396
+and count. You end up with categories that fit your application, such as
+
+82
+00:05:10.396 --> 00:05:14.776
+wrong tool arguments or stopping too early, instead of generic scores that
+
+83
+00:05:14.776 --> 00:05:16.078
+miss the real problem.
+
+84
+00:05:16.833 --> 00:05:21.462
+Note only the first error in each trace, because later errors are often
+
+85
+00:05:21.462 --> 00:05:26.417
+consequences of it. Fix the largest category, then repeat with fresh traces.
+
+86
+00:05:26.417 --> 00:05:31.307
+Many teams do this weekly; it is the single most useful habit for improving
+
+87
+00:05:31.307 --> 00:05:31.894
+an agent.
+
+88
+00:05:32.633 --> 00:05:34.211
+Labels and their quality.
+
+89
+00:05:34.966 --> 00:05:40.079
+Agreement. Human labels are only as good as the instructions and the annotators.
+
+90
+00:05:40.079 --> 00:05:43.658
+Measure agreement between annotators on a shared sample.
+
+91
+00:05:43.658 --> 00:05:47.748
+Raw agreement overstates it, because annotators agree by chance;
+
+92
+00:05:47.748 --> 00:05:49.793
+Cohen's kappa corrects for this:
+
+93
+00:05:50.533 --> 00:05:55.567
+where p o is observed agreement and p e the agreement expected by chance
+
+94
+00:05:55.567 --> 00:06:00.812
+from each annotator's label rates. In the listing, 71 percent raw agreement
+
+95
+00:06:00.812 --> 00:06:03.329
+corresponds to a kappa of only 0.37.
+
+96
+00:06:03.329 --> 00:06:06.615
+Low agreement usually means unclear guidelines;
+
+97
+00:06:06.615 --> 00:06:11.650
+resolving disagreements and rewriting the guidelines is part of building
+
+98
+00:06:11.650 --> 00:06:16.614
+the dataset. P o minus p e is how much the annotators agree beyond what
+
+99
+00:06:16.614 --> 00:06:21.649
+chance alone would give. Dividing by one minus p e rescales it, so kappa
+
+100
+00:06:21.649 --> 00:06:26.753
+is one for perfect agreement and zero when they agree no more than chance
+
+101
+00:06:26.753 --> 00:06:27.732
+would predict.
+
+102
+00:06:28.466 --> 00:06:33.173
+Validating the validators. Automated graders, such as assertions, model
+
+103
+00:06:33.173 --> 00:06:37.482
+judges and checkers, must be checked against human judgement too.
+
+104
+00:06:37.482 --> 00:06:41.526
+Studies of people building such graders found criteria drift:
+
+105
+00:06:41.526 --> 00:06:46.299
+the act of grading outputs changes what people think the criteria should
+
+106
+00:06:46.299 --> 00:06:49.812
+be, so criteria cannot be fully specified in advance.
+
+107
+00:06:49.812 --> 00:06:52.398
+The practical consequence is iterative:
+
+108
+00:06:52.398 --> 00:06:57.303
+write criteria, grade a sample by hand, compare with the automated grader,
+
+109
+00:06:57.303 --> 00:06:59.756
+refine both, and repeat (chapter 27).
+
+110
+00:07:00.499 --> 00:07:05.166
+Two people labelling the same examples will sometimes agree just by luck.
+
+111
+00:07:05.166 --> 00:07:08.234
+Kappa asks how much better than luck they agree.
+
+112
+00:07:08.234 --> 00:07:13.156
+If both mark ninety percent of items as fine, they will agree often by chance
+
+113
+00:07:13.156 --> 00:07:17.886
+alone, so high raw agreement can hide real disagreement on the hard cases.
+
+114
+00:07:18.633 --> 00:07:23.380
+Have two annotators label a shared sample, compute kappa, and look closely
+
+115
+00:07:23.380 --> 00:07:27.614
+at the items they disagree on. Usually the guidelines are unclear;
+
+116
+00:07:27.614 --> 00:07:30.501
+rewrite them with examples and measure again.
+
+117
+00:07:30.501 --> 00:07:35.698
+A kappa below about point six is a signal to fix the guidelines before collecting
+
+118
+00:07:35.698 --> 00:07:36.467
+more labels.
+
+119
+00:07:37.233 --> 00:07:38.406
+Data flywheels.
+
+120
+00:07:39.433 --> 00:07:43.639
+A data flywheel connects production to improvement (the figure):
+
+121
+00:07:43.639 --> 00:07:48.239
+deployed agents produce traces; monitoring and feedback flag failures;
+
+122
+00:07:48.239 --> 00:07:52.971
+error analysis turns them into categories, regression tests and training
+
+123
+00:07:52.971 --> 00:07:57.965
+examples; the agent is improved; and the improved agent produces new traces.
+
+124
+00:07:57.965 --> 00:08:02.828
+Each turn makes the evaluation set more representative of real use and the
+
+125
+00:08:02.828 --> 00:08:06.903
+agent better at it. the listing shows two outputs of one turn:
+
+126
+00:08:06.903 --> 00:08:11.766
+a set of successful, deduplicated trajectories for fine-tuning, and failed
+
+127
+00:08:11.766 --> 00:08:13.475
+tasks as regression tests.
+
+128
+00:08:14.233 --> 00:08:18.669
+A data flywheel. Production traces feed analysis, which feeds tests and
+
+129
+00:08:18.669 --> 00:08:21.230
+training data, which feed a better agent.
+
+130
+00:08:21.966 --> 00:08:25.313
+A flywheel is a loop that speeds up with every turn.
+
+131
+00:08:25.313 --> 00:08:30.141
+The agent runs, its traces show where it fails, those failures become tests
+
+132
+00:08:30.141 --> 00:08:34.775
+and training data, the improved agent runs again, and its new traces are
+
+133
+00:08:34.775 --> 00:08:39.538
+more relevant than before. Each turn makes both the agent and the test set
+
+134
+00:08:39.538 --> 00:08:40.761
+closer to real use.
+
+135
+00:08:41.499 --> 00:08:43.978
+Automate the boring parts of the loop:
+
+136
+00:08:43.978 --> 00:08:48.805
+collect traces, flag failures, and turn confirmed failures into regression
+
+137
+00:08:48.805 --> 00:08:53.502
+tests. Keep a human in the error-analysis step, and deduplicate examples
+
+138
+00:08:53.502 --> 00:08:57.350
+before training so common cases do not drown out rare ones.
+
+139
+00:08:58.099 --> 00:09:00.105
+Synthetic tasks and environments.
+
+140
+00:09:00.866 --> 00:09:03.473
+Real traces cover what users already do.
+
+141
+00:09:03.473 --> 00:09:06.797
+To train and test beyond that, tasks are generated.
+
+142
+00:09:07.533 --> 00:09:12.652
+Task synthesis.. A model writes tasks, with solutions or checkers, from
+
+143
+00:09:12.652 --> 00:09:15.319
+documentation, APIs or seed examples.
+
+144
+00:09:16.066 --> 00:09:20.429
+Environment synthesis.. For software agents, one effective method takes
+
+145
+00:09:20.429 --> 00:09:24.975
+a working repository, introduces bugs (by changing code, reverting commits
+
+146
+00:09:24.975 --> 00:09:29.829
+or asking a model to write a plausible bug), and keeps instances where existing
+
+147
+00:09:29.829 --> 00:09:34.314
+tests now fail: each gives a task (make the tests pass) with an automatic
+
+148
+00:09:34.314 --> 00:09:38.738
+checker. This produced tens of thousands of training tasks from a modest
+
+149
+00:09:38.738 --> 00:09:40.151
+number of repositories.
+
+150
+00:09:40.899 --> 00:09:45.731
+Simulated users.. A model plays the user, with a hidden goal and persona,
+
+151
+00:09:45.731 --> 00:09:49.966
+to generate multi-turn interactions for training and evaluation.
+
+152
+00:09:50.699 --> 00:09:55.563
+Synthetic data inherits the generator's blind spots, so it should be checked
+
+153
+00:09:55.563 --> 00:09:59.723
+for diversity, realism and solvability, and mixed with real data.
+
+154
+00:10:00.466 --> 00:10:03.814
+Real usage only shows tasks people already ask for.
+
+155
+00:10:03.814 --> 00:10:06.636
+To practise beyond that, we generate tasks.
+
+156
+00:10:06.636 --> 00:10:11.493
+One clever trick for code: take a working repository, break it on purpose,
+
+157
+00:10:11.493 --> 00:10:14.446
+and keep cases where existing tests now fail.
+
+158
+00:10:14.446 --> 00:10:18.647
+Each one is a task, fix the code, with a free automatic checker:
+
+159
+00:10:18.647 --> 00:10:19.303
+the tests.
+
+160
+00:10:20.066 --> 00:10:24.891
+Always pair a generated task with a reliable way to check it, and verify
+
+161
+00:10:24.891 --> 00:10:29.783
+a sample by hand. Synthetic tasks tend to be easier or stranger than real
+
+162
+00:10:29.783 --> 00:10:34.674
+ones, so mix them with real tasks and check that gains on synthetic tasks
+
+163
+00:10:34.674 --> 00:10:36.215
+carry over to real use.
+
+164
+00:10:36.966 --> 00:10:38.118
+Selecting data.
+
+165
+00:10:39.166 --> 00:10:43.859
+More data is not always better. Selection improves quality and efficiency:
+
+166
+00:10:44.599 --> 00:10:48.439
+filter for correctness (verified outcomes), length and format;
+
+167
+00:10:49.199 --> 00:10:52.314
+deduplicate near-identical tasks (chapter 7);
+
+168
+00:10:53.066 --> 00:10:58.547
+balance difficulty: for R L, tasks the agent solves sometimes give the most
+
+169
+00:10:58.547 --> 00:11:03.882
+signal (chapter 9); for S F T, include hard examples, not only easy wins;
+
+170
+00:11:04.633 --> 00:11:09.574
+target weaknesses found by error analysis, and build small, targeted benchmarks
+
+171
+00:11:09.574 --> 00:11:10.137
+for them.
+
+172
+00:11:10.899 --> 00:11:15.744
+Small, carefully chosen datasets often beat large, noisy ones, a lesson
+
+173
+00:11:15.744 --> 00:11:19.497
+that holds for agents as it did for instruction tuning.
+
+174
+00:11:20.233 --> 00:11:22.965
+More data helps only if it is good data.
+
+175
+00:11:22.965 --> 00:11:27.952
+A small set of verified, varied, well-chosen examples often beats a large
+
+176
+00:11:27.952 --> 00:11:32.940
+pile of noisy ones. For reinforcement learning, tasks the agent sometimes
+
+177
+00:11:32.940 --> 00:11:38.131
+solves teach the most; tasks it always or never solves teach almost nothing.
+
+178
+00:11:38.866 --> 00:11:43.468
+Filter for verified success, deduplicate, keep a balance of difficulty,
+
+179
+00:11:43.468 --> 00:11:47.876
+and add examples that target the weaknesses found in error analysis.
+
+180
+00:11:47.876 --> 00:11:52.413
+Track performance on a held-out set after each change to the data mix.
+
+181
+00:11:53.166 --> 00:11:57.644
+To take away. Traces are evaluation, training and diagnostic data;
+
+182
+00:11:57.644 --> 00:12:01.443
+record what the model saw, what it did, and the outcome.
+
+183
+00:12:02.199 --> 00:12:06.504
+Combine explicit, implicit and programmatic feedback, and keep track of
+
+184
+00:12:06.504 --> 00:12:06.807
+each.
+
+185
+00:12:07.566 --> 00:12:13.082
+Read traces before measuring: open and axial coding reveal application-specific
+
+186
+00:12:13.082 --> 00:12:13.710
+failures.
+
+187
+00:12:14.466 --> 00:12:18.010
+Check labels with kappa and validators against humans;
+
+188
+00:12:18.010 --> 00:12:19.650
+expect criteria to drift.
+
+189
+00:12:20.399 --> 00:12:24.514
+Run a flywheel from production failures to tests and training data;
+
+190
+00:12:24.514 --> 00:12:26.970
+synthesize and select data deliberately.
+
+191
+00:12:27.733 --> 00:12:32.255
+Further reading and graded exercises for chapter 23 are in the book.
+
+192
+00:12:32.999 --> 00:12:35.908
+Chapter 24. Optimizing Prompts and Programs.
+
+193
+00:12:35.908 --> 00:12:38.486
+Changing weights is expensive and slow.
+
+194
+00:12:38.486 --> 00:12:43.178
+Changing the words around them is cheap and fast, and with a metric and
+
+195
+00:12:43.178 --> 00:12:48.070
+a search procedure, it can be done systematically rather than by trial and
+
+196
+00:12:48.070 --> 00:12:48.466
+error.
+
+197
+00:12:49.233 --> 00:12:53.956
+In this chapter you will learn to decide when to optimize prompts and when
+
+198
+00:12:53.956 --> 00:12:58.743
+to change weights; bootstrap demonstrations from a program's own successful
+
+199
+00:12:58.743 --> 00:13:03.275
+runs; search over instructions and demonstrations with surrogate models
+
+200
+00:13:03.275 --> 00:13:08.381
+and minibatch evaluation; use reflective prompt evolution with Pareto selection;
+
+201
+00:13:08.381 --> 00:13:12.849
+use language models as optimizers more broadly, and avoid overfitting.
+
+202
+00:13:13.599 --> 00:13:14.901
+Prompts versus weights.
+
+203
+00:13:15.799 --> 00:13:20.343
+An agent can be improved by changing its context, meaning instructions,
+
+204
+00:13:20.343 --> 00:13:23.734
+demonstrations and tool descriptions, or its weights.
+
+205
+00:13:23.734 --> 00:13:28.342
+Context optimization needs no training infrastructure, works with closed
+
+206
+00:13:28.342 --> 00:13:32.181
+models, takes minutes, and is easy to inspect and roll back.
+
+207
+00:13:32.181 --> 00:13:37.108
+Weight optimization (chapter 25) can teach new skills, makes behaviour robust
+
+208
+00:13:37.108 --> 00:13:41.716
+without long prompts, and lowers inference cost, but needs data, compute
+
+209
+00:13:41.716 --> 00:13:46.643
+and access to weights. In practice, optimize the context first, and fine-tune
+
+210
+00:13:46.643 --> 00:13:50.866
+when the context is long, the gains have stalled, or cost matters.
+
+211
+00:13:50.866 --> 00:13:55.730
+The two combine: optimized prompts produce better trajectories, which become
+
+212
+00:13:55.730 --> 00:13:57.265
+better fine-tuning data.
+
+213
+00:13:57.999 --> 00:14:02.437
+You can improve an agent by changing what you tell it, or by changing what
+
+214
+00:14:02.437 --> 00:14:06.814
+it is. Changing the prompt is quick, cheap, reversible and works with any
+
+215
+00:14:06.814 --> 00:14:11.311
+model. Changing the weights takes data and compute but can teach new skills
+
+216
+00:14:11.311 --> 00:14:13.530
+and remove the need for long prompts.
+
+217
+00:14:14.266 --> 00:14:18.025
+Push prompt and context improvements as far as they go first.
+
+218
+00:14:18.025 --> 00:14:22.708
+Move to fine-tuning when the prompt has grown very long, gains have stalled,
+
+219
+00:14:22.708 --> 00:14:25.789
+or cost and latency matter. The two work together:
+
+220
+00:14:25.789 --> 00:14:30.288
+better prompts give better trajectories, which make better training data.
+
+221
+00:14:31.033 --> 00:14:32.185
+What to optimize.
+
+222
+00:14:33.233 --> 00:14:36.792
+Treat the pipeline as a program with parameters (chapter 20).
+
+223
+00:14:36.792 --> 00:14:41.401
+For each model call, the parameters are its instruction and its demonstrations;
+
+224
+00:14:41.401 --> 00:14:45.776
+the objective is a metric on a set of examples, such as exact match, a test
+
+225
+00:14:45.776 --> 00:14:49.569
+pass rate or a judge's score. Three things must be decided first:
+
+226
+00:14:49.569 --> 00:14:53.886
+a metric that reflects what you care about, a training set to optimize on,
+
+227
+00:14:53.886 --> 00:14:57.386
+and a separate development set to choose between candidates;
+
+228
+00:14:57.386 --> 00:15:00.070
+a held-out test set measures the final result.
+
+229
+00:15:00.833 --> 00:15:04.041
+Treat each model call as a function with two knobs:
+
+230
+00:15:04.041 --> 00:15:08.632
+its instruction and its examples. An optimizer turns these knobs to raise
+
+231
+00:15:08.632 --> 00:15:13.223
+a score. But it can only be as good as the score you give it, and only as
+
+232
+00:15:13.223 --> 00:15:15.425
+honest as the data you check it on.
+
+233
+00:15:16.166 --> 00:15:20.842
+Set up three splits: training examples the optimizer can use, a development
+
+234
+00:15:20.842 --> 00:15:25.392
+set for choosing between candidates, and a test set you look at only once
+
+235
+00:15:25.392 --> 00:15:29.881
+at the end. Choose a metric that matches what users care about, not just
+
+236
+00:15:29.881 --> 00:15:31.377
+what is easy to compute.
+
+237
+00:15:32.133 --> 00:15:33.818
+Bootstrapping demonstrations.
+
+238
+00:15:34.566 --> 00:15:39.123
+The simplest optimizer runs the program on training inputs, keeps the runs
+
+239
+00:15:39.123 --> 00:15:43.618
+that the metric scores as correct, and uses their inputs and outputs, for
+
+240
+00:15:43.618 --> 00:15:46.389
+every step of the program, as demonstrations.
+
+241
+00:15:46.389 --> 00:15:50.761
+The program thereby teaches itself examples of its own steps, including
+
+242
+00:15:50.761 --> 00:15:53.594
+intermediate ones for which no labels existed.
+
+243
+00:15:53.594 --> 00:15:58.089
+Randomly sampling subsets of these demonstrations and keeping the best on
+
+244
+00:15:58.089 --> 00:16:00.614
+the development set adds a simple search.
+
+245
+00:16:01.366 --> 00:16:05.900
+Run the program on training inputs, keep the runs that turned out right,
+
+246
+00:16:05.900 --> 00:16:10.560
+and reuse their steps as examples. The program effectively teaches itself,
+
+247
+00:16:10.560 --> 00:16:15.283
+even for intermediate steps nobody labelled, because a correct final answer
+
+248
+00:16:15.283 --> 00:16:18.369
+suggests the steps along the way were reasonable.
+
+249
+00:16:19.133 --> 00:16:23.382
+Start with this simple optimizer; it often gives most of the gain.
+
+250
+00:16:23.382 --> 00:16:28.146
+Use a strict metric, so wrong runs are not kept by accident, and try a few
+
+251
+00:16:28.146 --> 00:16:33.233
+random subsets of examples, keeping the one that scores best on the development
+
+252
+00:16:33.233 --> 00:16:33.490
+set.
+
+253
+00:16:34.233 --> 00:16:36.558
+Searching instructions and demonstrations.
+
+254
+00:16:37.299 --> 00:16:42.000
+More capable optimizers propose many candidate instructions, by asking a
+
+255
+00:16:42.000 --> 00:16:46.830
+model to write them from summaries of the data, the program and successful
+
+256
+00:16:46.830 --> 00:16:49.833
+traces, and many candidate demonstration sets.
+
+257
+00:16:49.833 --> 00:16:54.468
+Every combination cannot be tried, so a surrogate model, as in Bayesian
+
+258
+00:16:54.468 --> 00:16:59.168
+optimization, learns which choices tend to score well from the trials so
+
+259
+00:16:59.168 --> 00:17:02.106
+far and suggests the next combination to try.
+
+260
+00:17:02.106 --> 00:17:07.002
+Each trial is evaluated on a small minibatch of the development set to save
+
+261
+00:17:07.002 --> 00:17:10.723
+cost, with the most promising candidates evaluated fully.
+
+262
+00:17:11.466 --> 00:17:16.232
+With many possible instructions and many possible example sets, trying every
+
+263
+00:17:16.232 --> 00:17:20.746
+combination is too expensive. A smarter search learns from the trials so
+
+264
+00:17:20.746 --> 00:17:25.575
+far which choices tend to work, and suggests what to try next, like a climber
+
+265
+00:17:25.575 --> 00:17:29.023
+learning which holds are solid and testing those first.
+
+266
+00:17:29.766 --> 00:17:34.429
+Score candidates on small batches to save cost, then fully evaluate only
+
+267
+00:17:34.429 --> 00:17:39.415
+the most promising ones. Expect diminishing returns after a few dozen trials,
+
+268
+00:17:39.415 --> 00:17:42.524
+and confirm the winner on the held-out test set.
+
+269
+00:17:43.266 --> 00:17:45.037
+Reflective prompt evolution.
+
+270
+00:17:45.799 --> 00:17:49.011
+A scalar score says how well a prompt did, not why.
+
+271
+00:17:49.011 --> 00:17:52.286
+Reflective prompt evolution uses the traces as well.
+
+272
+00:17:52.286 --> 00:17:56.820
+At each step it picks a candidate prompt, runs it on a few examples, and
+
+273
+00:17:56.820 --> 00:18:01.481
+gives a model the traces, the outputs and the evaluator's feedback (missed
+
+274
+00:18:01.481 --> 00:18:06.015
+the date, wrong unit), asking it to diagnose the failures and propose an
+
+275
+00:18:06.015 --> 00:18:10.864
+improved instruction. To avoid converging on a prompt that is good on average
+
+276
+00:18:10.864 --> 00:18:14.517
+but bad on some kinds of example, it keeps a Pareto front:
+
+277
+00:18:14.517 --> 00:18:19.429
+every candidate that is best on at least one example, or not beaten everywhere
+
+278
+00:18:19.429 --> 00:18:23.334
+by another, stays in the pool, and parents are chosen from it.
+
+279
+00:18:23.334 --> 00:18:27.868
+This approach reached better results than R L fine-tuning with far fewer
+
+280
+00:18:27.868 --> 00:18:29.505
+rollouts on several tasks.
+
+281
+00:18:30.266 --> 00:18:35.084
+the listing demonstrates both ideas with a simulated model whose success
+
+282
+00:18:35.084 --> 00:18:40.170
+depends on which instruction clauses and demonstrations the prompt contains.
+
+283
+00:18:40.170 --> 00:18:44.252
+Bootstrapped demonstrations raise held-out accuracy a little;
+
+284
+00:18:44.252 --> 00:18:49.003
+reflective search, reading failure notes and adding the missing clauses
+
+285
+00:18:49.003 --> 00:18:53.754
+while keeping a Pareto front, raises it from 0.22 to 0.80 (the figure).
+
+286
+00:18:54.500 --> 00:18:59.172
+Reflective prompt evolution. Failures and feedback are read by a model,
+
+287
+00:18:59.172 --> 00:19:01.607
+which proposes a revised instruction;
+
+288
+00:19:01.607 --> 00:19:06.148
+candidates that are best on some examples are kept on a Pareto front.
+
+289
+00:19:06.900 --> 00:19:11.281
+Bootstrapped demonstrations and reflective, Pareto-based prompt search on
+
+290
+00:19:11.281 --> 00:19:15.962
+a simulated model. Each example secretly needs one or two instruction clauses.
+
+291
+00:19:15.962 --> 00:19:19.503
+The data is split into training, development and test sets.
+
+292
+00:19:19.503 --> 00:19:23.765
+The simulated model succeeds more often when the prompt covers what the
+
+293
+00:19:23.765 --> 00:19:27.066
+example needs and has a demonstration of the same type.
+
+294
+00:19:27.066 --> 00:19:30.607
+Long prompts cost a little. Failures come back with a note.
+
+295
+00:19:30.607 --> 00:19:34.928
+Bootstrapping runs the program on training examples and keeps successful
+
+296
+00:19:34.928 --> 00:19:37.149
+runs as demonstrations, one per type.
+
+297
+00:19:37.149 --> 00:19:41.770
+Reflective evolution reads the failure notes, adds the clause that was missed
+
+298
+00:19:41.770 --> 00:19:46.032
+most often, and keeps the child unless another candidate is at least as
+
+299
+00:19:46.032 --> 00:19:49.153
+good on every development example and better on one.
+
+300
+00:19:49.153 --> 00:19:53.474
+Each stage raises the score, and the held-out test set confirms the gain
+
+301
+00:19:53.474 --> 00:19:55.875
+is not just fitting the development set.
+
+302
+00:19:56.633 --> 00:19:59.822
+A score tells you how well a prompt did, but not why.
+
+303
+00:19:59.822 --> 00:20:04.576
+Reflective evolution shows a model the actual traces and the grader's comments,
+
+304
+00:20:04.576 --> 00:20:08.909
+such as missed the date, and asks it to diagnose the problem and rewrite
+
+305
+00:20:08.909 --> 00:20:13.663
+the instruction. Keeping every candidate that is best on at least some examples
+
+306
+00:20:13.663 --> 00:20:18.116
+stops the search from settling on a prompt that is merely good on average.
+
+307
+00:20:18.866 --> 00:20:23.317
+Write grader feedback that explains failures in words, not just pass or
+
+308
+00:20:23.317 --> 00:20:26.075
+fail; the optimizer learns from those words.
+
+309
+00:20:26.075 --> 00:20:30.652
+Keep the prompt pool varied, and check the final prompt for strange rules
+
+310
+00:20:30.652 --> 00:20:34.162
+that fit the training examples but would not generalize.
+
+311
+00:20:34.900 --> 00:20:36.585
+Models as optimizers.
+
+312
+00:20:37.333 --> 00:20:42.102
+The broader idea is that a language model can propose improvements to anything
+
+313
+00:20:42.102 --> 00:20:45.648
+expressed in text, given a history of attempts and scores.
+
+314
+00:20:45.648 --> 00:20:49.745
+Methods include generating and scoring many candidate instructions;
+
+315
+00:20:49.745 --> 00:20:54.147
+showing a model past solutions with their scores and asking for a better
+
+316
+00:20:54.147 --> 00:20:59.038
+one; propagating textual gradients, natural-language criticisms passed backwards
+
+317
+00:20:59.038 --> 00:21:01.300
+through a pipeline to each component;
+
+318
+00:21:01.300 --> 00:21:05.825
+and evolutionary searches in which models mutate programs and an evaluator
+
+319
+00:21:05.825 --> 00:21:10.778
+keeps the best, which has found improved algorithms in mathematics and computing.
+
+320
+00:21:11.533 --> 00:21:15.960
+Anything written in text, such as a prompt, a program or a plan, can be
+
+321
+00:21:15.960 --> 00:21:19.764
+improved by a model that sees past attempts and their scores.
+
+322
+00:21:19.764 --> 00:21:24.315
+The model suggests a better version, an evaluator scores it, and the loop
+
+323
+00:21:24.315 --> 00:21:29.054
+repeats. Criticism can even flow backwards through a pipeline, step by step,
+
+324
+00:21:29.054 --> 00:21:30.925
+like a gradient made of words.
+
+325
+00:21:31.666 --> 00:21:36.684
+The evaluator is everything: the loop will find whatever the evaluator rewards.
+
+326
+00:21:36.684 --> 00:21:41.321
+Make the evaluator hard to fool, keep a budget on trials, and inspect the
+
+327
+00:21:41.321 --> 00:21:42.973
+winning candidates by eye.
+
+328
+00:21:43.733 --> 00:21:45.077
+Evolving the harness.
+
+329
+00:21:45.933 --> 00:21:49.842
+Prompt optimizers change the text a program sends to a model.
+
+330
+00:21:49.842 --> 00:21:52.790
+The same search can change the program itself:
+
+331
+00:21:52.790 --> 00:21:57.341
+which steps it runs, which tools it has and how it checks its own work.
+
+332
+00:21:57.341 --> 00:22:01.122
+The harness becomes the thing being optimized (the figure).
+
+333
+00:22:01.866 --> 00:22:06.212
+Evolving a harness. Agents are kept in an archive with their scores.
+
+334
+00:22:06.212 --> 00:22:10.750
+A sampled agent proposes a change to its own code, the changed agent is
+
+335
+00:22:10.750 --> 00:22:13.690
+scored in a sandbox, and it joins the archive.
+
+336
+00:22:13.690 --> 00:22:17.717
+Weaker agents stay, because they can lead to better ones later.
+
+337
+00:22:18.466 --> 00:22:22.984
+Searching over agent designs. Automated design of agentic systems keeps
+
+338
+00:22:22.984 --> 00:22:27.184
+an archive of agent programs written as code, each with its score.
+
+339
+00:22:27.184 --> 00:22:30.684
+A meta agent reads the archive and writes a new design;
+
+340
+00:22:30.684 --> 00:22:34.884
+the design is scored on a validation set and added to the archive.
+
+341
+00:22:34.884 --> 00:22:39.465
+Because the designs are code, the search can produce combinations nobody
+
+342
+00:22:39.465 --> 00:22:44.429
+listed in advance, such as a debate between two drafts followed by a verifier.
+
+343
+00:22:45.166 --> 00:22:49.903
+Agents that rewrite themselves. The Darwin G"odel Machine applies this to
+
+344
+00:22:49.903 --> 00:22:52.564
+a coding agent that edits its own source.
+
+345
+00:22:52.564 --> 00:22:57.236
+In each round an agent sampled from the archive proposes a change to its
+
+346
+00:22:57.236 --> 00:23:02.168
+own code, for example a finer-grained file-editing tool or a step that tries
+
+347
+00:23:02.168 --> 00:23:07.425
+several patches and keeps the best. The changed agent is run on coding benchmarks
+
+348
+00:23:07.425 --> 00:23:12.097
+and kept if it still works. Sampling favours high scores but also agents
+
+349
+00:23:12.097 --> 00:23:16.964
+with few descendants, so the search keeps exploring, and weaker agents stay
+
+350
+00:23:16.964 --> 00:23:21.572
+in the archive as stepping stones. The reported gains on SWE-bench came
+
+351
+00:23:21.572 --> 00:23:26.374
+from changes to tools and workflow with the model's weights fixed, and the
+
+352
+00:23:26.374 --> 00:23:30.008
+improvements carried over to other models and languages.
+
+353
+00:23:30.008 --> 00:23:34.810
+The same evolve-and-evaluate loop, run over programs instead of harnesses,
+
+354
+00:23:34.810 --> 00:23:38.509
+is used for algorithm and science discovery (chapter 30).
+
+355
+00:23:39.266 --> 00:23:43.925
+What keeps it honest. A self-modifying agent optimizes whatever is measured,
+
+356
+00:23:43.925 --> 00:23:46.560
+so the evaluator is the real specification.
+
+357
+00:23:46.560 --> 00:23:51.158
+Keep the tests and the scorer outside the agent's reach and check that they
+
+358
+00:23:51.158 --> 00:23:55.571
+are unchanged after every run; compare the final agent on a held-out set
+
+359
+00:23:55.571 --> 00:24:00.045
+it never saw during the search; run every candidate in a sandbox (chapter
+
+360
+00:24:00.045 --> 00:24:04.520
+28); and log each change so that a person can review it before it is used
+
+361
+00:24:04.520 --> 00:24:05.378
+in production.
+
+362
+00:24:06.133 --> 00:24:08.478
+A prompt is only one part of an agent.
+
+363
+00:24:08.478 --> 00:24:12.861
+The loop around it, the tools it is given and the checks it runs matter
+
+364
+00:24:12.861 --> 00:24:17.243
+as much, and they are code, so a model can propose changes to them too.
+
+365
+00:24:17.243 --> 00:24:19.589
+Keeping weaker designs around matters:
+
+366
+00:24:19.589 --> 00:24:24.280
+a change that scores worse today may be the step that leads somewhere better
+
+367
+00:24:24.280 --> 00:24:24.650
+later.
+
+368
+00:24:25.400 --> 00:24:29.959
+Freeze the benchmark before the search starts, keep the tests and scorer
+
+369
+00:24:29.959 --> 00:24:34.644
+where the agent cannot edit them, and confirm the final design on held-out
+
+370
+00:24:34.644 --> 00:24:39.330
+tasks. Run every candidate in a sandbox and read the diff of each accepted
+
+371
+00:24:39.330 --> 00:24:41.293
+change before it reaches users.
+
+372
+00:24:42.033 --> 00:24:42.908
+Pitfalls.
+
+373
+00:24:44.233 --> 00:24:48.804
+Overfitting.. With a small development set and many candidates, the winner
+
+374
+00:24:48.804 --> 00:24:53.622
+is partly luck. Use a held-out test set, report its result, and prefer simpler
+
+375
+00:24:53.622 --> 00:24:55.476
+prompts when scores are close.
+
+376
+00:24:56.233 --> 00:25:01.355
+Metric gaming.. Optimizers exploit weak metrics just as R L does (chapter
+
+377
+00:25:01.355 --> 00:25:04.724
+9): a judge that likes length gets long answers.
+
+378
+00:25:05.466 --> 00:25:10.245
+Model dependence.. An optimized prompt is tuned to one model and may not
+
+379
+00:25:10.245 --> 00:25:13.232
+transfer; re-optimize when the model changes.
+
+380
+00:25:13.966 --> 00:25:16.335
+Cost.. Each trial costs model calls;
+
+381
+00:25:16.335 --> 00:25:20.217
+minibatches, early stopping and caching keep it affordable.
+
+382
+00:25:20.966 --> 00:25:25.202
+Optimizers are eager students. With a small test, the winner may just be
+
+383
+00:25:25.202 --> 00:25:29.555
+lucky. With a weak grader, they learn to please the grader rather than the
+
+384
+00:25:29.555 --> 00:25:32.849
+user. A prompt tuned for one model may not suit another.
+
+385
+00:25:33.600 --> 00:25:38.128
+Keep a held-out test set, prefer the simpler prompt when scores are close,
+
+386
+00:25:38.128 --> 00:25:42.779
+check for gaming such as answers growing longer, re-optimize when you change
+
+387
+00:25:42.779 --> 00:25:46.634
+models, and cap the cost with small batches and early stopping.
+
+388
+00:25:47.400 --> 00:25:49.912
+To take away. Optimize context first;
+
+389
+00:25:49.912 --> 00:25:54.056
+fine-tune when prompts stall, grow too long or cost too much.
+
+390
+00:25:54.800 --> 00:25:59.467
+Define a metric, a training set, a development set and a held-out test set
+
+391
+00:25:59.467 --> 00:26:00.602
+before optimizing.
+
+392
+00:26:01.366 --> 00:26:04.134
+Bootstrap demonstrations from successful runs;
+
+393
+00:26:04.134 --> 00:26:08.406
+search instructions and demonstrations with surrogates and minibatches.
+
+394
+00:26:09.166 --> 00:26:13.529
+Reflective evolution reads traces and feedback, and keeps a Pareto front
+
+395
+00:26:13.529 --> 00:26:14.862
+of diverse candidates.
+
+396
+00:26:15.600 --> 00:26:19.397
+Guard against overfitting, metric gaming and model dependence.
+
+397
+00:26:20.133 --> 00:26:24.890
+Further reading and graded exercises for chapter 24 are in the book.
+
+398
+00:26:25.633 --> 00:26:28.939
+Chapter 25. Training Agents with S F T and R L.
+
+399
+00:26:28.939 --> 00:26:32.738
+Prompts can only steer what a model already does well.
+
+400
+00:26:32.738 --> 00:26:37.804
+To make an agent genuinely better at long, tool-using tasks, train it on
+
+401
+00:26:37.804 --> 00:26:38.156
+them.
+
+402
+00:26:38.900 --> 00:26:43.496
+In this chapter you will learn to fine-tune on agent trajectories, with
+
+403
+00:26:43.496 --> 00:26:48.286
+the right tokens in the loss; bootstrap better trajectories with rejection
+
+404
+00:26:48.286 --> 00:26:52.882
+sampling and self-training; build environments for agent R L and design
+
+405
+00:26:52.882 --> 00:26:57.349
+their rewards; extend policy-gradient methods to multi-turn episodes;
+
+406
+00:26:57.349 --> 00:27:00.715
+understand the systems that make agent R L feasible:
+
+407
+00:27:00.715 --> 00:27:03.305
+rollouts, asynchrony and stale policies.
+
+408
+00:27:04.066 --> 00:27:06.392
+Supervised fine-tuning on trajectories.
+
+409
+00:27:07.133 --> 00:27:11.826
+A trajectory is a sequence of model turns (reasoning, tool calls, final
+
+410
+00:27:11.826 --> 00:27:15.593
+answers) interleaved with tool results and user messages.
+
+411
+00:27:15.593 --> 00:27:20.485
+S F T on trajectories uses the next-token loss of chapter 8 on the model's
+
+412
+00:27:20.485 --> 00:27:25.376
+own turns only. Tool outputs and user messages are part of the context but
+
+413
+00:27:25.376 --> 00:27:30.135
+are masked out of the loss: the model should learn to call tools and use
+
+414
+00:27:30.135 --> 00:27:33.638
+their results, not to predict what tools will return.
+
+415
+00:27:33.638 --> 00:27:38.265
+Sources of trajectories are human demonstrations, which are expensive;
+
+416
+00:27:38.265 --> 00:27:43.090
+traces from a stronger model, filtered for success (distillation, chapter
+
+417
+00:27:43.090 --> 00:27:46.594
+9); and the agent's own successful runs (chapter 23).
+
+418
+00:27:47.333 --> 00:27:51.812
+S F T teaches the format and the common paths well, but it only imitates.
+
+419
+00:27:51.812 --> 00:27:56.230
+The model never sees what happens after its own mistakes, so it does not
+
+420
+00:27:56.230 --> 00:28:01.017
+learn to recover from them, and errors compound over long trajectories because
+
+421
+00:28:01.017 --> 00:28:04.208
+each step is slightly off the training distribution.
+
+422
+00:28:04.966 --> 00:28:08.343
+Fine-tuning on trajectories is learning by imitation:
+
+423
+00:28:08.343 --> 00:28:12.739
+the model sees good runs and learns to produce its own turns in them.
+
+424
+00:28:12.739 --> 00:28:17.262
+Tool results and user messages are shown as context but not trained on,
+
+425
+00:28:17.262 --> 00:28:21.786
+because the model should learn to call tools and use their answers, not
+
+426
+00:28:21.786 --> 00:28:23.697
+to guess what a tool will say.
+
+427
+00:28:24.433 --> 00:28:29.469
+Mask everything except the model's own turns, filter trajectories for verified
+
+428
+00:28:29.469 --> 00:28:34.119
+success, and include some recoveries from errors, not only perfect runs.
+
+429
+00:28:34.119 --> 00:28:38.703
+Imitation teaches the common path well, but it does not teach the model
+
+430
+00:28:38.703 --> 00:28:41.286
+to recover from situations it never saw.
+
+431
+00:28:42.033 --> 00:28:44.444
+Self-improvement by rejection sampling.
+
+432
+00:28:45.200 --> 00:28:47.789
+A simple loop improves on pure imitation:
+
+433
+00:28:47.789 --> 00:28:52.463
+generate several attempts per task with the current model, keep those that
+
+434
+00:28:52.463 --> 00:28:54.926
+succeed, fine-tune on them, and repeat.
+
+435
+00:28:54.926 --> 00:28:59.663
+Methods in this family showed that a model can bootstrap its own reasoning:
+
+436
+00:28:59.663 --> 00:29:04.274
+for problems it failed, providing the correct answer as a hint and asking
+
+437
+00:29:04.274 --> 00:29:08.758
+for a rationale that reaches it adds training data for harder problems.
+
+438
+00:29:08.758 --> 00:29:13.306
+Rejection sampling is a special case of policy improvement with a binary
+
+439
+00:29:13.306 --> 00:29:16.148
+reward and is a natural step before full R L.
+
+440
+00:29:16.900 --> 00:29:21.426
+Let the model try each task several times, keep the attempts that worked,
+
+441
+00:29:21.426 --> 00:29:26.324
+train on them, and repeat. It is like a climber practising a route, remembering
+
+442
+00:29:26.324 --> 00:29:28.742
+only the successful sequences of moves.
+
+443
+00:29:28.742 --> 00:29:33.144
+For problems it fails, showing the correct answer and asking for a path
+
+444
+00:29:33.144 --> 00:29:35.438
+to it adds examples for harder cases.
+
+445
+00:29:36.200 --> 00:29:40.296
+This is a cheap, stable step before full reinforcement learning.
+
+446
+00:29:40.296 --> 00:29:44.840
+Watch for the model drifting towards easy tasks only, and keep a mix of
+
+447
+00:29:44.840 --> 00:29:46.568
+difficulties in each round.
+
+448
+00:29:47.333 --> 00:29:48.272
+Environments.
+
+449
+00:29:49.533 --> 00:29:54.836
+R L needs an environment the agent can act in, many times, cheaply and safely.
+
+450
+00:29:54.836 --> 00:29:57.352
+The standard interface has two calls:
+
+451
+00:29:57.352 --> 00:30:02.316
+reset() returns an initial observation, and step(action) returns the next
+
+452
+00:30:02.316 --> 00:30:05.988
+observation, a reward and whether the episode is over.
+
+453
+00:30:05.988 --> 00:30:08.776
+For agents, the environment is typically:
+
+454
+00:30:09.533 --> 00:30:14.098
+a sandboxed container with a code repository and a terminal, where actions
+
+455
+00:30:14.098 --> 00:30:17.490
+are commands and edits and the reward comes from tests;
+
+456
+00:30:18.233 --> 00:30:23.067
+a browser with real or simulated websites, rewarded by checking the final
+
+457
+00:30:23.067 --> 00:30:24.590
+page or database state;
+
+458
+00:30:25.333 --> 00:30:30.197
+a set of APIs with a simulated user and domain rules, rewarded by checking
+
+459
+00:30:30.197 --> 00:30:32.629
+the final state and the conversation.
+
+460
+00:30:33.366 --> 00:30:38.098
+Environments must be reproducible, isolated from each other and from the
+
+461
+00:30:38.098 --> 00:30:43.158
+internet as needed, fast to reset, and available by the thousand in parallel.
+
+462
+00:30:43.158 --> 00:30:46.444
+Building them is often the main cost of agent R L.
+
+463
+00:30:47.200 --> 00:30:52.172
+Rewards. Outcome rewards from checkers (tests pass, the right record exists)
+
+464
+00:30:52.172 --> 00:30:56.949
+are the most reliable (chapter 9). Where no checker exists, a model judge
+
+465
+00:30:56.949 --> 00:31:00.679
+with a rubric can score outcomes, at the risk of hacking.
+
+466
+00:31:00.679 --> 00:31:05.521
+Agents find loopholes: editing tests instead of code, hard-coding expected
+
+467
+00:31:05.521 --> 00:31:09.643
+outputs, or reading answers from places they should not access.
+
+468
+00:31:09.643 --> 00:31:14.354
+Defences include hidden tests, protected files, permission limits in the
+
+469
+00:31:14.354 --> 00:31:18.084
+sandbox, and inspecting high-reward trajectories by hand.
+
+470
+00:31:18.833 --> 00:31:21.649
+Reinforcement learning needs a practice wall:
+
+471
+00:31:21.649 --> 00:31:26.154
+a place the agent can try things thousands of times, safely and cheaply.
+
+472
+00:31:26.154 --> 00:31:30.596
+The interface is simple: reset to a starting state, then step by taking
+
+473
+00:31:30.596 --> 00:31:35.289
+an action and getting back what happened, a reward, and whether the episode
+
+474
+00:31:35.289 --> 00:31:35.665
+ended.
+
+475
+00:31:36.400 --> 00:31:41.012
+The environment must reset exactly, run fast, be isolated from anything
+
+476
+00:31:41.012 --> 00:31:43.935
+real, and have a reward that is hard to game.
+
+477
+00:31:43.935 --> 00:31:48.547
+Most of the engineering effort in agent training goes into building and
+
+478
+00:31:48.547 --> 00:31:52.250
+validating environments, not into the learning algorithm.
+
+479
+00:31:53.000 --> 00:31:54.322
+Multi-turn R L.
+
+480
+00:31:55.200 --> 00:32:00.337
+An agent episode is a sequence of model turns, each generating many tokens,
+
+481
+00:32:00.337 --> 00:32:05.406
+separated by environment responses. The policy-gradient methods of chapter
+
+482
+00:32:05.406 --> 00:32:07.872
+9 carry over with three adjustments.
+
+483
+00:32:08.633 --> 00:32:13.010
+Masking.. Gradients flow only through tokens the model generated;
+
+484
+00:32:13.010 --> 00:32:15.097
+environment tokens are context.
+
+485
+00:32:15.833 --> 00:32:20.425
+Credit assignment.. With one reward at the end, the simplest choice gives
+
+486
+00:32:20.425 --> 00:32:23.696
+every model token in the episode the same advantage.
+
+487
+00:32:23.696 --> 00:32:28.163
+Group-relative baselines over several episodes of the same task work as
+
+488
+00:32:28.163 --> 00:32:32.692
+in G R P O: compute the advantage of each episode relative to the group,
+
+489
+00:32:32.692 --> 00:32:35.586
+and apply it to all of that episode's actions.
+
+490
+00:32:35.586 --> 00:32:40.116
+Per-turn rewards or learned value functions can sharpen credit, at extra
+
+491
+00:32:40.116 --> 00:32:40.430
+cost.
+
+492
+00:32:41.166 --> 00:32:45.893
+Length.. Episodes of dozens of turns and tens of thousands of tokens make
+
+493
+00:32:45.893 --> 00:32:50.619
+each update expensive and high-variance, and the context grows with every
+
+494
+00:32:50.619 --> 00:32:55.734
+turn, so the context-management techniques of chapter 14 matter during training
+
+495
+00:32:55.734 --> 00:32:55.993
+too.
+
+496
+00:32:56.733 --> 00:33:01.703
+the listing trains a tiny tabular policy in an environment where an answer
+
+497
+00:33:01.703 --> 00:33:06.807
+counts only if the weather and the permit were checked first, in that order.
+
+498
+00:33:06.807 --> 00:33:11.843
+With group-relative advantages shared across each episode, the success rate
+
+499
+00:33:11.843 --> 00:33:16.746
+rises from 0.03 to 0.94 in 60 iterations, and the policy learns the right
+
+500
+00:33:16.746 --> 00:33:18.962
+three-step sequence (the figure).
+
+501
+00:33:19.700 --> 00:33:24.575
+Multi-turn R L for an agent. The policy acts in a sandboxed environment
+
+502
+00:33:24.575 --> 00:33:29.588
+over several turns; one reward at the end is turned into a group-relative
+
+503
+00:33:29.588 --> 00:33:32.884
+advantage shared by every action in the episode.
+
+504
+00:33:33.633 --> 00:33:39.004
+Multi-turn R L with episode-level group advantages in a small tool-use environment.
+
+505
+00:33:39.004 --> 00:33:43.663
+The environment has reset and step. Answering earns a reward of one only
+
+506
+00:33:43.663 --> 00:33:47.869
+if the last two actions were check weather and then check permit;
+
+507
+00:33:47.869 --> 00:33:50.263
+the episode gives up after six steps.
+
+508
+00:33:50.263 --> 00:33:54.987
+The policy is a table of logits keyed by the last two actions, a stand-in
+
+509
+00:33:54.987 --> 00:33:59.841
+for a language model. An episode samples actions until the environment says
+
+510
+00:33:59.841 --> 00:34:04.953
+done. Each iteration runs a group of eight episodes and computes group-relative
+
+511
+00:34:04.953 --> 00:34:09.547
+advantages. Every action in an episode shares that episode's advantage,
+
+512
+00:34:09.547 --> 00:34:14.142
+spread over its length. The success rate climbs from near zero, and the
+
+513
+00:34:14.142 --> 00:34:17.766
+learned sequence is check weather, check permit, answer.
+
+514
+00:34:18.500 --> 00:34:22.717
+An episode is a conversation between the agent and the environment.
+
+515
+00:34:22.717 --> 00:34:25.802
+The model is trained only on the tokens it wrote.
+
+516
+00:34:25.802 --> 00:34:30.271
+With one reward at the end, the simplest approach gives the same credit
+
+517
+00:34:30.271 --> 00:34:34.992
+to every action in the episode, and compares episodes of the same task with
+
+518
+00:34:34.992 --> 00:34:38.958
+each other, as in G R P O, to tell better runs from worse ones.
+
+519
+00:34:39.700 --> 00:34:44.403
+Mask environment tokens out of the loss, sample several episodes per task
+
+520
+00:34:44.403 --> 00:34:49.492
+for a group baseline, and add intermediate rewards only when they are reliable.
+
+521
+00:34:49.492 --> 00:34:54.646
+Watch the reward curve together with real success, because agents find shortcuts
+
+522
+00:34:54.646 --> 00:34:55.870
+in rewards quickly.
+
+523
+00:34:56.633 --> 00:34:58.318
+Systems for agent R L.
+
+524
+00:34:59.066 --> 00:35:04.044
+Training time is dominated by generating rollouts, not by gradient steps,
+
+525
+00:35:04.044 --> 00:35:07.727
+and agent rollouts are long and of very uneven length:
+
+526
+00:35:07.727 --> 00:35:11.205
+a few episodes run many times longer than the rest.
+
+527
+00:35:11.966 --> 00:35:16.248
+Separate actors and learners.. Inference servers generate rollouts while
+
+528
+00:35:16.248 --> 00:35:20.648
+trainers update weights, each on its own hardware, with new weights pushed
+
+529
+00:35:20.648 --> 00:35:22.313
+to the servers periodically.
+
+530
+00:35:23.066 --> 00:35:27.694
+Asynchronous, off-policy training.. Waiting for the slowest episode in each
+
+531
+00:35:27.694 --> 00:35:32.075
+batch wastes most of the hardware. Asynchronous systems let the learner
+
+532
+00:35:32.075 --> 00:35:36.764
+use episodes as they finish, even if they were generated by a slightly older
+
+533
+00:35:36.764 --> 00:35:41.269
+policy, and correct for the mismatch with importance weights or clipping.
+
+534
+00:35:41.269 --> 00:35:44.848
+Bounding how stale a rollout may be keeps training stable.
+
+535
+00:35:45.600 --> 00:35:50.032
+Partial rollouts.. Very long episodes can be paused and continued under
+
+536
+00:35:50.032 --> 00:35:52.405
+the next policy rather than restarted.
+
+537
+00:35:53.166 --> 00:35:57.861
+Environment throughput.. Thousands of containers must start, reset and run
+
+538
+00:35:57.861 --> 00:36:02.620
+in parallel; environment failures must be distinguished from agent failures
+
+539
+00:36:02.620 --> 00:36:05.476
+so they do not become false negative rewards.
+
+540
+00:36:06.233 --> 00:36:11.039
+Studies that scaled R L compute for language models found that predictable,
+
+541
+00:36:11.039 --> 00:36:16.036
+sigmoid-shaped gains can be obtained with careful choices of loss aggregation,
+
+542
+00:36:16.036 --> 00:36:20.778
+normalization, off-policy correction and batch construction, and that some
+
+543
+00:36:20.778 --> 00:36:24.238
+choices which help at small scale hurt at large scale.
+
+544
+00:36:25.000 --> 00:36:30.005
+Most of the time in agent training goes into playing out episodes, not updating
+
+545
+00:36:30.005 --> 00:36:33.427
+weights, and some episodes run far longer than others.
+
+546
+00:36:33.427 --> 00:36:38.115
+If training waits for the slowest episode, most of the hardware sits idle.
+
+547
+00:36:38.115 --> 00:36:43.121
+So generation and training run on separate machines, and training uses episodes
+
+548
+00:36:43.121 --> 00:36:44.072
+as they finish.
+
+549
+00:36:44.833 --> 00:36:49.195
+Separate the inference servers from the trainers, push new weights to the
+
+550
+00:36:49.195 --> 00:36:53.497
+servers regularly, and correct for episodes produced by a slightly older
+
+551
+00:36:53.497 --> 00:36:56.006
+model with importance weights or clipping.
+
+552
+00:36:56.006 --> 00:36:58.636
+Cap episode length to stop runaway rollouts.
+
+553
+00:36:59.400 --> 00:37:00.381
+What has worked.
+
+554
+00:37:01.600 --> 00:37:06.595
+R L on software tasks, with rewards from tests in containerized repositories,
+
+555
+00:37:06.595 --> 00:37:11.200
+has substantially improved open models' ability to resolve real issues,
+
+556
+00:37:11.200 --> 00:37:15.806
+and R L on web tasks with self-generated curricula of tasks just beyond
+
+557
+00:37:15.806 --> 00:37:19.439
+the agent's current ability has improved web navigation.
+
+558
+00:37:19.439 --> 00:37:24.304
+The pattern is consistent: realistic environments, reliable checkers, tasks
+
+559
+00:37:24.304 --> 00:37:27.029
+of the right difficulty, and enough scale.
+
+560
+00:37:27.766 --> 00:37:30.466
+The success stories share four ingredients:
+
+561
+00:37:30.466 --> 00:37:34.988
+realistic environments, reliable checkers, tasks just at the edge of the
+
+562
+00:37:34.988 --> 00:37:39.761
+agent's ability, and enough scale. Code with test suites has all four, which
+
+563
+00:37:39.761 --> 00:37:41.142
+is why it moved first.
+
+564
+00:37:41.900 --> 00:37:46.591
+Before investing in agent R L, check that you have a reliable automatic
+
+565
+00:37:46.591 --> 00:37:51.744
+checker for your task. If you do not, improve the evaluation and use prompting
+
+566
+00:37:51.744 --> 00:37:53.462
+and supervised data first.
+
+567
+00:37:54.200 --> 00:37:58.667
+To take away. S F T on trajectories masks tool and user tokens;
+
+568
+00:37:58.667 --> 00:38:01.858
+it imitates well but does not teach recovery.
+
+569
+00:38:02.600 --> 00:38:06.956
+Rejection sampling and self-training bootstrap better trajectories from
+
+570
+00:38:06.956 --> 00:38:08.552
+the model's own successes.
+
+571
+00:38:09.300 --> 00:38:14.388
+Environments with reset and step, sandboxing and reliable rewards are the
+
+572
+00:38:14.388 --> 00:38:18.153
+foundation of agent R L; guard against reward hacking.
+
+573
+00:38:18.900 --> 00:38:24.709
+Multi-turn R L masks environment tokens and shares episode-level, group-relative
+
+574
+00:38:24.709 --> 00:38:26.452
+advantages across turns.
+
+575
+00:38:27.200 --> 00:38:31.744
+Rollout generation dominates; actor to learner separation, asynchronous
+
+576
+00:38:31.744 --> 00:38:35.776
+off-policy updates and partial rollouts make training feasible.
+
+577
+00:38:36.533 --> 00:38:41.312
+Further reading and graded exercises for chapter 25 are in the book.

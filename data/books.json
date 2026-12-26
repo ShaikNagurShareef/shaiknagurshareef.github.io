@@ -9,19 +9,19 @@
     "publisher": "Zenodo",
     "doi": "10.5281/zenodo.25634631",
     "url": "https://zenodo.org/records/25634631",
-    "pdf": "https://zenodo.org/records/25634631/files/Robots_on_a_Rope.pdf?download=1",
-    "pages": 279,
+    "pdf": "/data/books/robots-on-a-rope/Robots_on_a_Rope.pdf",
+    "pages": 285,
     "cover": "/img/book-robots-on-a-rope.webp",
     "summary": "A textbook on large language models and the AI agents built on them, from tokenization and the transformer to multi-agent systems. The second book in the Too Many Robot Cooks series.",
     "parts": [
       "Language Models: tokenization and embeddings, the transformer, modern LLM blocks (RMSNorm, RoPE, SwiGLU, grouped-query attention, mixture of experts), compute and memory accounting, GPU kernels and parallelism, scaling laws, pretraining data, post-training (SFT, RLHF, DPO), reinforcement learning for reasoning, inference, evaluation and multimodal models",
       "The Single Agent: what an agent is, context engineering, tools and protocols such as MCP, retrieval, memory and skills, and planning, patterns and search",
       "Teams and Systems: multi-agent systems, frameworks, harnesses and observability, reliability, and serving agents efficiently",
-      "Making Agents Better: data from agent traces, prompt and program optimization, and training agents with SFT and RL",
-      "Trust: evaluating agents and designing benchmarks, graders and LLM judges, and safety, security and privacy",
-      "Agents at Work: coding agents, computer-use and deep-research agents, proactive agents that work with people, and open problems"
+      "Making Agents Better: data from agent traces, prompt and program optimization, evolving the harness, and training agents with SFT and RL",
+      "Trust: evaluating agents and designing benchmarks, goal, plan and action checks, graders and LLM judges, and safety, security and privacy",
+      "Agents at Work: coding agents, computer-use and deep-research agents, agents for scientific discovery, embodied agents and vision-language-action models, proactive agents that work with people, and open problems"
     ],
-    "facts": "32 chapters · 55 figures · 48 code listings",
+    "facts": "32 chapters · 59 figures · 48 code listings",
     "keywords": [
       "Large language models",
       "AI agents",

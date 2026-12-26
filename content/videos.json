@@ -33,6 +33,24 @@
           "title": "Teams and Systems",
           "pdf": "/data/videos/robots-on-a-rope/slides/part3.pdf",
           "slides": 427
+        },
+        {
+          "chapter": 4,
+          "title": "Making Agents Better",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part4.pdf",
+          "slides": 332
+        },
+        {
+          "chapter": 5,
+          "title": "Trust",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part5.pdf",
+          "slides": 330
+        },
+        {
+          "chapter": 6,
+          "title": "Agents at Work",
+          "pdf": "/data/videos/robots-on-a-rope/slides/part6.pdf",
+          "slides": 281
         }
       ],
       "videos": [
@@ -157,6 +175,82 @@
             {
               "t": 2284,
               "title": "Chapter 22: Serving Agents Efficiently"
+            }
+          ]
+        },
+        {
+          "chapter": 4,
+          "title": "Making Agents Better",
+          "date": "2026-12-26",
+          "summary": "How agents get better over time: turning agent traces into data, optimizing prompts and programs, evolving the harness itself, and training agents with supervised fine-tuning and reinforcement learning.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part4_Making_Agents_Better.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part4.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part4.webp",
+          "duration": 2328.8,
+          "sections": [
+            {
+              "t": 12,
+              "title": "Chapter 23: Data from Agents"
+            },
+            {
+              "t": 752,
+              "title": "Chapter 24: Optimizing Prompts and Programs"
+            },
+            {
+              "t": 1585,
+              "title": "Chapter 25: Training Agents with SFT and RL"
+            }
+          ]
+        },
+        {
+          "chapter": 5,
+          "title": "Trust",
+          "date": "2026-12-26",
+          "summary": "How to trust an agent: evaluating agents and designing benchmarks, goal, plan and action checks, graders and LLM judges, and safety, security and privacy, including bounded authority over data.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part5_Trust.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part5.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part5.webp",
+          "duration": 2283.6,
+          "sections": [
+            {
+              "t": 9,
+              "title": "Chapter 26: Evaluating Agents and Designing Benchmarks"
+            },
+            {
+              "t": 824,
+              "title": "Chapter 27: Graders and Judges"
+            },
+            {
+              "t": 1455,
+              "title": "Chapter 28: Safety, Security and Privacy"
+            }
+          ]
+        },
+        {
+          "chapter": 6,
+          "title": "Agents at Work",
+          "date": "2026-12-26",
+          "summary": "Agents doing real work: coding agents, computer-use and deep-research agents, agents for scientific discovery, embodied agents and vision-language-action models, proactive agents that work alongside people, and open problems.",
+          "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part6_Agents_at_Work.mp4",
+          "captions": "/data/videos/robots-on-a-rope/part6.en.vtt",
+          "thumbnail": "/img/videos/robots-on-a-rope/part6.webp",
+          "duration": 2090.6,
+          "sections": [
+            {
+              "t": 12,
+              "title": "Chapter 29: Coding Agents"
+            },
+            {
+              "t": 459,
+              "title": "Chapter 30: Computer-Use, Research and Embodied Agents"
+            },
+            {
+              "t": 1301,
+              "title": "Chapter 31: Proactive Agents and Working with People"
+            },
+            {
+              "t": 1762,
+              "title": "Chapter 32: Open Problems"
             }
           ]
         }

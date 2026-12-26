@@ -1,0 +1,2077 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:03.488
+Agents at Work. The summit is real work done well.
+
+2
+00:00:03.488 --> 00:00:08.334
+This part looks at agents that write code, use computers, research questions
+
+3
+00:00:08.334 --> 00:00:11.841
+and act on our behalf, and at the problems still ahead.
+
+4
+00:00:12.600 --> 00:00:17.714
+Chapter 29. Coding Agents. Software is the first domain where agents do
+
+5
+00:00:17.714 --> 00:00:22.828
+substantial work unsupervised, because code comes with its own referee:
+
+6
+00:00:22.828 --> 00:00:25.421
+it runs, and the tests pass or fail.
+
+7
+00:00:26.166 --> 00:00:30.709
+In this chapter you will learn to explain why software suits agents, and
+
+8
+00:00:30.709 --> 00:00:33.106
+what a coding agent's loop looks like;
+
+9
+00:00:33.106 --> 00:00:35.567
+design the agent to computer interface:
+
+10
+00:00:35.567 --> 00:00:38.091
+viewing, searching, editing and running;
+
+11
+00:00:38.091 --> 00:00:42.128
+compare agent designs with fixed pipelines for resolving issues;
+
+12
+00:00:42.128 --> 00:00:45.472
+localize faults, edit reliably and verify with tests;
+
+13
+00:00:45.472 --> 00:00:49.889
+run long coding tasks over many sessions, and keep coding agents safe.
+
+14
+00:00:50.633 --> 00:00:51.529
+Why code.
+
+15
+00:00:52.833 --> 00:00:55.412
+Code is text, which models handle well;
+
+16
+00:00:55.412 --> 00:00:59.049
+it lives in files and terminals, which tools can reach;
+
+17
+00:00:59.049 --> 00:01:03.877
+and it has executable checks, which give feedback during work and rewards
+
+18
+00:01:03.877 --> 00:01:08.770
+during training (chapter 25). Benchmarks built from real repository issues
+
+19
+00:01:08.770 --> 00:01:13.465
+and their tests turned coding into a measurable target, and progress on
+
+20
+00:01:13.465 --> 00:01:18.425
+them has been rapid. Coding agents now range from assistants inside editors
+
+21
+00:01:18.425 --> 00:01:23.451
+to command-line agents that work through tasks on their own, to cloud agents
+
+22
+00:01:23.451 --> 00:01:26.427
+that take an issue and return a pull request.
+
+23
+00:01:27.166 --> 00:01:27.934
+The loop.
+
+24
+00:01:29.366 --> 00:01:32.130
+A coding agent typically: reads the task;
+
+25
+00:01:32.130 --> 00:01:36.444
+explores the repository by listing, searching and viewing files;
+
+26
+00:01:36.444 --> 00:01:40.758
+reproduces the problem, often by writing a small script or test;
+
+27
+00:01:40.758 --> 00:01:43.387
+edits code; runs tests; reads failures;
+
+28
+00:01:43.387 --> 00:01:47.498
+and repeats until the tests pass, then summarizes the change.
+
+29
+00:01:47.498 --> 00:01:51.408
+the listing runs this loop on a real temporary repository:
+
+30
+00:01:51.408 --> 00:01:56.194
+the tests fail, the agent searches and views the function, a vague edit
+
+31
+00:01:56.194 --> 00:02:01.317
+is refused because its target text matches twice, a precise edit is applied,
+
+32
+00:02:01.317 --> 00:02:02.598
+and the tests pass.
+
+33
+00:02:03.333 --> 00:02:06.095
+A coding agent's loop on a real repository:
+
+34
+00:02:06.095 --> 00:02:10.013
+run tests, search, view, edit with a uniqueness check, rerun.
+
+35
+00:02:10.013 --> 00:02:14.316
+A real repository is created with a grading function and its tests.
+
+36
+00:02:14.316 --> 00:02:18.812
+One test expects a considerable level that the code does not have yet.
+
+37
+00:02:18.812 --> 00:02:22.152
+The agent-computer interface is a few precise tools.
+
+38
+00:02:22.152 --> 00:02:26.776
+View shows numbered lines, and search lists matching lines with file and
+
+39
+00:02:26.776 --> 00:02:31.529
+line number. String replace refuses any edit whose old text does not match
+
+40
+00:02:31.529 --> 00:02:34.676
+exactly once, and says how many matches it found.
+
+41
+00:02:34.676 --> 00:02:39.365
+Run tests really runs them in a subprocess and reports which ones failed.
+
+42
+00:02:39.365 --> 00:02:43.989
+The scripted agent runs the tests, finds and views the function, tries a
+
+43
+00:02:43.989 --> 00:02:48.742
+vague edit that is refused, makes a precise one, and runs the tests again,
+
+44
+00:02:48.742 --> 00:02:49.706
+which now pass.
+
+45
+00:02:50.466 --> 00:02:52.472
+The agent to computer interface.
+
+46
+00:02:53.233 --> 00:02:58.173
+How the agent sees and changes code matters as much as the model (chapter
+
+47
+00:02:58.173 --> 00:03:01.084
+15). Lessons from building such interfaces:
+
+48
+00:03:01.833 --> 00:03:06.331
+Viewing. in windows of lines with line numbers, rather than whole files,
+
+49
+00:03:06.331 --> 00:03:09.705
+keeps context small and lets edits refer to locations.
+
+50
+00:03:10.466 --> 00:03:15.060
+Searching. by text and symbol, with results summarized, helps the agent
+
+51
+00:03:15.060 --> 00:03:18.296
+find the right file quickly in large repositories.
+
+52
+00:03:19.033 --> 00:03:23.940
+Editing. by replacing an exact, unique snippet with new text is more reliable
+
+53
+00:03:23.940 --> 00:03:28.593
+than rewriting whole files or producing line-numbered diffs, which models
+
+54
+00:03:28.593 --> 00:03:33.118
+get slightly wrong. The tool should refuse ambiguous matches and report
+
+55
+00:03:33.118 --> 00:03:34.265
+why (the listing).
+
+56
+00:03:35.000 --> 00:03:39.946
+Feedback. such as a linter run after each edit catches syntax errors immediately,
+
+57
+00:03:39.946 --> 00:03:41.229
+before they compound.
+
+58
+00:03:41.966 --> 00:03:46.668
+Execution. in a shell, with timeouts and truncated output, lets the agent
+
+59
+00:03:46.668 --> 00:03:48.601
+run tests, scripts and builds.
+
+60
+00:03:49.366 --> 00:03:50.774
+Agents and pipelines.
+
+61
+00:03:51.566 --> 00:03:54.709
+Not every coding task needs an autonomous agent.
+
+62
+00:03:54.709 --> 00:03:59.685
+A fixed pipeline of localize (find the relevant files and functions), repair
+
+63
+00:03:59.685 --> 00:04:04.334
+(generate several candidate patches) and validate (run tests, including
+
+64
+00:04:04.334 --> 00:04:09.506
+generated reproduction tests, and pick a patch) proved a strong, cheap baseline
+
+65
+00:04:09.506 --> 00:04:14.810
+on issue-resolution benchmarks. Agents do better when the task needs exploration,
+
+66
+00:04:14.810 --> 00:04:19.524
+such as setting up an environment, understanding an unfamiliar codebase,
+
+67
+00:04:19.524 --> 00:04:23.060
+or iterating on failures the pipeline did not foresee.
+
+68
+00:04:23.060 --> 00:04:27.905
+Many systems mix the two: a pipeline for the common path, an agent for the
+
+69
+00:04:27.905 --> 00:04:28.232
+rest.
+
+70
+00:04:28.966 --> 00:04:31.718
+Localization, editing and verification.
+
+71
+00:04:32.466 --> 00:04:37.141
+Localization. Finding where to change code is often the hardest step.
+
+72
+00:04:37.141 --> 00:04:41.952
+Useful aids include a compact repository map listing files, classes and
+
+73
+00:04:41.952 --> 00:04:44.866
+functions; search by symbol and by meaning;
+
+74
+00:04:44.866 --> 00:04:47.711
+following stack traces from failing tests;
+
+75
+00:04:47.711 --> 00:04:52.522
+and asking the model to rank candidate locations before reading them in
+
+76
+00:04:52.522 --> 00:04:52.861
+full.
+
+77
+00:04:53.600 --> 00:04:58.609
+Verification. Tests are the referee, but only if they test the right thing.
+
+78
+00:04:58.609 --> 00:05:03.552
+Good agents write a reproduction test that fails before the fix and passes
+
+79
+00:05:03.552 --> 00:05:07.493
+after it; run the existing test suite to catch regressions;
+
+80
+00:05:07.493 --> 00:05:12.569
+and avoid changing tests to make them pass, a classic form of reward hacking
+
+81
+00:05:12.569 --> 00:05:17.645
+(chapter 25). Graders for coding benchmarks use hidden tests the agent never
+
+82
+00:05:17.645 --> 00:05:22.455
+sees for this reason. Review, by people or by a second agent reading the
+
+83
+00:05:22.455 --> 00:05:27.197
+diff, catches problems tests miss: over-engineering, unrelated changes,
+
+84
+00:05:27.197 --> 00:05:28.132
+insecure code.
+
+85
+00:05:28.866 --> 00:05:30.018
+Long-running work.
+
+86
+00:05:31.066 --> 00:05:36.091
+Large tasks, such as building an application or migrating a codebase, take
+
+87
+00:05:36.091 --> 00:05:38.536
+many hours and many context windows.
+
+88
+00:05:38.536 --> 00:05:41.456
+Practices that make this work (chapter 14):
+
+89
+00:05:42.199 --> 00:05:47.132
+a project instruction file, read at the start of every session, with conventions,
+
+90
+00:05:47.132 --> 00:05:48.471
+commands and pitfalls;
+
+91
+00:05:49.233 --> 00:05:53.505
+an initial session that sets up the environment, writes a feature list or
+
+92
+00:05:53.505 --> 00:05:55.612
+plan and commits a working skeleton;
+
+93
+00:05:56.366 --> 00:06:01.297
+later sessions that each read the plan, the progress notes and the version-control
+
+94
+00:06:01.297 --> 00:06:05.566
+log, complete one feature, run the tests, commit, and update the notes,
+
+95
+00:06:05.566 --> 00:06:07.310
+leaving the repository clean;
+
+96
+00:06:08.066 --> 00:06:12.764
+sub-agents for searches and side investigations, so the main context stays
+
+97
+00:06:12.764 --> 00:06:13.271
+focused;
+
+98
+00:06:14.033 --> 00:06:18.771
+testing end to end as a user would, for example by driving a browser, not
+
+99
+00:06:18.771 --> 00:06:20.134
+only with unit tests.
+
+100
+00:06:20.899 --> 00:06:22.606
+Safety for coding agents.
+
+101
+00:06:23.366 --> 00:06:27.798
+Coding agents run commands, install packages and can reach the network,
+
+102
+00:06:27.798 --> 00:06:30.856
+which makes them powerful and risky (chapter 28).
+
+103
+00:06:30.856 --> 00:06:35.287
+Run them in sandboxes with limited file access and network allow-lists;
+
+104
+00:06:35.287 --> 00:06:39.968
+keep secrets out of their reach; require approval for destructive commands,
+
+105
+00:06:39.968 --> 00:06:42.590
+pushes to shared branches and deployments;
+
+106
+00:06:42.590 --> 00:06:47.084
+and treat repository content, issue text and dependency documentation as
+
+107
+00:06:47.084 --> 00:06:50.517
+untrusted input that may contain injected instructions.
+
+108
+00:06:50.517 --> 00:06:54.948
+Permission modes that range from asking before every command to running
+
+109
+00:06:54.948 --> 00:06:58.880
+freely in an isolated container let users choose the trade-off.
+
+110
+00:06:59.633 --> 00:07:04.497
+To take away. Code suits agents because tests provide feedback and rewards.
+
+111
+00:07:05.233 --> 00:07:09.988
+The interface matters: windowed views, search, exact-match edits, immediate
+
+112
+00:07:09.988 --> 00:07:12.017
+linting and sandboxed execution.
+
+113
+00:07:12.766 --> 00:07:16.880
+Localize to repair to validate pipelines are strong baselines;
+
+114
+00:07:16.880 --> 00:07:19.401
+agents win when exploration is needed.
+
+115
+00:07:20.166 --> 00:07:23.323
+Verify with reproduction tests and the full suite;
+
+116
+00:07:23.323 --> 00:07:25.596
+never let agents edit tests to pass;
+
+117
+00:07:25.596 --> 00:07:26.417
+review diffs.
+
+118
+00:07:27.166 --> 00:07:32.089
+Long tasks need instruction files, plans, progress notes, commits and fresh
+
+119
+00:07:32.089 --> 00:07:33.993
+sessions; sandbox everything.
+
+120
+00:07:34.733 --> 00:07:39.362
+Further reading and graded exercises for chapter 29 are in the book.
+
+121
+00:07:40.099 --> 00:07:43.434
+Chapter 30. Computer-Use, Research and Embodied Agents.
+
+122
+00:07:43.434 --> 00:07:47.739
+Most of the world's software was built for people to click, and most of
+
+123
+00:07:47.739 --> 00:07:52.286
+the world's knowledge is scattered across pages written for people to read.
+
+124
+00:07:52.286 --> 00:07:56.652
+This chapter covers the agents built for that world, then two kinds that
+
+125
+00:07:56.652 --> 00:08:00.835
+reach past the screen: agents that do science and agents with bodies.
+
+126
+00:08:01.599 --> 00:08:06.559
+In this chapter you will learn to describe how computer-use agents observe
+
+127
+00:08:06.559 --> 00:08:11.385
+screens and act on them; explain grounding and the main sources of error
+
+128
+00:08:11.385 --> 00:08:16.143
+in G U I agents; build a deep-research loop that plans, searches, reads
+
+129
+00:08:16.143 --> 00:08:20.969
+and writes with citations; verify research claims and handle conflicting
+
+130
+00:08:20.969 --> 00:08:24.052
+or weak sources; evaluate both kinds of agent;
+
+131
+00:08:24.052 --> 00:08:29.011
+explain how agents propose and test scientific hypotheses, and what limits
+
+132
+00:08:29.011 --> 00:08:34.105
+them; describe how language models and vision-language-action models control
+
+133
+00:08:34.105 --> 00:08:34.574
+robots.
+
+134
+00:08:35.333 --> 00:08:36.719
+Computer-use agents.
+
+135
+00:08:37.533 --> 00:08:40.968
+A computer-use agent operates a graphical interface:
+
+136
+00:08:40.968 --> 00:08:43.874
+a browser, a desktop application or a phone.
+
+137
+00:08:43.874 --> 00:08:48.631
+At each step it observes the screen, chooses an action such as clicking,
+
+138
+00:08:48.631 --> 00:08:52.594
+typing, scrolling or pressing keys, and observes the result.
+
+139
+00:08:53.333 --> 00:08:57.514
+Observations. Two kinds of observation are used, often together:
+
+140
+00:08:58.266 --> 00:09:02.649
+Screenshots. show what a person sees, work for any application, and need
+
+141
+00:09:02.649 --> 00:09:04.901
+a vision-language model (chapter 12).
+
+142
+00:09:05.666 --> 00:09:10.354
+Structured trees. from the accessibility interface or the page's document
+
+143
+00:09:10.354 --> 00:09:14.399
+model list elements with their roles, names, values and states.
+
+144
+00:09:14.399 --> 00:09:18.573
+They are compact and precise but can be incomplete or very large.
+
+145
+00:09:19.333 --> 00:09:23.719
+Set-of-marks prompting overlays numbered labels on interactive elements
+
+146
+00:09:23.719 --> 00:09:28.167
+in the screenshot, so the model can refer to element 4 rather than guess
+
+147
+00:09:28.167 --> 00:09:32.677
+coordinates. the listing renders an accessibility tree as such a numbered
+
+148
+00:09:32.677 --> 00:09:32.986
+list.
+
+149
+00:09:33.733 --> 00:09:38.721
+Grounding and actions. Grounding maps an intention (press the booking button)
+
+150
+00:09:38.721 --> 00:09:41.506
+to a specific element or screen coordinate.
+
+151
+00:09:41.506 --> 00:09:46.105
+It is a major source of error: similar-looking elements, small targets,
+
+152
+00:09:46.105 --> 00:09:48.567
+and elements outside the visible area.
+
+153
+00:09:48.567 --> 00:09:53.619
+Models trained specifically on screen data, and action spaces based on element
+
+154
+00:09:53.619 --> 00:09:58.283
+identifiers rather than raw coordinates where possible, reduce grounding
+
+155
+00:09:58.283 --> 00:10:03.401
+errors. the listing grounds a booking goal into three actions, first dismissing
+
+156
+00:10:03.401 --> 00:10:08.065
+a consent dialog that blocks the page, a small example of the unexpected
+
+157
+00:10:08.065 --> 00:10:10.591
+states real interfaces throw at agents.
+
+158
+00:10:11.333 --> 00:10:16.585
+A computer-use step: observe an accessibility tree, ground the goal to elements,
+
+159
+00:10:16.585 --> 00:10:20.459
+act. The screen is what an accessibility interface exposes:
+
+160
+00:10:20.459 --> 00:10:25.121
+each element's id, role, name and value, including a cookie dialog that
+
+161
+00:10:25.121 --> 00:10:30.111
+blocks the page. Render turns the tree into numbered lines, the set-of-marks
+
+162
+00:10:30.111 --> 00:10:33.984
+text the model reads. The stand-in policy grounds the goal:
+
+163
+00:10:33.984 --> 00:10:38.712
+dismiss blocking dialogs first, fill empty fields, then press the button
+
+164
+00:10:38.712 --> 00:10:43.242
+whose name contains book. Apply changes the screen after each action.
+
+165
+00:10:43.242 --> 00:10:47.969
+The run takes three steps: accept the dialog, type the party size, press
+
+166
+00:10:47.969 --> 00:10:48.297
+book.
+
+167
+00:10:49.033 --> 00:10:54.300
+Difficulties. G U I agents are slow, one screenshot and model call per action;
+
+168
+00:10:54.300 --> 00:10:58.419
+they face pop-ups, log-ins, captchas and layouts that change;
+
+169
+00:10:58.419 --> 00:11:03.349
+and they need many steps per task, so small per-step error rates compound
+
+170
+00:11:03.349 --> 00:11:08.144
+(chapter 21). When an A P I exists, it is almost always better than the
+
+171
+00:11:08.144 --> 00:11:13.006
+interface built for people. And because they can do anything a user can,
+
+172
+00:11:13.006 --> 00:11:15.775
+G U I agents need the strictest controls:
+
+173
+00:11:15.775 --> 00:11:21.244
+confirmation before purchases, sending and deleting, and no access to credentials
+
+174
+00:11:21.244 --> 00:11:23.203
+beyond the task (chapter 28).
+
+175
+00:11:23.966 --> 00:11:25.310
+Deep-research agents.
+
+176
+00:11:26.166 --> 00:11:31.083
+A deep-research agent answers questions that need many sources, by searching,
+
+177
+00:11:31.083 --> 00:11:35.873
+reading and synthesizing a cited report over minutes to hours (the figure).
+
+178
+00:11:36.633 --> 00:11:41.231
+A deep-research loop. The agent plans sub-questions, searches and reads,
+
+179
+00:11:41.231 --> 00:11:46.085
+keeps cited notes, checks coverage, writes, and verifies every claim against
+
+180
+00:11:46.085 --> 00:11:46.787
+its source.
+
+181
+00:11:47.533 --> 00:11:52.010
+The loop. Clarify and plan: restate the question, ask the user if it is
+
+182
+00:11:52.010 --> 00:11:54.722
+ambiguous, and break it into sub-questions.
+
+183
+00:11:55.466 --> 00:12:00.096
+Search and read: for each sub-question, search, open the most promising
+
+184
+00:12:00.096 --> 00:12:04.661
+results and extract relevant facts, each with its source (chapter 16).
+
+185
+00:12:05.399 --> 00:12:09.579
+Reflect: check which sub-questions are answered, which sources conflict,
+
+186
+00:12:09.579 --> 00:12:11.437
+and what to search next; repeat.
+
+187
+00:12:12.199 --> 00:12:16.658
+Write: organize the notes into a report, citing a source for every claim.
+
+188
+00:12:17.399 --> 00:12:22.598
+Verify: check each claim against the cited source, and remove or fix unsupported
+
+189
+00:12:22.598 --> 00:12:23.053
+claims.
+
+190
+00:12:23.799 --> 00:12:28.429
+Parallel sub-agents can research sub-questions at once (chapter 19).
+
+191
+00:12:28.429 --> 00:12:33.875
+Writing an outline first, from perspectives gathered by simulating conversations
+
+192
+00:12:33.875 --> 00:12:38.708
+with different experts, improves the coverage and organization of long,
+
+193
+00:12:38.708 --> 00:12:40.546
+encyclopedia-style reports.
+
+194
+00:12:41.299 --> 00:12:44.754
+the listing runs this loop over a small local corpus:
+
+195
+00:12:44.754 --> 00:12:49.513
+it plans three sub-questions, skips a stale forum post with no authority,
+
+196
+00:12:49.513 --> 00:12:54.271
+writes a three-claim report, and verifies that each claim is supported by
+
+197
+00:12:54.271 --> 00:12:55.379
+its cited source.
+
+198
+00:12:56.133 --> 00:13:00.918
+A deep-research loop over a local corpus, with authority filtering, coverage
+
+199
+00:13:00.918 --> 00:13:05.893
+checks and citation verification. The corpus has five sources with an authority
+
+200
+00:13:05.893 --> 00:13:08.978
+score. The old forum post is stale and gets zero.
+
+201
+00:13:08.978 --> 00:13:14.016
+Search ranks sources by word overlap with the query, breaking ties by authority.
+
+202
+00:13:14.016 --> 00:13:18.802
+Research splits the question into sub-questions, takes the best source above
+
+203
+00:13:18.802 --> 00:13:23.398
+the authority bar for each, writes a note with its source, and checks how
+
+204
+00:13:23.398 --> 00:13:28.121
+many sub-questions are covered. Verification pulls every claim and citation
+
+205
+00:13:28.121 --> 00:13:32.969
+out of the report and checks that the cited source really supports the claim.
+
+206
+00:13:33.733 --> 00:13:36.322
+Failure modes. Unsupported citations:.
+
+207
+00:13:36.322 --> 00:13:39.661
+a real source cited for a claim it does not make.
+
+208
+00:13:39.661 --> 00:13:43.205
+Verification against the source text is the defence.
+
+209
+00:13:43.966 --> 00:13:47.698
+Weak or stale sources. chosen because they rank highly.
+
+210
+00:13:47.698 --> 00:13:52.243
+Authority and date signals belong in source selection (chapter 16).
+
+211
+00:13:52.999 --> 00:13:56.920
+Premature stopping:. the agent writes before covering the question.
+
+212
+00:13:56.920 --> 00:13:59.143
+Coverage checks against the plan help.
+
+213
+00:13:59.899 --> 00:14:05.032
+Over-confident synthesis. that smooths over real disagreement between sources.
+
+214
+00:14:05.032 --> 00:14:08.454
+Conflicts should be reported, not resolved silently.
+
+215
+00:14:09.199 --> 00:14:11.226
+Agents for scientific discovery.
+
+216
+00:14:11.966 --> 00:14:14.802
+Deep research gathers what is already known.
+
+217
+00:14:14.802 --> 00:14:17.121
+A science agent goes a step further:
+
+218
+00:14:17.121 --> 00:14:19.635
+it proposes something new and tests it.
+
+219
+00:14:19.635 --> 00:14:22.986
+Its loop follows the scientific method (the figure):
+
+220
+00:14:22.986 --> 00:14:27.561
+read the literature, generate hypotheses, design an experiment, run it,
+
+221
+00:14:27.561 --> 00:14:30.654
+analyse the results and update what it believes.
+
+222
+00:14:31.399 --> 00:14:36.539
+A science agent's loop. Separate roles generate, critique and rank hypotheses;
+
+223
+00:14:36.539 --> 00:14:41.217
+experiments run in code, in a laboratory or with a scientist, and their
+
+224
+00:14:41.217 --> 00:14:44.775
+results, not the agent's opinion, decide what is kept.
+
+225
+00:14:45.533 --> 00:14:50.119
+Where the experiment runs. What the agent can test decides what it can discover.
+
+226
+00:14:50.866 --> 00:14:55.428
+In code.. When the experiment is a program, the agent can run thousands
+
+227
+00:14:55.428 --> 00:15:00.053
+of them. Evolutionary systems keep a population of programs, ask a model
+
+228
+00:15:00.053 --> 00:15:04.743
+to change the most promising ones, and keep the changes that an automatic
+
+229
+00:15:04.743 --> 00:15:09.562
+evaluator scores higher. This has found new constructions in combinatorics,
+
+230
+00:15:09.562 --> 00:15:14.509
+a faster way to multiply small matrices and better heuristics for data-centre
+
+231
+00:15:14.509 --> 00:15:18.171
+scheduling. Machine-learning research works the same way:
+
+232
+00:15:18.171 --> 00:15:23.182
+agents write training code, run it and read the results, and they are measured
+
+233
+00:15:23.182 --> 00:15:27.872
+on engineering tasks drawn from competitions and on reproducing published
+
+234
+00:15:27.872 --> 00:15:28.321
+papers.
+
+235
+00:15:29.066 --> 00:15:33.849
+In the laboratory.. Agents connected to chemistry tools and robotic laboratory
+
+236
+00:15:33.849 --> 00:15:38.878
+equipment have planned and carried out reactions, reading instrument documentation
+
+237
+00:15:38.878 --> 00:15:42.250
+and correcting their own procedures when a step failed.
+
+238
+00:15:42.999 --> 00:15:48.101
+With scientists.. Co-scientist systems use several agents to generate hypotheses,
+
+239
+00:15:48.101 --> 00:15:52.635
+critique them, rank them in pairwise tournaments and refine the winners,
+
+240
+00:15:52.635 --> 00:15:56.918
+while the scientist sets the goal and runs the decisive experiments.
+
+241
+00:15:56.918 --> 00:16:01.452
+Some of their drug-repurposing and target proposals were later supported
+
+242
+00:16:01.452 --> 00:16:02.711
+in laboratory tests.
+
+243
+00:16:03.466 --> 00:16:06.408
+What makes it hard. Science has no answer key.
+
+244
+00:16:06.408 --> 00:16:10.950
+A hypothesis can be fluent, plausible and wrong, and an agent that both
+
+245
+00:16:10.950 --> 00:16:14.532
+proposes and judges its own ideas rates them too highly.
+
+246
+00:16:14.532 --> 00:16:19.265
+Systems that write whole papers automatically can produce one cheaply, but
+
+247
+00:16:19.265 --> 00:16:23.934
+their papers often contain experimental mistakes and claims stronger than
+
+248
+00:16:23.934 --> 00:16:28.156
+the evidence. The defences are the ones used throughout this book:
+
+249
+00:16:28.156 --> 00:16:32.697
+a ground-truth check wherever one exists (a verifier, a simulation or a
+
+250
+00:16:32.697 --> 00:16:36.279
+laboratory result); judges kept separate from proposers;
+
+251
+00:16:36.279 --> 00:16:38.710
+novelty checks against the literature;
+
+252
+00:16:38.710 --> 00:16:42.036
+and a person who decides which results are believed.
+
+253
+00:16:42.036 --> 00:16:46.641
+Laboratory agents also need the strictest controls (chapter 28), because
+
+254
+00:16:46.641 --> 00:16:50.351
+physical actions and hazardous chemistry cannot be undone.
+
+255
+00:16:51.099 --> 00:16:52.294
+Embodied agents.
+
+256
+00:16:53.299 --> 00:16:57.584
+An embodied agent acts in the physical world through a robot body.
+
+257
+00:16:57.584 --> 00:17:02.907
+The loop is the same as for any agent (observe, decide, act), but the observations
+
+258
+00:17:02.907 --> 00:17:07.646
+are camera images and joint readings, the actions are motor commands, and
+
+259
+00:17:07.646 --> 00:17:09.918
+a wrong action can break something.
+
+260
+00:17:10.666 --> 00:17:15.043
+Language models as planners. The first designs kept a language model at
+
+261
+00:17:15.043 --> 00:17:18.001
+the top and existing robot skills at the bottom.
+
+262
+00:17:18.001 --> 00:17:22.501
+The model breaks an instruction such as I spilled my drink, can you help?
+
+263
+00:17:22.501 --> 00:17:26.939
+into steps. Each candidate step is scored by how useful the model thinks
+
+264
+00:17:26.939 --> 00:17:31.439
+it is and by a learned estimate of whether the robot can do it from where
+
+265
+00:17:31.439 --> 00:17:35.631
+it stands, its affordance; the robot runs the best step and repeats.
+
+266
+00:17:35.631 --> 00:17:40.315
+Feedback from the scene, such as the grasp failed, goes back into the prompt
+
+267
+00:17:40.315 --> 00:17:45.123
+so that the plan can change. A model can also write the control code directly,
+
+268
+00:17:45.123 --> 00:17:47.589
+calling perception and motion functions;
+
+269
+00:17:47.589 --> 00:17:51.966
+and in a simulated world such as Minecraft, an agent can grow a library
+
+270
+00:17:51.966 --> 00:17:55.417
+of skills written as code and reuse them in later tasks.
+
+271
+00:17:56.166 --> 00:18:00.804
+Vision-language-action models. A vision-language-action model goes further:
+
+272
+00:18:00.804 --> 00:18:05.255
+it takes camera images and an instruction and outputs the actions itself
+
+273
+00:18:05.255 --> 00:18:10.140
+(the figure). Starting from a pretrained vision-language model brings knowledge
+
+274
+00:18:10.140 --> 00:18:14.716
+from the web, such as recognizing objects that never appear in robot data;
+
+275
+00:18:14.716 --> 00:18:17.313
+robot demonstrations then teach it to act.
+
+276
+00:18:17.313 --> 00:18:22.198
+Actions can be written as tokens, with each joint's motion binned into discrete
+
+277
+00:18:22.198 --> 00:18:26.773
+values, or produced by a separate action head that generates a short chunk
+
+278
+00:18:26.773 --> 00:18:31.287
+of continuous actions at once with flow matching, a relative of diffusion
+
+279
+00:18:31.287 --> 00:18:35.677
+(chapter 12). Chunks suit fine, fast movements such as folding laundry.
+
+280
+00:18:35.677 --> 00:18:40.129
+Training on data from many different robots lets one model be fine-tuned
+
+281
+00:18:40.129 --> 00:18:41.365
+to control new ones.
+
+282
+00:18:42.099 --> 00:18:46.816
+A vision-language-action model. A pretrained vision-language backbone reads
+
+283
+00:18:46.816 --> 00:18:51.345
+images and the instruction; an action head turns its output into a chunk
+
+284
+00:18:51.345 --> 00:18:55.433
+of motor commands, which the robot executes before looking again.
+
+285
+00:18:56.166 --> 00:18:59.032
+What makes it hard. Data is the main limit:
+
+286
+00:18:59.032 --> 00:19:03.965
+robot demonstrations are slow and expensive to collect compared with text,
+
+287
+00:19:03.965 --> 00:19:08.898
+so simulation, datasets pooled across many robots and videos of people are
+
+288
+00:19:08.898 --> 00:19:13.830
+all used. Errors compound over long tasks as they do for G U I agents, and
+
+289
+00:19:13.830 --> 00:19:18.763
+the physical world does not reset. Evaluation needs real trials, which are
+
+290
+00:19:18.763 --> 00:19:23.629
+slow and noisy, so results should be reported over many attempts per task
+
+291
+00:19:23.629 --> 00:19:27.295
+with confidence intervals. And safety becomes physical:
+
+292
+00:19:27.295 --> 00:19:32.027
+limits on speed and force, a person able to stop the robot at any time,
+
+293
+00:19:32.027 --> 00:19:35.627
+and confirmation before actions that cannot be undone.
+
+294
+00:19:36.366 --> 00:19:37.902
+Evaluating these agents.
+
+295
+00:19:38.666 --> 00:19:43.481
+Computer-use agents are evaluated in realistic, resettable environments:
+
+296
+00:19:43.481 --> 00:19:48.364
+self-hosted websites, full desktop operating systems in virtual machines,
+
+297
+00:19:48.364 --> 00:19:52.711
+and recorded real-website tasks, graded by checking final states.
+
+298
+00:19:52.711 --> 00:19:57.927
+Deep-research agents are evaluated on questions with short, verifiable answers
+
+299
+00:19:57.927 --> 00:20:02.743
+that are hard to find, which test persistence in browsing, and on longer
+
+300
+00:20:02.743 --> 00:20:07.692
+reports graded by rubrics for coverage, correctness, citation accuracy and
+
+301
+00:20:07.692 --> 00:20:11.972
+organization, usually with calibrated model judges (chapter 27).
+
+302
+00:20:11.972 --> 00:20:15.918
+Science agents are evaluated where outcomes can be checked:
+
+303
+00:20:15.918 --> 00:20:21.201
+machine-learning engineering tasks with held-out scores, data-driven scientific
+
+304
+00:20:21.201 --> 00:20:26.217
+coding tasks, and reproducing published papers against rubrics written with
+
+305
+00:20:26.217 --> 00:20:31.233
+their authors. Embodied agents are evaluated by success rates over repeated
+
+306
+00:20:31.233 --> 00:20:32.905
+real or simulated trials.
+
+307
+00:20:33.666 --> 00:20:38.432
+To take away. Computer-use agents observe screenshots and structured trees,
+
+308
+00:20:38.432 --> 00:20:42.690
+and act by clicking and typing; set-of-marks labels help grounding.
+
+309
+00:20:43.433 --> 00:20:48.398
+Grounding errors, unexpected interface states and compounding per-step errors
+
+310
+00:20:48.398 --> 00:20:51.945
+are the main difficulties; prefer APIs when they exist.
+
+311
+00:20:52.699 --> 00:20:57.451
+Deep research is plan, search, read, reflect, write and verify, with a source
+
+312
+00:20:57.451 --> 00:20:58.438
+for every claim.
+
+313
+00:20:59.199 --> 00:21:04.286
+Verify citations against sources, weigh authority and freshness, check coverage,
+
+314
+00:21:04.286 --> 00:21:05.621
+and report conflicts.
+
+315
+00:21:06.366 --> 00:21:11.422
+Evaluate both in resettable environments with state- or rubric-based graders.
+
+316
+00:21:12.166 --> 00:21:15.607
+Science agents generate, test and rank hypotheses;
+
+317
+00:21:15.607 --> 00:21:20.631
+ground truth from code, simulation or the laboratory, not the agent's own
+
+318
+00:21:20.631 --> 00:21:22.833
+judgement, decides what is kept.
+
+319
+00:21:23.566 --> 00:21:28.300
+Robots are driven by language-model planners over existing skills or by
+
+320
+00:21:28.300 --> 00:21:32.035
+vision-language-action models that output action chunks;
+
+321
+00:21:32.035 --> 00:21:36.302
+data, compounding errors and physical safety are the hard parts.
+
+322
+00:21:37.066 --> 00:21:41.162
+Further reading and graded exercises for chapter 30 are in the book.
+
+323
+00:21:41.899 --> 00:21:45.090
+Chapter 31. Proactive Agents and Working with People.
+
+324
+00:21:45.090 --> 00:21:49.424
+The most useful assistant is not the one that does the most, but the one
+
+325
+00:21:49.424 --> 00:21:54.059
+that does the right thing at the right moment, and knows when to ask instead.
+
+326
+00:21:54.799 --> 00:21:59.607
+In this chapter you will learn to model users from their behaviour to predict
+
+327
+00:21:59.607 --> 00:22:04.102
+what they will need; decide when to act, suggest or wait, using expected
+
+328
+00:22:04.102 --> 00:22:08.909
+utility; design ambient agents that work in the background and involve people
+
+329
+00:22:08.909 --> 00:22:12.156
+well; choose levels of autonomy and calibrate trust;
+
+330
+00:22:12.156 --> 00:22:14.341
+think about how agents change work.
+
+331
+00:22:15.099 --> 00:22:16.742
+From reactive to proactive.
+
+332
+00:22:17.499 --> 00:22:21.758
+Most agents wait for a request. A proactive agent watches context, such
+
+333
+00:22:21.758 --> 00:22:26.316
+as the user's screen, e-mail, calendar or code, and offers help before being
+
+334
+00:22:26.316 --> 00:22:30.694
+asked: drafting the reply the user is about to write, noticing a conflict
+
+335
+00:22:30.694 --> 00:22:34.352
+in tomorrow's schedule, or running the tests the user forgot.
+
+336
+00:22:34.352 --> 00:22:38.970
+Doing this well requires predicting what the user wants, and deciding whether
+
+337
+00:22:38.970 --> 00:22:43.228
+acting on that prediction is worth the risk of being wrong and the cost
+
+338
+00:22:43.228 --> 00:22:44.187
+of interrupting.
+
+339
+00:22:44.933 --> 00:22:46.106
+Modelling the user.
+
+340
+00:22:47.133 --> 00:22:51.787
+A user model summarizes a person's goals, preferences, habits and current
+
+341
+00:22:51.787 --> 00:22:56.569
+activity. General user models can be built from observing ordinary computer
+
+342
+00:22:56.569 --> 00:23:01.797
+use: a model watches screenshots of activity over time and writes natural-language
+
+343
+00:23:01.797 --> 00:23:06.770
+propositions about the user (is preparing a grant proposal due Friday, prefers
+
+344
+00:23:06.770 --> 00:23:11.743
+short e-mails), each with a confidence, revising them as evidence accumulates.
+
+345
+00:23:11.743 --> 00:23:16.270
+Such models support next-action prediction, guessing what the user will
+
+346
+00:23:16.270 --> 00:23:19.394
+do next, and personalization across applications.
+
+347
+00:23:19.394 --> 00:23:24.112
+They are also intensely personal: what to observe, how long to keep it and
+
+348
+00:23:24.112 --> 00:23:27.809
+who can see it must be decided with the user (chapter 28).
+
+349
+00:23:28.566 --> 00:23:30.081
+Act, suggest or wait.
+
+350
+00:23:30.833 --> 00:23:35.456
+The classic principles of mixed-initiative interfaces cast this as a decision
+
+351
+00:23:35.456 --> 00:23:39.780
+under uncertainty. Let p be the probability that the user wants action A
+
+352
+00:23:39.780 --> 00:23:44.163
+. Let U(A,G) be the utility of acting when the user wants it, U( not A,G)
+
+353
+00:23:44.163 --> 00:23:48.427
+of not acting when they do, U(A, not G) of acting when they do not, and
+
+354
+00:23:48.427 --> 00:23:51.309
+U( not A, not G) of not acting when they do not.
+
+355
+00:23:51.309 --> 00:23:54.491
+Acting is better when its expected utility is higher:
+
+356
+00:23:55.233 --> 00:24:00.151
+which holds when p exceeds the threshold The left side is the average payoff
+
+357
+00:24:00.151 --> 00:24:04.811
+of acting. With probability p the user wanted the action, so we get U of
+
+358
+00:24:04.811 --> 00:24:09.406
+A and G; otherwise, with probability one minus p, we get U of A and not
+
+359
+00:24:09.406 --> 00:24:12.836
+G. The right side is the same average for not acting.
+
+360
+00:24:12.836 --> 00:24:16.395
+The agent should act only when the left side is bigger.
+
+361
+00:24:17.133 --> 00:24:19.926
+The numerator is the harm of acting wrongly;
+
+362
+00:24:19.926 --> 00:24:23.163
+the denominator adds the benefit of acting rightly.
+
+363
+00:24:23.163 --> 00:24:26.082
+Cheap, reversible actions have low thresholds;
+
+364
+00:24:26.082 --> 00:24:29.193
+costly, irreversible ones have thresholds near 1.
+
+365
+00:24:29.193 --> 00:24:31.922
+Between acting and waiting lies suggesting:
+
+366
+00:24:31.922 --> 00:24:36.619
+offering the action for one-click confirmation, worth it when the expected
+
+367
+00:24:36.619 --> 00:24:39.475
+benefit exceeds the cost of the interruption.
+
+368
+00:24:39.475 --> 00:24:42.649
+the listing computes thresholds for three actions:
+
+369
+00:24:42.649 --> 00:24:47.409
+drafting a reply is worth doing at 17 percent confidence, adding a calendar
+
+370
+00:24:47.409 --> 00:24:52.423
+event at 43 percent, and sending an e-mail only at 87 percent, with suggestions
+
+371
+00:24:52.423 --> 00:24:57.120
+filling the gap (the figure). P star is the confidence at which acting and
+
+372
+00:24:57.120 --> 00:25:01.627
+waiting are worth exactly the same. The top of the fraction is how much
+
+373
+00:25:01.627 --> 00:25:06.133
+worse acting is than waiting when the user did not want it, the cost of
+
+374
+00:25:06.133 --> 00:25:10.830
+a wrong action. The bottom adds that cost to the gain from acting when the
+
+375
+00:25:10.830 --> 00:25:15.591
+user did want it. When a mistake costs a lot compared with the gain, p star
+
+376
+00:25:15.591 --> 00:25:20.161
+moves close to one, so the agent should act only when it is nearly sure.
+
+377
+00:25:20.900 --> 00:25:25.600
+Act, suggest or wait. The threshold for acting rises with the harm of a
+
+378
+00:25:25.600 --> 00:25:30.632
+wrong action; below it, a suggestion is worthwhile when the expected benefit
+
+379
+00:25:30.632 --> 00:25:32.420
+outweighs the interruption.
+
+380
+00:25:33.166 --> 00:25:37.185
+Expected-utility thresholds for acting, suggesting or waiting.
+
+381
+00:25:37.185 --> 00:25:41.787
+Acting is worth it when the probability that the user wants it is above
+
+382
+00:25:41.787 --> 00:25:46.583
+a threshold: the harm of acting wrongly divided by that harm plus the gain
+
+383
+00:25:46.583 --> 00:25:50.926
+of acting rightly. Three actions with different costs of a mistake:
+
+384
+00:25:50.926 --> 00:25:55.334
+a draft costs little if unwanted, a wrongly sent e-mail costs a lot.
+
+385
+00:25:55.334 --> 00:25:59.936
+Below the threshold, a suggestion is made if the expected benefit beats
+
+386
+00:25:59.936 --> 00:26:03.565
+the cost of interrupting; otherwise the assistant waits.
+
+387
+00:26:03.565 --> 00:26:08.232
+Sending an e-mail needs about eighty-seven percent confidence before the
+
+388
+00:26:08.232 --> 00:26:09.917
+assistant acts on its own.
+
+389
+00:26:10.666 --> 00:26:13.013
+Timing matters as much as the decision.
+
+390
+00:26:13.013 --> 00:26:17.646
+Interruptions in the middle of focused work cost more than at natural breaks,
+
+391
+00:26:17.646 --> 00:26:21.738
+and suggestions that are often wrong train users to ignore them all.
+
+392
+00:26:22.500 --> 00:26:23.673
+Ambient agents.
+
+393
+00:26:24.700 --> 00:26:29.148
+Ambient agents run in the background, triggered by events such as a new
+
+394
+00:26:29.148 --> 00:26:33.847
+e-mail, a failed build or a calendar change, rather than by a chat message.
+
+395
+00:26:33.847 --> 00:26:38.295
+They handle many events without supervision and involve the person only
+
+396
+00:26:38.295 --> 00:26:40.550
+when needed, through three patterns:
+
+397
+00:26:41.299 --> 00:26:45.545
+Notify:. tell the person something happened, without asking for anything.
+
+398
+00:26:46.299 --> 00:26:50.950
+Question:. ask for information or a decision the agent needs to continue.
+
+399
+00:26:51.700 --> 00:26:56.442
+Review:. present a proposed action, such as a drafted reply or a planned
+
+400
+00:26:56.442 --> 00:27:00.724
+change, for approval, editing or rejection before it is executed.
+
+401
+00:27:01.466 --> 00:27:06.017
+An inbox of pending questions and reviews gives the person one place to
+
+402
+00:27:06.017 --> 00:27:10.632
+supervise many agents. Durable execution with interrupts (chapter 20) is
+
+403
+00:27:10.632 --> 00:27:15.183
+what makes this practical, since an agent may wait hours for an answer.
+
+404
+00:27:15.933 --> 00:27:17.256
+Autonomy and trust.
+
+405
+00:27:18.133 --> 00:27:21.752
+Autonomy is a design choice, not a property of the model.
+
+406
+00:27:21.752 --> 00:27:24.482
+One useful scale describes the user's role:
+
+407
+00:27:24.482 --> 00:27:27.148
+the user as operator, directing each step;
+
+408
+00:27:27.148 --> 00:27:31.656
+as collaborator, working alongside; as consultant, asked for input when
+
+409
+00:27:31.656 --> 00:27:36.100
+the agent needs it; as approver, signing off on consequential actions;
+
+410
+00:27:36.100 --> 00:27:40.798
+and as observer, only watching. The right level depends on the stakes, the
+
+411
+00:27:40.798 --> 00:27:45.432
+agent's demonstrated reliability and the user's wishes, and can differ by
+
+412
+00:27:45.432 --> 00:27:48.734
+action within one agent. Trust should be calibrated:
+
+413
+00:27:48.734 --> 00:27:53.241
+people over-trust agents that sound confident and under-trust ones that
+
+414
+00:27:53.241 --> 00:27:57.939
+made a memorable mistake. Showing plans, sources, uncertainty and a record
+
+415
+00:27:57.939 --> 00:28:02.447
+of what was done (chapter 21) helps people trust agents as much as they
+
+416
+00:28:02.447 --> 00:28:03.780
+deserve, and no more.
+
+417
+00:28:04.533 --> 00:28:05.749
+Agents and work.
+
+418
+00:28:06.733 --> 00:28:11.179
+Surveys that asked workers which of their tasks they want automated, and
+
+419
+00:28:11.179 --> 00:28:14.637
+compared this with what agents can do, found mismatches:
+
+420
+00:28:14.637 --> 00:28:19.207
+some tasks workers would happily hand over are not yet within reach, while
+
+421
+00:28:19.207 --> 00:28:22.727
+some tasks agents can do are ones workers prefer to keep.
+
+422
+00:28:22.727 --> 00:28:26.864
+Many workers want an equal partnership rather than full automation.
+
+423
+00:28:26.864 --> 00:28:31.557
+For builders, the lesson is to design agents around the parts of work people
+
+424
+00:28:31.557 --> 00:28:36.127
+want help with, keep people in charge of judgement they value, and measure
+
+425
+00:28:36.127 --> 00:28:40.882
+success by what the person accomplishes, not by how much the agent did alone.
+
+426
+00:28:41.633 --> 00:28:46.103
+To take away. Proactive agents predict needs from a user model built from
+
+427
+00:28:46.103 --> 00:28:48.246
+behaviour, with the user's consent.
+
+428
+00:28:49.000 --> 00:28:53.627
+Act when the probability of a wanted action exceeds a threshold set by the
+
+429
+00:28:53.627 --> 00:28:56.942
+costs of being wrong and the benefits of being right;
+
+430
+00:28:56.942 --> 00:28:58.130
+suggest in between.
+
+431
+00:28:58.866 --> 00:29:03.638
+Ambient agents work from events and involve people by notifying, asking
+
+432
+00:29:03.638 --> 00:29:05.117
+and requesting review.
+
+433
+00:29:05.866 --> 00:29:10.680
+Choose autonomy per action from operator to observer, and help users calibrate
+
+434
+00:29:10.680 --> 00:29:11.050
+trust.
+
+435
+00:29:11.800 --> 00:29:15.960
+Design for the work people want help with, and keep them in charge of what
+
+436
+00:29:15.960 --> 00:29:16.578
+they value.
+
+437
+00:29:17.333 --> 00:29:21.770
+Further reading and graded exercises for chapter 31 are in the book.
+
+438
+00:29:22.533 --> 00:29:27.231
+Chapter 32. Open Problems. From the top of one ridge you can see the next.
+
+439
+00:29:27.231 --> 00:29:31.803
+This chapter surveys what is still unsolved, as a map for the reader who
+
+440
+00:29:31.803 --> 00:29:33.264
+wants to keep climbing.
+
+441
+00:29:34.000 --> 00:29:38.339
+In this chapter you will learn to name the main open problems in building
+
+442
+00:29:38.339 --> 00:29:42.442
+agents; connect each to the chapters where its foundations were laid;
+
+443
+00:29:42.442 --> 00:29:45.712
+find promising directions for research and engineering.
+
+444
+00:29:46.466 --> 00:29:47.576
+Long horizons.
+
+445
+00:29:48.666 --> 00:29:53.184
+Measurements of the length of tasks, timed by how long they take skilled
+
+446
+00:29:53.184 --> 00:29:58.015
+people, that agents can complete with 50 percent reliability show that length
+
+447
+00:29:58.015 --> 00:30:02.470
+growing exponentially, doubling roughly every seven months over several
+
+448
+00:30:02.470 --> 00:30:05.042
+years. Yet reliability falls with length:
+
+449
+00:30:05.042 --> 00:30:09.811
+small per-step error rates compound (chapter 21), contexts overflow (chapter
+
+450
+00:30:09.811 --> 00:30:12.132
+14), and plans drift. Open questions:
+
+451
+00:30:12.132 --> 00:30:16.587
+how to make agents recover from their own mistakes rather than compound
+
+452
+00:30:16.587 --> 00:30:20.791
+them; how to keep goals and constraints intact across days of work;
+
+453
+00:30:20.791 --> 00:30:25.183
+and whether better models, better harnesses or both are the main path.
+
+454
+00:30:25.933 --> 00:30:27.128
+Learning on the job.
+
+455
+00:30:28.133 --> 00:30:32.793
+Today's agents mostly do not learn from experience after deployment, apart
+
+456
+00:30:32.793 --> 00:30:35.753
+from what memory and skills carry (chapter 17).
+
+457
+00:30:35.753 --> 00:30:40.413
+Continual learning, updating weights or durable knowledge from use without
+
+458
+00:30:40.413 --> 00:30:45.136
+forgetting earlier abilities or absorbing errors and attacks, remains open.
+
+459
+00:30:45.136 --> 00:30:49.607
+So does learning from the rich, open-ended feedback people give, beyond
+
+460
+00:30:49.607 --> 00:30:51.685
+scalar rewards (chapter 23 and ).
+
+461
+00:30:52.433 --> 00:30:53.308
+Measurement.
+
+462
+00:30:54.633 --> 00:30:59.590
+Benchmarks saturate and leak, graders are imperfect, and agents are stochastic
+
+463
+00:30:59.590 --> 00:31:02.831
+and expensive to evaluate (Part V). Open questions:
+
+464
+00:31:02.831 --> 00:31:07.280
+how to evaluate open-ended, long-running work where no checker exists;
+
+465
+00:31:07.280 --> 00:31:11.030
+how to predict real-world usefulness from benchmark scores;
+
+466
+00:31:11.030 --> 00:31:14.906
+how to evaluate safety in conditions that are rare by design;
+
+467
+00:31:14.906 --> 00:31:18.910
+and how to make evaluation cheap enough to run on every change.
+
+468
+00:31:19.666 --> 00:31:21.352
+Verification beyond code.
+
+469
+00:31:22.100 --> 00:31:27.039
+Reinforcement learning with verifiable rewards transformed mathematics and
+
+470
+00:31:27.039 --> 00:31:31.310
+coding (chapter 9). Most valuable work has no automatic checker:
+
+471
+00:31:31.310 --> 00:31:34.914
+research, writing, design, strategy, medicine and law.
+
+472
+00:31:34.914 --> 00:31:39.987
+Building reliable verifiers, rubric-based judges calibrated against experts,
+
+473
+00:31:39.987 --> 00:31:44.926
+and training methods robust to imperfect rewards would extend those gains.
+
+474
+00:31:45.666 --> 00:31:46.605
+Security.
+
+475
+00:31:47.866 --> 00:31:52.525
+Prompt injection has no complete defence at the model level (chapter 28).
+
+476
+00:31:52.525 --> 00:31:57.055
+Designs with provable guarantees on information flow exist but restrict
+
+477
+00:31:57.055 --> 00:32:01.714
+what agents can do. Making capable agents that cannot be hijacked by what
+
+478
+00:32:01.714 --> 00:32:06.308
+they read, and supply chains of tools and skills that can be trusted, is
+
+479
+00:32:06.308 --> 00:32:09.754
+among the most important open problems for deployment.
+
+480
+00:32:10.500 --> 00:32:11.566
+Coordination.
+
+481
+00:32:12.700 --> 00:32:17.117
+Multi-agent systems help on some tasks and hurt on others (chapter 19).
+
+482
+00:32:17.117 --> 00:32:21.970
+A science of when and how to split work, communication protocols that preserve
+
+483
+00:32:21.970 --> 00:32:26.387
+what matters, and verification across agents are still being developed.
+
+484
+00:32:26.387 --> 00:32:31.178
+Interactions between agents owned by different parties, with different goals,
+
+485
+00:32:31.178 --> 00:32:35.782
+raise questions of incentives and accountability that are barely explored.
+
+486
+00:32:36.533 --> 00:32:37.514
+Efficiency.
+
+487
+00:32:38.733 --> 00:32:42.984
+Agents spend most of their compute rereading context (chapter 22).
+
+488
+00:32:42.984 --> 00:32:47.685
+Better caching, context compression that keeps what matters, small models
+
+489
+00:32:47.685 --> 00:32:52.774
+that handle routine steps, and architectures with cheaper long context (chapter
+
+490
+00:32:52.774 --> 00:32:55.608
+3) would make agents far cheaper and faster.
+
+491
+00:32:56.366 --> 00:32:57.796
+Oversight and alignment.
+
+492
+00:32:58.566 --> 00:33:03.020
+As agents take on longer and more consequential work, people cannot check
+
+493
+00:33:03.020 --> 00:33:07.475
+every step. Scalable oversight, monitoring agents' reasoning and actions,
+
+494
+00:33:07.475 --> 00:33:11.807
+detecting when an agent pursues something other than its assigned goal,
+
+495
+00:33:11.807 --> 00:33:16.505
+and keeping humans meaningfully in control without making them rubber stamps,
+
+496
+00:33:16.505 --> 00:33:18.641
+are open problems with high stakes.
+
+497
+00:33:19.400 --> 00:33:20.829
+Agents and society.
+
+498
+00:33:21.600 --> 00:33:26.280
+Agents will change how work is done, who does it and who benefits (chapter
+
+499
+00:33:26.280 --> 00:33:30.833
+31). Questions of accountability when agents err, of privacy when agents
+
+500
+00:33:30.833 --> 00:33:35.513
+observe, of access when agents are costly, and of what people want to keep
+
+501
+00:33:35.513 --> 00:33:40.130
+doing themselves, are not engineering questions alone, but engineers will
+
+502
+00:33:40.130 --> 00:33:41.269
+shape the answers.
+
+503
+00:33:42.033 --> 00:33:43.121
+The view from here.
+
+504
+00:33:44.233 --> 00:33:47.471
+This book climbed from a single token to teams of agents.
+
+505
+00:33:47.471 --> 00:33:51.561
+The model at the core has grown from next-token prediction (Part I) into
+
+506
+00:33:51.561 --> 00:33:55.651
+a capable but fallible climber; the harness around it (Parts I I and I I
+
+507
+00:33:55.651 --> 00:33:59.684
+I) decides what it sees, what it can do and what happens when it slips;
+
+508
+00:33:59.684 --> 00:34:02.979
+data, optimization and training (Part I V) make it better;
+
+509
+00:34:02.979 --> 00:34:06.387
+measurement and safety (Part V) tell us whether to trust it;
+
+510
+00:34:06.387 --> 00:34:09.569
+and applications (Part V I) show what it can already do.
+
+511
+00:34:09.569 --> 00:34:12.920
+The problems above are where the next routes will be found.
+
+512
+00:34:13.666 --> 00:34:15.906
+The summit is the start of the next climb.
+
+513
+00:34:16.666 --> 00:34:21.485
+To take away. Long-horizon reliability, continual learning and measurement
+
+514
+00:34:21.485 --> 00:34:24.090
+are the central open technical problems.
+
+515
+00:34:24.833 --> 00:34:30.369
+Verification beyond code, security against injection and multi-agent coordination
+
+516
+00:34:30.369 --> 00:34:31.532
+limit deployment.
+
+517
+00:34:32.266 --> 00:34:36.776
+Efficiency, oversight and social questions grow in importance as agents
+
+518
+00:34:36.776 --> 00:34:37.920
+grow more capable.
+
+519
+00:34:38.666 --> 00:34:43.168
+Further reading and graded exercises for chapter 32 are in the book.
