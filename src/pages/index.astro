@@ -25,7 +25,7 @@ const projects = (await getCollection("projects")).filter((p) => p.data.featured
 const sortKey = (d: string) => (d.length === 4 ? `${d}-00` : d);
 const news = (await getCollection("news")).sort((a, b) => sortKey(b.data.date).localeCompare(sortKey(a.data.date))).slice(0, 5);
 const underReview = pubs.filter((p) => p.data.status !== "published").length;
-// Certification badges (issuer artwork) under the portrait, newest first.
+// Certifications with an issuer badge, newest first ("Certified" strip).
 const badges = (await getCollection("certifications")).filter((c) => c.data.badge).sort((a, b) => (b.data.date ?? "").localeCompare(a.data.date ?? ""));
 
 const stats = [
@@ -91,25 +91,13 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
       </div>
       <SocialLinks links={me.links} class="mt-7" />
     </div>
-    <div class="fade-in">
-      <div class="portrait-stage hidden md:block" data-tilt>
+    <div class="fade-in hidden md:block">
+      <div class="portrait-stage" data-tilt>
         <div class="portrait">
           <img src="/img/Shareef-2026-hero.webp" alt={`Portrait of ${me.name}`} width="560" height="700"
                class="aspect-[4/5] w-full object-cover" loading="eager" fetchpriority="high" />
         </div>
       </div>
-      {badges.length > 0 && (
-        <ul class="badges" aria-label="Certifications">
-          {badges.map((c) => (
-            <li>
-              <a href={c.data.verify ?? `/service/#cert-${c.id}`} target={c.data.verify ? "_blank" : undefined} rel={c.data.verify ? "noopener" : undefined}
-                 title={`${c.data.title}, ${c.data.issuer}`}>
-                <img src={c.data.badge} alt={`${c.data.title} badge, ${c.data.issuer}`} width="96" height="96" loading="eager" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   </section>
   </div>
@@ -141,6 +129,28 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
       </div>
     </div>
   </section>
+
+  <!-- Certifications with issuer badges -->
+  {badges.length > 0 && (
+    <section aria-labelledby="certified-h" class="border-b border-border">
+      <div class="container-page flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-6">
+        <h2 id="certified-h" class="subhead shrink-0">Certified</h2>
+        <ul class="badges">
+          {badges.map((c) => (
+            <li>
+              <a href={c.data.verify ?? `/service/#cert-${c.id}`} target={c.data.verify ? "_blank" : undefined} rel={c.data.verify ? "noopener" : undefined}>
+                <img src={c.data.badge} alt="" width="48" height="48" loading="lazy" />
+                <span class="min-w-0">
+                  <span class="block font-medium text-ink">{c.data.title}</span>
+                  <span class="block text-sm text-muted">{c.data.issuer}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 
   <Section id="pathway-h" title="Research program" description={`Ph.D. dissertation, Georgia State University. ${research.dissertation.status}.`}>
     <a slot="head" href="/research/" class="link-more mt-4 hidden lg:inline-flex">About the dissertation<Icon name="arrow-right" size={14} /></a>
@@ -203,13 +213,11 @@ const venues = [...new Set(pubs.filter((p) => p.data.status === "published")
 </Base>
 
 <style>
-  .badges { display: flex; flex-wrap: wrap; gap: 1rem; }
-  @media (min-width: 768px) { .badges { justify-content: center; margin-top: 1.5rem; } }
-  .badges a { display: block; border-radius: var(--radius); transition: transform 200ms; }
-  .badges a:hover { transform: translateY(-2px); }
-  .badges a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .badges img { width: 5.5rem; height: 5.5rem; object-fit: contain; }
-  @media (prefers-reduced-motion: reduce) { .badges a { transition: none; } .badges a:hover { transform: none; } }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; }
+  .badges a { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .badges img { width: 3rem; height: 3rem; flex-shrink: 0; object-fit: contain; }
+  .badges a:hover .text-ink { text-decoration: underline; text-underline-offset: 3px; }
+  .badges a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--radius); }
   .video-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem; align-items: start; }
   @media (min-width: 640px) { .video-row { grid-template-columns: 12rem minmax(0, 1fr); gap: 1.5rem; } }
   .video-thumb { position: relative; display: block; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: #000; }
