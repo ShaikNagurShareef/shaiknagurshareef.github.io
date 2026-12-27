@@ -1,5 +1,10 @@
 [
   {
+    "id": "cert-aws-mla",
+    "date": "2026-12",
+    "text": "Earned the AWS Certified Machine Learning Engineer – Associate certification."
+  },
+  {
     "id": "robots-on-a-rope-lectures",
     "date": "2026-12",
     "text": "Released lectures for “Robots on a Rope”, one narrated lecture for each of the book’s six parts, with captions and slides."
@@ -38,6 +43,11 @@
     "id": "longitudinal-under-review",
     "date": "2026-11",
     "text": "Dist-RRG and Evidence That Can Contradict (ICLR 2027), STRIDE (AAAI 2027) and DELTA (CVPR 2027) under review."
+  },
+  {
+    "id": "cert-ccar-p",
+    "date": "2026-08",
+    "text": "Earned the Claude Certified Architect – Professional certification from Anthropic."
   },
   {
     "id": "mlsp-2026",
