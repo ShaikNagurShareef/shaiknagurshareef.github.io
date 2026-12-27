@@ -1,11 +1,22 @@
 [
   {
+    "id": "aws-mla",
+    "title": "AWS Certified Machine Learning Engineer – Associate",
+    "issuer": "Amazon Web Services",
+    "date": "2026-12",
+    "url": "/data/certifications/AWS-Certified-ML-Engineer-Associate.pdf",
+    "verify": "https://www.credly.com/badges/b6b1d9ae-ebcc-40fb-8e5e-9704269699e0",
+    "note": "Score 845/1000",
+    "badge": "/img/certifications/aws-ml-engineer-associate.webp"
+  },
+  {
     "id": "ccar-p",
     "title": "Claude Certified Architect – Professional",
     "issuer": "Anthropic",
     "date": "2026-08",
     "url": "/data/certifications/CCAR-P.pdf",
-    "verify": "https://www.credly.com/badges/b45c75c2-9e81-4af5-9597-be6134bd0805"
+    "verify": "https://www.credly.com/badges/b45c75c2-9e81-4af5-9597-be6134bd0805",
+    "badge": "/img/certifications/claude-certified-architect-professional.webp"
   },
   {
     "id": "lca-ambient",

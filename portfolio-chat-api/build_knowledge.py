@@ -38,7 +38,7 @@ PUB_FILES = [
     ("Under review", "under-review.json"),
 ]
 SECTIONS = [
-    "about", "education", "experience", "skills", "certifications",
+    "about", "education", "experience", "skills",
     "interests", "participations", "team",
 ]
 
@@ -302,6 +302,19 @@ def projects() -> str:
     return "\n".join(lines)
 
 
+def certifications() -> str:
+    """Certifications from content/certifications.json, newest first as listed."""
+    lines = []
+    for c in json.loads((ROOT / "content/certifications.json").read_text()):
+        when = f", {c['date']}" if c.get("date") else ""
+        note = f"; {c['note']}" if c.get("note") else ""
+        url = c.get("url") or ""
+        url = f"{SITE}{url}" if url.startswith("/") else url
+        links = "; ".join(x for x in [f"certificate: {url}" if url else "", f"verify: {c['verify']}" if c.get("verify") else ""] if x)
+        lines.append(f"- {c['title']} ({c['issuer']}{when}{note}). {links}".rstrip(". ") )
+    return "\n".join(lines)
+
+
 def main() -> int:
     blocks = ["# Knowledge base: Nagur Shareef Shaik", ""]
     blocks += ["## CURRENT PROFILE", current_profile(), ""]
@@ -321,6 +334,7 @@ def main() -> int:
     blocks += ["## BOOKS", books(), ""]
     blocks += ["## VIDEOS", videos(), ""]
     blocks += ["## PROJECTS", projects(), ""]
+    blocks += ["## CERTIFICATIONS", certifications(), ""]
 
     html = (ROOT / "index.html").read_text()
     # Ignore commented-out markup so stale content never leaks into the knowledge base.

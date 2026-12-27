@@ -446,6 +446,22 @@ All projects: https://shaiknagurshareef.github.io/projects/
 - Retinal Health Diagnostics (2024-05; Python, TensorFlow, FastAPI, Streamlit): Novel attention mechanism that uses global context to learn localized, lesion-specific features: 97.5% (cataract), 85.6% (diabetic retinopathy) and 94.6% (macular edema) accuracy. GitHub: https://github.com/RetinalHealthDiagnostics/RHD; Demo: https://huggingface.co/spaces/nagur-shareef-shaik/RHD
 - Birthday Greetings App (2018-09; Java, Spring Boot, JSP, MySQL, HTML, CSS, JS): Web application that sends customized greeting cards straight to friends' inboxes. GitHub: https://github.com/ShaikNagurShareef/BirthdayGreetingsApp
 
+## CERTIFICATIONS
+- AWS Certified Machine Learning Engineer – Associate (Amazon Web Services, 2026-12; Score 845/1000). certificate: https://shaiknagurshareef.github.io/data/certifications/AWS-Certified-ML-Engineer-Associate.pdf; verify: https://www.credly.com/badges/b6b1d9ae-ebcc-40fb-8e5e-9704269699e0
+- Claude Certified Architect – Professional (Anthropic, 2026-08). certificate: https://shaiknagurshareef.github.io/data/certifications/CCAR-P.pdf; verify: https://www.credly.com/badges/b45c75c2-9e81-4af5-9597-be6134bd0805
+- Ambient Agents with LangGraph (course project) (LangChain Academy, 2026-02). certificate: https://shaiknagurshareef.github.io/data/certifications/LangChain-Academy-Ambient-Agents.pdf
+- Deep Agents (course project) (LangChain Academy, 2026-02). certificate: https://shaiknagurshareef.github.io/data/certifications/LangChain-Academy-Deep-Agents.pdf
+- Deep Research with LangGraph (course project) (LangChain Academy, 2026-02). certificate: https://shaiknagurshareef.github.io/data/certifications/LangChain-Academy-Deep-Research.pdf
+- Foundation: Introduction to Agent Observability & Evaluations (LangChain Academy, 2026-02). certificate: https://shaiknagurshareef.github.io/data/certifications/LangChain-Academy-Agent-Observability.pdf
+- Introduction to LangGraph (LangChain Academy, 2025-06). certificate: https://shaiknagurshareef.github.io/data/certifications/Intro-to-LangGraph.pdf
+- Microsoft Certified: Azure AI Fundamentals (AI-900) (Microsoft, 2021-07; Score 935/1000). certificate: https://shaiknagurshareef.github.io/data/certifications/Azure-AI-900-score-report.pdf
+- Building Deep Learning Models with TensorFlow (IBM · Coursera, 2020-05). certificate: https://shaiknagurshareef.github.io/data/certifications/Coursera-IBM-Deep-Learning-TensorFlow.pdf; verify: https://coursera.org/verify/ZRYBXH8VEYDD
+- Deep Learning Part 1 (Elite – Silver) (IIT Madras · NPTEL). certificate: https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDVxDQAAAAABWC-rWLtKT093gM0BCc4g8A?e=9xiSre
+- Convolutional Neural Networks (DeepLearning.AI · Coursera, 2019-08). certificate: https://shaiknagurshareef.github.io/data/certifications/Coursera-Convolutional-Neural-Networks.pdf; verify: https://coursera.org/verify/BFKKHXAWKGE8
+- Structuring Machine Learning Projects (DeepLearning.AI · Coursera, 2019-05). certificate: https://shaiknagurshareef.github.io/data/certifications/Coursera-Structuring-ML-Projects.pdf; verify: https://coursera.org/verify/4BJNMKSZ279F
+- Neural Networks and Deep Learning (DeepLearning.AI · Coursera, 2018-10). certificate: https://shaiknagurshareef.github.io/data/certifications/Coursera-Neural-Networks-and-Deep-Learning.pdf; verify: https://coursera.org/verify/VSVEAU663PFT
+- Python for Everybody Specialization (University of Michigan · Coursera). certificate: https://shaiknagurshareef.github.io/data/certifications/Coursera-Python-for-Everybody-Specialization.pdf; verify: https://coursera.org/verify/specialization/32KLXDVGW68L
+
 ## WEBSITE SECTIONS
 ### ABOUT
 Nagur Shareef
@@ -539,18 +555,6 @@ Cloud & Deployment
 Azure DevOps, AWS Services, Azure ML Studio, MLFlow, CI/CD, Docker, Jenkins, Kubernetes
 Developer Tools
 VS Code, Anaconda, Jupyter Notebook, Eclipse, MS Office, Tableau
-
-### CERTIFICATIONS
-Certifications
-Claude Certified Architect - Professional (https://shaiknagurshareef.github.io/data/certifications/CCAR-P.pdf) - Certification offered by Anthropic.
-Introduction to LangGraph (https://shaiknagurshareef.github.io/data/certifications/Intro-to-LangGraph.pdf) - Course offered by LangChain Academy.
-Microsoft Certified Azure AI Fundamentals (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDV0DQAAAAAB28WXUK8N_Lj2xU7CJFv2oQ?e=4yaM7n) - Course offered by Microsoft.
-Building Deep Learning Models with Tensor Flow (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDVzDQAAAAABvEYbYoipfb5laFSYA-oAcQ?e=jXQ0y3) - Course offered by IBM through Coursera.
-Deep Learning Part-1 (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDVxDQAAAAABWC-rWLtKT093gM0BCc4g8A?e=9xiSre) - Course with Elite–Silver offered by IIT-Madras through NPTEL.
-Neural Networks and Deep Learning (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDV2DQAAAAAB49pyC2mOEeEzOLQYs-J9Mw?e=lv8V31) - Course offered by deeplearning.ai through Coursera.
-Convolutional Neural Networks (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDV1DQAAAAABIVK5DPtQLKXAoUREl6dz6w?e=4Xc4pr) - Course offered by deeplearning.ai through Coursera.
-Structuring Machine Learning Projects (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDVyDQAAAAABHXEZrsPMbY8FaY0mF-d2AQ?e=wPJTPZ) - Course offered by deeplearning.ai through Coursera.
-Python for Everybody (https://1drv.ms/b/c/350847148092e924/ESTpkoAURwgggDV3DQAAAAABhfjUvxLSv5miMm4gAAFhJQ?e=h56jaG) - Python Specialization Course offered by University of Michigan through Coursera.
 
 ### INTERESTS
 Interests

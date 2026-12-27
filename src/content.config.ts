@@ -256,6 +256,8 @@ const certifications = defineCollection({
     order, title: z.string(), issuer: z.string(), url: z.string().nullable(),
     /** Issue month "YYYY-MM"; issuer-hosted verification page (Coursera, Credly); short public note. */
     date: z.string().optional(), verify: z.string().nullable().optional(), note: z.string().optional(),
+    /** Issuer's badge image, shown on the home page. */
+    badge: z.string().optional(),
   }),
 });
 
