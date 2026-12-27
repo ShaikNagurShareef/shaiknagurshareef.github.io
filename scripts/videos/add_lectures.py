@@ -8,6 +8,7 @@ Deterministic, re-runnable, run on this Mac (the recordings are local files):
     /usr/local/bin/python3 scripts/videos/add_lectures.py                               # Deep Learning: Foundation
     /usr/local/bin/python3 scripts/videos/add_lectures.py --series robots-on-a-rope     # Robots on a Rope
     ... --dry-run                                                                         # show what would change
+    ... --replace                                                                         # new versions of videos already on the site
 
 A series is a numbered set of videos, one per chapter (ChapterNN_<Title>.mp4 + .srt) or one per part of a
 book (Robots_on_a_Rope_PartN_<Title>.mp4 + .srt). A recording delivered in pieces (..._PartN_1of3_....mp4,
@@ -365,6 +366,9 @@ def main() -> None:
     ap.add_argument("--source", type=Path)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-upload", action="store_true", help="skip Hugging Face (files already there)")
+    ap.add_argument("--replace", action="store_true",
+                    help="re-process videos already on the site (new versions of the recordings); pieces are joined again, "
+                         "thumbnails redrawn, and Hugging Face stores only the files that changed")
     args = ap.parse_args()
     key, cfg = args.series, SERIES[args.series]
     src = args.source or cfg["source"]
@@ -378,7 +382,7 @@ def main() -> None:
 
     todo = []
     for n, mp4, srt, pieces in recordings(src, cfg):
-        if vids.get(n, {}).get("video"):
+        if vids.get(n, {}).get("video") and not args.replace:
             continue
         if not mp4.exists() and not pieces:
             print(f"skip {srt.name}: no recording {mp4.name}", file=sys.stderr)
@@ -389,7 +393,7 @@ def main() -> None:
     if not args.dry_run:
         for n in sorted(set(cfg["titles"]) | set(vids)):
             out = ROOT / "img/videos" / key / f"{stem(cfg, n)}.webp"
-            if not out.exists() and thumbnail(cfg, src, n, out):
+            if (args.replace or not out.exists()) and thumbnail(cfg, src, n, out):
                 report.append(f"thumbnail {out.name}")
 
     if todo and not args.dry_run:
@@ -401,14 +405,14 @@ def main() -> None:
             d = Path(d)
             (d / "README.md").write_text(cfg["card"])
             for n, mp4, srt, pieces in todo:
-                if not mp4.exists():
+                if pieces and (args.replace or not mp4.exists()):
                     join(pieces, mp4)
                     report.append(f"joined {len(pieces)} pieces into {mp4.name}")
                 run([FFMPEG, "-v", "error", "-y", "-i", str(mp4), "-map", "0:v:0", "-map", "0:a:0", "-c", "copy", "-movflags", "+faststart", str(d / mp4.name)])
                 (d / srt.name).write_bytes(srt.read_bytes())
             if not args.no_upload:
                 c = api.upload_folder(repo_id=cfg["dataset"], repo_type="dataset", folder_path=str(d),
-                                      commit_message="Lectures: " + ", ".join(f"{unit.lower()} {n}" for n, *_ in todo))
+                                      commit_message=("Updated lectures: " if args.replace else "Lectures: ") + ", ".join(f"{unit.lower()} {n}" for n, *_ in todo))
                 print("uploaded:", c.commit_url)
             for n, mp4, srt, _ in todo:
                 cues = parse_srt(srt.read_text(encoding="utf-8-sig"))
@@ -416,7 +420,7 @@ def main() -> None:
                 vtt.parent.mkdir(parents=True, exist_ok=True)
                 vtt.write_text(to_vtt(cues))
                 thumb = ROOT / "img/videos" / key / f"{stem(cfg, n)}.webp"
-                if not thumb.exists():
+                if args.replace or not thumb.exists():
                     thumbnail(cfg, src, n, thumb, d / mp4.name)
                 dur = float(run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(d / mp4.name)]).strip())
                 v = vids.setdefault(n, {"chapter": n})

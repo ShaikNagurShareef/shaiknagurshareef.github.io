@@ -20,37 +20,37 @@
           "chapter": 1,
           "title": "Language Models",
           "pdf": "/data/videos/robots-on-a-rope/slides/part1.pdf",
-          "slides": 997
+          "slides": 1202
         },
         {
           "chapter": 2,
           "title": "The Single Agent",
           "pdf": "/data/videos/robots-on-a-rope/slides/part2.pdf",
-          "slides": 459
+          "slides": 472
         },
         {
           "chapter": 3,
           "title": "Teams and Systems",
           "pdf": "/data/videos/robots-on-a-rope/slides/part3.pdf",
-          "slides": 427
+          "slides": 430
         },
         {
           "chapter": 4,
           "title": "Making Agents Better",
           "pdf": "/data/videos/robots-on-a-rope/slides/part4.pdf",
-          "slides": 332
+          "slides": 334
         },
         {
           "chapter": 5,
           "title": "Trust",
           "pdf": "/data/videos/robots-on-a-rope/slides/part5.pdf",
-          "slides": 330
+          "slides": 333
         },
         {
           "chapter": 6,
           "title": "Agents at Work",
           "pdf": "/data/videos/robots-on-a-rope/slides/part6.pdf",
-          "slides": 281
+          "slides": 285
         }
       ],
       "videos": [
