@@ -12,6 +12,7 @@
       "book": "robots-on-a-rope",
       "title": "Robots on a Rope — Full Lecture Series",
       "url": "/videos/robots-on-a-rope/",
+      "youtube": "https://www.youtube.com/playlist?list=PLChcQ0PU0Z-k",
       "thumbnail": "/img/videos/robots-on-a-rope.webp",
       "total": 6,
       "updated": "2026-12-26",
@@ -56,6 +57,21 @@
       "videos": [
         {
           "chapter": 1,
+          "id": "BI0oOd9l7R8",
+          "youtube_pieces": [
+            {
+              "id": "BI0oOd9l7R8",
+              "t": 0
+            },
+            {
+              "id": "cy-WfxHPL4Y",
+              "t": 2895.4
+            },
+            {
+              "id": "QfGa3lQulmM",
+              "t": 5903.066
+            }
+          ],
           "title": "Language Models",
           "date": "2026-12-26",
           "summary": "How a large language model is built: tokens and embeddings, the transformer block by block, modern LLM components (RMSNorm, RoPE, SwiGLU, grouped-query attention, mixture of experts), compute and memory accounting, GPU kernels and parallelism, scaling laws, pretraining data, post-training with SFT, RLHF and DPO, reinforcement learning for reasoning, inference, evaluation, and models beyond text.",
@@ -116,6 +132,7 @@
         },
         {
           "chapter": 2,
+          "id": "gkqnHuj4AdU",
           "title": "The Single Agent",
           "date": "2026-12-26",
           "summary": "What turns a language model into an agent: the agent loop and harness, context engineering, tools and the Model Context Protocol, retrieval for agents, memory and skills, and planning, patterns and search.",
@@ -152,13 +169,14 @@
         },
         {
           "chapter": 3,
+          "id": "UoHCbzm8Hfg",
           "title": "Teams and Systems",
           "date": "2026-12-26",
           "summary": "From one agent to many: multi-agent systems, frameworks, harnesses and observability, making harnesses reliable, and serving agents efficiently.",
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/robots-on-a-rope-lectures/resolve/main/Robots_on_a_Rope_Part3_Teams_and_Systems.mp4",
           "captions": "/data/videos/robots-on-a-rope/part3.en.vtt",
           "thumbnail": "/img/videos/robots-on-a-rope/part3.webp",
-          "duration": 2905.0,
+          "duration": 2905,
           "sections": [
             {
               "t": 12,
@@ -180,6 +198,7 @@
         },
         {
           "chapter": 4,
+          "id": "0EyQjrtCk2k",
           "title": "Making Agents Better",
           "date": "2026-12-26",
           "summary": "How agents get better over time: turning agent traces into data, optimizing prompts and programs, evolving the harness itself, and training agents with supervised fine-tuning and reinforcement learning.",
@@ -204,6 +223,7 @@
         },
         {
           "chapter": 5,
+          "id": "w3ysEKEY104",
           "title": "Trust",
           "date": "2026-12-26",
           "summary": "How to trust an agent: evaluating agents and designing benchmarks, goal, plan and action checks, graders and LLM judges, and safety, security and privacy, including bounded authority over data.",
@@ -228,6 +248,7 @@
         },
         {
           "chapter": 6,
+          "id": "9KwttI9So-Y",
           "title": "Agents at Work",
           "date": "2026-12-26",
           "summary": "Agents doing real work: coding agents, computer-use and deep-research agents, agents for scientific discovery, embodied agents and vision-language-action models, proactive agents that work alongside people, and open problems.",
@@ -367,7 +388,7 @@
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter02_Probabilities.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch02.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch02.webp",
-          "duration": 1154.0,
+          "duration": 1154,
           "sections": [
             {
               "t": 0,
@@ -1047,7 +1068,7 @@
             }
           ],
           "review": {
-            "t": 690.0,
+            "t": 690,
             "start": 663.17,
             "questions": [
               "Why is the derivative for each weight a product of a delta and an activation?",
@@ -1067,7 +1088,7 @@
           "video": "https://huggingface.co/datasets/nagur-shareef-shaik/deep-learning-foundations-lectures/resolve/main/Chapter09_Regularization.mp4",
           "captions": "/data/videos/deep-learning-foundations/ch09.en.vtt",
           "thumbnail": "/img/videos/deep-learning-foundations/ch09.webp",
-          "duration": 706.0,
+          "duration": 706,
           "sections": [
             {
               "t": 0,
@@ -1336,7 +1357,7 @@
           ],
           "review": {
             "t": 764.54,
-            "start": 736.0,
+            "start": 736,
             "questions": [
               "Write down the factorization for a graph where a and b both point to c.",
               "Why does observing c make a and b dependent in a head-to-head graph?",
@@ -1871,7 +1892,8 @@
               "What is mode collapse?",
               "Why does CycleGAN need a cycle-consistency loss?"
             ]
-          }
+          },
+          "id": "HyqrTxuG2yc"
         },
         {
           "chapter": 18,
@@ -1934,7 +1956,8 @@
               "How is a residual network related to a neural ODE?",
               "Why does a continuous flow need only the trace of the Jacobian?"
             ]
-          }
+          },
+          "id": "3txeJ_o4W4g"
         },
         {
           "chapter": 19,
@@ -1997,7 +2020,7 @@
           ],
           "review": {
             "t": 490.96,
-            "start": 470.0,
+            "start": 470,
             "questions": [
               "Why must an autoencoder be constrained in some way?",
               "What does a linear autoencoder learn?",
@@ -2005,7 +2028,8 @@
               "What does the KL term in the VAE objective do?",
               "Why is the reparameterization trick needed?"
             ]
-          }
+          },
+          "id": "4LrqaY6TxYs"
         },
         {
           "chapter": 20,
@@ -2076,7 +2100,8 @@
               "Why do diffusion models use many noise levels instead of one?",
               "How does classifier-free guidance work?"
             ]
-          }
+          },
+          "id": "LFwKIFup0b8"
         }
       ],
       "slides": [

@@ -83,8 +83,8 @@ Copyright © 2026 Nagur Shareef Shaik. All rights reserved.
     },
     "robots-on-a-rope": {
         "unit": "Part",
-        "name": "Robots on a Rope",             # YouTube titles: "Robots on a Rope, Part I: Language Models | ..."
-        "playlist": None,
+        "name": "Robots on a Rope",             # YouTube titles: "The Single Agent | Robots on a Rope, Part II | ..."
+        "playlist": "PLChcQ0PU0Z-k",
         "number": r"_Part(\d+)_",
         "notes": "youtube-txt",                 # Robots_on_a_Rope_PartN_YouTube.txt
         "slides_local": "_Slides.pdf",          # Robots_on_a_Rope_PartN_Slides.pdf in the series folder
@@ -222,8 +222,9 @@ norm = lambda t: re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
 def youtube_ids(cfg: dict) -> dict[int, dict]:
     """Number -> YouTube upload. YouTube's feeds return at most 15 entries, so the playlist feed (if the
     series has one) is combined with the channel feed (newest uploads); a channel upload counts only if
-    its title names the video's title (and the series' name, for a series without a playlist)."""
-    titles, out = cfg["titles"], {}
+    its title names the video's title (and the series' name, for a series without a playlist).
+    A recording uploaded in pieces ("... (2 of 3)") is linked by its first piece; all piece ids are kept."""
+    titles, out, pieces = cfg["titles"], {}, {}
     num = r"\bPart\s+([IVX]+|\d+)\b" if cfg["unit"] == "Part" else r"\bCh(?:apter)?\s*0*(\d+)"
     feeds = ([(f"playlist_id={cfg['playlist']}", False)] if cfg.get("playlist") else []) + [(f"channel_id={CHANNEL}", True)]
     for q, strict in feeds:
@@ -234,11 +235,20 @@ def youtube_ids(cfg: dict) -> dict[int, dict]:
             if not n:
                 continue
             k = ROMAN.get(n.group(1).upper()) or (int(n.group(1)) if n.group(1).isdigit() else None)
-            if not k or k in out:
+            if not k:
                 continue
             if strict and (k not in titles or norm(titles[k]) not in norm(title) or (cfg.get("name") and norm(cfg["name"]) not in norm(title))):
                 continue
-            out[k] = {"id": m.group(1), "date": m.group(3)[:10]}
+            pc = re.search(r"\((\d+)\s*of\s*(\d+)\)", title)
+            if pc:
+                pieces.setdefault(k, {})[int(pc.group(1))] = (m.group(1), int(pc.group(2)))
+                if int(pc.group(1)) != 1:
+                    continue
+            if k not in out:
+                out[k] = {"id": m.group(1), "date": m.group(3)[:10]}
+    for k, ps in pieces.items():
+        if k in out and ps.get(1) and ps[1][0] == out[k]["id"] and len(ps) == ps[1][1]:
+            out[k]["pieces"] = [ps[i][0] for i in sorted(ps)]
     return out
 
 
@@ -438,9 +448,17 @@ def main() -> None:
     else:
         report += [f"would add {unit.lower()} {n} ({mp4.name}{f', joined from {len(p)} pieces' if not mp4.exists() else ''})" for n, mp4, _, p in todo]
 
+    local_pieces = {n: p for n, _, _, p in recordings(src, cfg) if p}
     for n, y in yt.items():
         v = vids.setdefault(n, {"chapter": n, "title": cfg["titles"].get(n, f"{unit} {n}")})
         v["id"], v["date"] = y["id"], v.get("date") or y["date"]
+        # Pieces on YouTube that match the local pieces this video was joined from: where each one starts.
+        if len(y.get("pieces", [])) > 1 and len(local_pieces.get(n, [])) == len(y["pieces"]):
+            t, starts = 0.0, []
+            for yid, piece in zip(y["pieces"], local_pieces[n]):
+                starts.append({"id": yid, "t": round(t, 3)})
+                t += float(run([FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(piece)]).strip())
+            v["youtube_pieces"] = starts
     # Sections from the notes are refreshed on every run (those past the end are dropped); a description
     # is filled in when the video has none, so an edited one on the site is kept.
     notes = youtube_notes(src, cfg) if cfg.get("notes") == "youtube-txt" else chapter_notes(src)
@@ -455,7 +473,7 @@ def main() -> None:
             v["sections"] = secs
     for v in vids.values():
         v.setdefault("date", series.get("updated"))
-    order = ["chapter", "id", "title", "date", "summary", "video", "captions", "thumbnail", "duration", "sections", "review"]
+    order = ["chapter", "id", "youtube_pieces", "title", "date", "summary", "video", "captions", "thumbnail", "duration", "sections", "review"]
     series["videos"] = [{k: v[k] for k in order if k in v} for _, v in sorted(vids.items())]
 
     print("\n".join(report) or "nothing new")

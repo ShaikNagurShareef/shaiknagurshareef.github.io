@@ -188,6 +188,9 @@ const videos = defineCollection({
         review: z.object({ t: z.number(), start: z.number(), questions: z.array(z.string()).min(1) }).optional(),
         /** Description and timestamped sections (seconds), from the series' YouTube notes. */
         summary: z.string().optional(), sections: z.array(z.object({ t: z.number(), title: z.string() })).optional(),
+        /** A recording that is one video here but several uploads on YouTube: each piece's id and where it
+         *  starts on this video's timeline (seconds), so "Watch on YouTube" opens the right piece and time. */
+        youtube_pieces: z.array(z.object({ id: z.string(), t: z.number() })).optional(),
       })).optional(),
     })),
   }),

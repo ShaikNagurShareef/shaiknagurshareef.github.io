@@ -8,9 +8,10 @@
  * A chapter that is only on YouTube plays from YouTube on the page until the script hosts it; it is
  * listed for review so the recording gets added with captions and review questions.
  *
- * A series without a YouTube playlist yet (kind "series", e.g. one lecture per part of a book) is matched
- * against the channel's uploads: an upload belongs to it if its title names the series, the number
- * ("Part II", "Chapter 4") and that video's title. Give the series a `youtube` URL once a playlist exists.
+ * A self-hosted series (kind "series", e.g. one lecture per part of a book) is matched against the channel's
+ * uploads and, when its `youtube` URL names a playlist, that playlist's videos: an upload belongs to it if
+ * its title names the series, the number ("Part II", "Chapter 4") and that video's title. A recording
+ * uploaded in pieces ("(2 of 3)") is linked by its first piece; the piece times come from add_lectures.py.
  *
  * Other playlists: videos merged by id. New uploads on the channel that no listed playlist or lecture
  * covers are reported for review.
@@ -32,8 +33,9 @@ async function entries(q) {
       const raw = decode(m[2]).trim();
       const ch = raw.match(/\bCh(?:apter)?\s*0*(\d+)\b/i);
       const part = raw.match(/\bPart\s+([IVX]+|\d+)\b/i);
+      const piece = raw.match(/\((\d+)\s*of\s*\d+\)/i);
       const rest = raw.match(/^Chapter\s*0*\d+[\s:._-]+(.*)$/i)?.[1];
-      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, part: part ? ROMAN[part[1].toUpperCase()] ?? Number(part[1]) : undefined, title: (rest ?? raw).replace(/_/g, " ").trim(), raw, date: m[3].slice(0, 10) };
+      return { id: m[1], chapter: ch ? Number(ch[1]) : undefined, part: part ? ROMAN[part[1].toUpperCase()] ?? Number(part[1]) : undefined, piece: piece ? Number(piece[1]) : undefined, title: (rest ?? raw).replace(/_/g, " ").trim(), raw, date: m[3].slice(0, 10) };
     });
 }
 
@@ -111,8 +113,12 @@ export async function run(ctx) {
     }
   }
 
-  // Series without a playlist: matched against the channel's uploads.
+  // Self-hosted series: matched against the channel's uploads and the series' playlist, if it has one.
   for (const p of data.items.filter((i) => i.kind === "series" && i.slug)) {
+    const list = p.youtube?.match(/[?&]list=([\w-]+)/)?.[1];
+    const inList = list ? await entries(`playlist_id=${list}`) : [];
+    if (list && !inList.length) review.push(`YouTube playlist of "${p.title}" returned no videos (removed or made private?).`);
+    const uploads = [...inList, ...channel.filter((v) => !inList.some((x) => x.id === v.id))];
     const isPart = p.unit === "Part";
     const name = norm(p.title.split(" — ")[0]);
     // Titles of planned videos: slide decks, recorded videos, or the parts of the book the series follows.
@@ -121,10 +127,11 @@ export async function run(ctx) {
     const label = (n) => (isPart ? `part ${Object.keys(ROMAN)[n - 1] ?? n}` : `chapter ${n}`);
     p.videos ??= [];
     const added = [];
-    for (const v of channel) {
+    for (const v of uploads) {
       const n = isPart ? v.part : v.chapter;
       if (!n || !norm(v.raw).includes(name) || !titleOf(n) || !norm(v.raw).includes(norm(titleOf(n)))) continue;
       listed.add(v.id);
+      if (v.piece && v.piece !== 1) continue;
       const have = p.videos.find((x) => x.id === v.id || x.chapter === n);
       if (have) {
         if (!have.id) { have.id = v.id; dirty = true; changes.push(`"${p.title}": ${label(n)} linked to YouTube (${v.id})`); }
