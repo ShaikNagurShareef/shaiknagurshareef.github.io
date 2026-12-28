@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-28",
+    "changes": [
+      "OpenAlex: 1320 citations from 1003 citing papers (was 1317), h-index 14",
+      "Added the DOI 10.1109/embc60369.2026.11836784 to \"Region-Affinity Attention for Whole-Slide Breast Cancer Classification in Deep Ultraviolet Imaging\"",
+      "Added the DOI 10.1109/embc60369.2026.11837374 to \"DREAM: Dynamic Retinal Enhancement with Adaptive Multi-modal Fusion for Expert Precision Medical Report Generation\"",
+      "Added the DOI 10.1109/mlsp68619.2026.11772568 to \"Disentangling Co-Occurring Retinal Pathologies with Saliency-Guided Sparse Expert Routing\""
+    ]
+  },
+  {
     "date": "2026-12-27",
     "changes": [
       "\"Deep Learning: Foundation — Full Lecture Series\": chapter 20 linked to YouTube (LFwKIFup0b8)",

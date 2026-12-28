@@ -1,7 +1,7 @@
 {
-  "scholar_failures": 1,
+  "scholar_failures": 2,
   "demo_failures": {
-    "https://pathpro.tech": 3
+    "https://pathpro.tech": 4
   },
-  "last_run": "2026-12-27"
+  "last_run": "2026-12-28"
 }

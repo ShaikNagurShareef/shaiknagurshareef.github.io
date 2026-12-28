@@ -368,17 +368,17 @@ Most-cited papers on Google Scholar:
 - Deep Convolution Features in Non-linear Embedding Space for Fundus Image Classification. (Rev. d'Intelligence Artif. 34 (3), 307-313, 2020): 81 citations
 - Sentiment Analysis from Movie Reviews Using LSTMs. (Ing�nierie des syst�mes d Inf. 24 (1), 125-129, 2019): 67 citations
 - Msenet: Multi-modal squeeze-and-excitation network for brain tumor severity prediction (International Journal of Pattern Recognition and Artificial Intelligence 35�…, 2021): 47 citations
-OpenAlex snapshot of 2026-12-21: 1317 citations from 1000 citing papers (1218 excluding self-citations), h-index 14, i10-index 17. Google Scholar reports slightly higher counts (see CURRENT PROFILE). Full list of citing papers: https://shaiknagurshareef.github.io/publications/citations/
+OpenAlex snapshot of 2026-12-28: 1320 citations from 1003 citing papers (1221 excluding self-citations), h-index 14, i10-index 17. Google Scholar reports slightly higher counts (see CURRENT PROFILE). Full list of citing papers: https://shaiknagurshareef.github.io/publications/citations/
 Most-cited papers:
-- Composite deep neural network with gated-attention mechanism for diabetic retinopathy severity classification (Journal of Ambient Intelligence and Humanized Computing, 2021): 206 citations
+- Composite deep neural network with gated-attention mechanism for diabetic retinopathy severity classification (Journal of Ambient Intelligence and Humanized Computing, 2021): 207 citations
 - Blended Multi-Modal Deep ConvNet Features for Diabetic Retinopathy Severity Prediction (Electronics, 2020): 199 citations
 - Multi-level attention network: application to brain tumor classification (Signal, Image and Video Processing, 2021): 173 citations
 - Joint training of two-channel deep neural network for brain tumor classification (Signal, Image and Video Processing, 2020): 118 citations
 - Transfer learning based novel ensemble classifier for COVID-19 detection from chest CT-scans (Computers in Biology and Medicine, 2021): 97 citations
 - Deep convolution feature aggregation: an application to diabetic retinopathy severity level prediction (Signal, Image and Video Processing, 2021): 95 citations
 - Hinge attention network: A joint model for diabetic retinopathy severity grading (Applied Intelligence, 2022): 81 citations
-- Sentiment Analysis from Movie Reviews Using LSTMs (Ingénierie des systèmes d information, 2019): 72 citations
-- Deep Convolution Features in Non-linear Embedding Space for Fundus Image Classification (Revue d intelligence artificielle, 2020): 70 citations
+- Sentiment Analysis from Movie Reviews Using LSTMs (Ingénierie des systèmes d information, 2019): 73 citations
+- Deep Convolution Features in Non-linear Embedding Space for Fundus Image Classification (Revue d'intelligence artificielle, 2020): 70 citations
 - MSENet: Multi-Modal Squeeze-and-Excitation Network for Brain Tumor Severity Prediction (International Journal of Pattern Recognition and Artificial Intelligence, 2021): 44 citations
 
 ## PEER REVIEW AND SERVICE
